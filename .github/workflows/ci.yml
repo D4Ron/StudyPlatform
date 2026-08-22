@@ -25,8 +25,25 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # Integration tests skip themselves when no Docker daemon is reachable, so that
+      # a developer without Docker can still run the build. That must never happen
+      # here: fail the pipeline outright rather than reporting green on a suite that
+      # quietly did not run.
+      - name: Verify Docker is available
+        run: docker info
+
       - name: Build and run tests
         run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      # Belt and braces: a green build with zero integration tests executed would mean
+      # the guard above passed but the suite still skipped.
+      - name: Assert integration tests actually ran
+        run: |
+          if grep -rq 'skipped="[1-9]' target/surefire-reports/*.xml; then
+            echo "::error::Integration tests were skipped in CI. Docker or test config is wrong."
+            grep -rl 'skipped="[1-9]' target/surefire-reports/*.xml
+            exit 1
+          fi
 
       - name: Publish test report
         if: always()
