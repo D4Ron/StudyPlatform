@@ -50,6 +50,7 @@ public class OtpService {
 
     private final EmailOtpRepository otpRepository;
     private final EmailSender emailSender;
+    private final OtpAttemptRecorder attemptRecorder;
 
     @Value("${app.otp.ttl-minutes:10}")
     private int ttlMinutes;
@@ -103,16 +104,17 @@ public class OtpService {
         EmailOtp otp = otpRepository.findActiveByEmail(email, now)
                 .orElseThrow(OtpService::invalidCode);
 
+        // Both failure paths below throw, which rolls this transaction back. The
+        // counter and the burn must therefore be committed separately, or the limit
+        // silently never advances — see OtpAttemptRecorder.
         if (otp.getAttempts() >= MAX_ATTEMPTS) {
-            otp.setConsumedAt(now);
-            otpRepository.save(otp);
+            attemptRecorder.consume(otp.getId());
             throw ApiException.badRequest(
                     "That code has been locked after too many attempts. Request a new one.");
         }
 
         if (!constantTimeEquals(otp.getCodeHash(), hash(submittedCode))) {
-            otp.setAttempts(otp.getAttempts() + 1);
-            otpRepository.save(otp);
+            attemptRecorder.recordFailure(otp.getId());
             throw invalidCode();
         }
 

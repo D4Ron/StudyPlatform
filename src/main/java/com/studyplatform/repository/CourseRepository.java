@@ -18,19 +18,25 @@ import java.util.UUID;
  */
 public interface CourseRepository extends JpaRepository<Course, UUID> {
 
-    @Query("SELECT c FROM Course c WHERE c.author.id = :authorId AND c.deleted = false "
+    // Every query fetch-joins the author. Responses carry the author's name, and the
+    // mapping happens outside a transaction, so a lazy proxy would throw
+    // LazyInitializationException — including on the unauthenticated public catalog.
+
+    @Query("SELECT c FROM Course c JOIN FETCH c.author "
+            + "WHERE c.author.id = :authorId AND c.deleted = false "
             + "ORDER BY c.updatedAt DESC")
     List<Course> findByAuthor(@Param("authorId") UUID authorId);
 
-    @Query("SELECT c FROM Course c WHERE c.id = :id AND c.deleted = false")
+    @Query("SELECT c FROM Course c JOIN FETCH c.author WHERE c.id = :id AND c.deleted = false")
     Optional<Course> findActiveById(@Param("id") UUID id);
 
-    @Query("SELECT c FROM Course c WHERE c.slug = :slug AND c.status = :status "
-            + "AND c.deleted = false")
+    @Query("SELECT c FROM Course c JOIN FETCH c.author "
+            + "WHERE c.slug = :slug AND c.status = :status AND c.deleted = false")
     Optional<Course> findBySlugAndStatus(@Param("slug") String slug,
                                          @Param("status") CourseStatus status);
 
-    @Query("SELECT c FROM Course c WHERE c.status = :status AND c.deleted = false "
+    @Query("SELECT c FROM Course c JOIN FETCH c.author "
+            + "WHERE c.status = :status AND c.deleted = false "
             + "AND (:domain IS NULL OR c.domain = :domain) "
             + "ORDER BY c.publishedAt DESC")
     List<Course> findPublished(@Param("status") CourseStatus status,

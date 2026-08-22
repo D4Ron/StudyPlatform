@@ -20,6 +20,14 @@
     <properties>
         <java.version>17</java.version>
         <jjwt.version>0.12.5</jjwt.version>
+
+        <!--
+          Overrides the 1.19.7 managed by Spring Boot 3.2.5. The docker-java client
+          bundled with 1.19.7 negotiates a Docker API version that Engine 29+ no
+          longer accepts, so every /info call fails with HTTP 400 and Testcontainers
+          reports "no valid Docker environment" even against a healthy daemon.
+        -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>

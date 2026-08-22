@@ -38,6 +38,14 @@ class SchemaDumpTool {
     void dumpSchema() {
         Map<String, Object> settings = new HashMap<>();
         settings.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
+
+        // Spring Boot applies these by default, turning `xpReward` into `xp_reward`.
+        // Without them this tool emits camelCase column names and happily "verifies"
+        // migrations the running application will reject at startup.
+        settings.put("hibernate.physical_naming_strategy",
+                "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
+        settings.put("hibernate.implicit_naming_strategy",
+                "org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy");
         settings.put("hibernate.boot.allow_jdbc_metadata_access", "false");
         settings.put("hibernate.format_sql", "true");
         settings.put("hibernate.hbm2ddl.delimiter", ";");

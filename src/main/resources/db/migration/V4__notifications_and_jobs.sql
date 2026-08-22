@@ -19,9 +19,9 @@ CREATE TABLE notifications (
     title     VARCHAR(255) NOT NULL,
     message   TEXT,
     group_id  UUID,
-    linkPath  VARCHAR(255),
+    link_path  VARCHAR(255),
     read      BOOLEAN      NOT NULL DEFAULT FALSE,
-    createdAt TIMESTAMP(6) WITH TIME ZONE,
+    created_at TIMESTAMP(6) WITH TIME ZONE,
     CONSTRAINT pk_notifications PRIMARY KEY (id),
     CONSTRAINT ck_notifications_type CHECK (
         type IN ('GROUP_POMODORO_STARTED', 'GROUP_SESSION_SCHEDULED', 'CHAT_MENTION')),
@@ -32,7 +32,7 @@ CREATE TABLE notifications (
 CREATE INDEX ix_notifications_group ON notifications (group_id);
 
 -- The bell always reads one user's newest notifications.
-CREATE INDEX ix_notifications_user_created ON notifications (user_id, createdAt DESC);
+CREATE INDEX ix_notifications_user_created ON notifications (user_id, created_at DESC);
 
 CREATE TABLE jobs (
     id            UUID         NOT NULL,
@@ -40,12 +40,12 @@ CREATE TABLE jobs (
     type          VARCHAR(255) NOT NULL,
     status        VARCHAR(255) NOT NULL,
     title         VARCHAR(255) NOT NULL,
-    resultId      UUID,
-    resultType    VARCHAR(255),
-    resultPayload JSONB,
-    errorMessage  TEXT,
-    createdAt     TIMESTAMP(6) WITH TIME ZONE,
-    completedAt   TIMESTAMP(6) WITH TIME ZONE,
+    result_id      UUID,
+    result_type    VARCHAR(255),
+    result_payload JSONB,
+    error_message  TEXT,
+    created_at     TIMESTAMP(6) WITH TIME ZONE,
+    completed_at   TIMESTAMP(6) WITH TIME ZONE,
     CONSTRAINT pk_jobs PRIMARY KEY (id),
     CONSTRAINT ck_jobs_type CHECK (type IN (
         'GUIDE_GENERATION', 'QUIZ_GENERATION', 'QUIZ_FROM_GUIDE',
@@ -55,9 +55,9 @@ CREATE TABLE jobs (
 );
 
 -- The tray reads one user's newest jobs.
-CREATE INDEX ix_jobs_user_created ON jobs (user_id, createdAt DESC);
+CREATE INDEX ix_jobs_user_created ON jobs (user_id, created_at DESC);
 
 -- Supports failing jobs interrupted by a restart, and the nightly purge
 -- of finished ones.
 CREATE INDEX ix_jobs_status ON jobs (status);
-CREATE INDEX ix_jobs_completed ON jobs (completedAt);
+CREATE INDEX ix_jobs_completed ON jobs (completed_at);

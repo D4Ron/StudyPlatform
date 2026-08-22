@@ -9,21 +9,21 @@
 -- =====================================================================
 
 ALTER TABLE users
-    ADD COLUMN emailVerified BOOLEAN NOT NULL DEFAULT FALSE;
+    ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- Accounts that predate verification were created when it was not required.
 -- Leaving them unverified would lock existing users out of their own accounts.
-UPDATE users SET emailVerified = TRUE;
+UPDATE users SET email_verified = TRUE;
 
 CREATE TABLE email_otps (
     id         UUID         NOT NULL,
     user_id    UUID         NOT NULL,
     email      VARCHAR(255) NOT NULL,
-    codeHash   VARCHAR(255) NOT NULL,
-    expiresAt  TIMESTAMP(6) WITH TIME ZONE NOT NULL,
-    consumedAt TIMESTAMP(6) WITH TIME ZONE,
+    code_hash   VARCHAR(255) NOT NULL,
+    expires_at  TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    consumed_at TIMESTAMP(6) WITH TIME ZONE,
     attempts   INTEGER      NOT NULL DEFAULT 0,
-    createdAt  TIMESTAMP(6) WITH TIME ZONE,
+    created_at  TIMESTAMP(6) WITH TIME ZONE,
     CONSTRAINT pk_email_otps PRIMARY KEY (id),
     CONSTRAINT fk_email_otps_user FOREIGN KEY (user_id) REFERENCES users
 );
@@ -32,7 +32,7 @@ CREATE INDEX ix_email_otps_user ON email_otps (user_id);
 
 -- Verification looks up the newest unconsumed code for an address, and the
 -- send rate limiter counts recent issues for the same address.
-CREATE INDEX ix_email_otps_email_created ON email_otps (email, createdAt DESC);
+CREATE INDEX ix_email_otps_email_created ON email_otps (email, created_at DESC);
 
 -- Supports the nightly purge of expired codes.
-CREATE INDEX ix_email_otps_expires ON email_otps (expiresAt);
+CREATE INDEX ix_email_otps_expires ON email_otps (expires_at);
