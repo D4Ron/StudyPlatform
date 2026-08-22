@@ -4,7 +4,12 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 uploads/
-src/main/resources/application.properties
+
+# application.properties IS tracked: every value is an ${ENV_VAR:default}
+# reference with an empty or placeholder default, so it carries no secrets,
+# and CI needs it (ddl-auto=validate, Flyway locations). Real values come
+# from the environment. Keep it that way — never inline a secret here.
+src/main/resources/application-local.properties
 
 ### IntelliJ IDEA ###
 .idea

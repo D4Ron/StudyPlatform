@@ -4,7 +4,7 @@ AI-Powered Digital Study Group Ecosystem built with Spring Boot.
 
 ## Prerequisites
 
-- Java 21+
+- Java 17
 - Docker & Docker Compose
 - Maven 3.9+
 
