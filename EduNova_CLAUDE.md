@@ -581,15 +581,25 @@ Dependency-ordered. Each phase leaves the app shippable.
 5. ⬜ **Clone the web repo locally** so its models can be diffed against backend DTOs.
    *(Pending a decision on where it should live.)*
 
-### Phase 1 — Close the contract gap *(highest user-visible value)*
-5. **Courses** (§8) — unblocks the catalog, reader, and teacher editor.
-6. **Email OTP** (§13) — unblocks the verify-email screens.
-7. **Notifications** + `/topic/notifications/{userId}`.
-8. **Jobs** + `/topic/jobs/{userId}`; wrap the existing `@Async` AI calls as jobs.
-9. **AI extras** — `generate-from-guide`, guide translation.
-10. **Fix WS chat persistence.**
+### Phase 1 — Close the contract gap ✅ *(implemented; not yet run)*
+5. ✅ **Courses** (§8) — authoring API, public catalog, media. `V2__courses.sql`.
+6. ✅ **Email OTP** (§13) — hashed codes, rate + attempt limits, single use.
+   `V3__email_verification.sql`. **Breaking:** register no longer returns tokens.
+7. ✅ **Notifications** + `/topic/notifications/{userId}`.
+8. ✅ **Jobs** + `/topic/jobs/{userId}`. **Breaking:** guide/quiz generation now
+   return a job instead of the artifact. `V4__notifications_and_jobs.sql`.
+9. ✅ **AI extras** — `generate-from-guide`, guide translation.
+10. ✅ **WS chat persistence fixed**, and **STOMP authentication added** — the socket
+    was fully anonymous, which the new per-user topics made untenable.
 
-*Exit:* the web runs against the deployed backend with no 404s.
+*Exit criterion (unmet): the web runs against the backend with no 404s.* Everything
+compiles and migrations match the entity mappings (24 tables, 211 columns), but **no
+test has been executed** — the Testcontainers suite needs a running Docker daemon, and
+`com.docker.service` is stopped. Run `./mvnw verify` once Docker is up.
+
+**Mobile is now behind two breaking changes.** `AuthApi` and a verification screen were
+updated so registration still works, but mobile still expects guides and quizzes inline
+from the generate endpoints and will fail there until it consumes jobs (§14.2).
 
 ### Phase 2 — Modularize
 11. Parent POM + `core-platform` + `app`.
