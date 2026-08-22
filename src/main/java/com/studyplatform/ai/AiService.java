@@ -83,6 +83,24 @@ public class AiService {
         return parseJsonSafe(response, "recommendations");
     }
 
+    // ── Guide Translation ─────────────────────────────────────
+
+    /**
+     * Translates a guide's JSON content, preserving its structure.
+     *
+     * <p>Uses the full token budget: a translation is roughly as long as its source,
+     * and a truncated result would lose whole sections rather than degrade gracefully.
+     */
+    public JsonNode translateGuide(String guideContentJson, String targetLanguage) {
+        String userMessage = promptBuilder.buildTranslationUserMessage(
+                guideContentJson, targetLanguage);
+
+        String response = claudeClient.chat(
+                PromptBuilder.TRANSLATION_SYSTEM_PROMPT, userMessage, 16000);
+
+        return parseJsonSafe(response, "translation");
+    }
+
     // ── Document Summary (async) ──────────────────────────────
 
     @Async

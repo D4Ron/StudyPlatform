@@ -1,8 +1,12 @@
 package com.studyplatform.controller;
 
+import com.studyplatform.dto.job.JobResponse;
 import com.studyplatform.dto.quiz.*;
+import com.studyplatform.entity.User;
+import com.studyplatform.enums.JobType;
 import com.studyplatform.security.CurrentUser;
 import com.studyplatform.security.UserPrincipal;
+import com.studyplatform.service.JobService;
 import com.studyplatform.service.QuizService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,13 +23,44 @@ import java.util.UUID;
 public class QuizController {
 
     private final QuizService quizService;
+    private final JobService jobService;
 
+    /**
+     * Starts quiz generation and returns a job, not the quiz — the LLM call takes
+     * tens of seconds. The finished quiz arrives over {@code /topic/jobs/{userId}}
+     * with {@code resultType = "quiz"}.
+     */
     @PostMapping("/generate")
-    public ResponseEntity<QuizResponse> generate(
+    public ResponseEntity<JobResponse> generate(
             @CurrentUser UserPrincipal principal,
             @Valid @RequestBody GenerateQuizRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(quizService.generate(principal.getUser(), request));
+
+        User user = principal.getUser();
+        JobResponse job = jobService.submit(
+                user, JobType.QUIZ_GENERATION, "Quiz : " + request.getTopic(),
+                () -> {
+                    QuizResponse quiz = quizService.generate(user, request);
+                    return JobService.JobOutcome.of(quiz.getId(), "quiz");
+                });
+
+        return ResponseEntity.accepted().body(job);
+    }
+
+    /** Builds a quiz from an existing guide, reusing that guide's topic and content. */
+    @PostMapping("/generate-from-guide/{guideId}")
+    public ResponseEntity<JobResponse> generateFromGuide(
+            @CurrentUser UserPrincipal principal,
+            @PathVariable UUID guideId) {
+
+        User user = principal.getUser();
+        JobResponse job = jobService.submit(
+                user, JobType.QUIZ_FROM_GUIDE, "Quiz depuis le guide",
+                () -> {
+                    QuizResponse quiz = quizService.generateFromGuide(user, guideId);
+                    return JobService.JobOutcome.of(quiz.getId(), "quiz");
+                });
+
+        return ResponseEntity.accepted().body(job);
     }
 
     @PostMapping("/submit")

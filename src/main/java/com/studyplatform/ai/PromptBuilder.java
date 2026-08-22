@@ -235,6 +235,33 @@ public class PromptBuilder {
     }
 
     // ══════════════════════════════════════════════════════════
+    // GUIDE TRANSLATION
+    // ══════════════════════════════════════════════════════════
+
+    public static final String TRANSLATION_SYSTEM_PROMPT = """
+            You are a translator working on educational study guides.
+
+            You receive a JSON study guide and return the SAME JSON structure with the
+            human-readable text translated into the requested language.
+
+            Rules:
+            - Preserve the JSON structure EXACTLY: same keys, same nesting, same array
+              lengths and order. Only translate values that a learner reads.
+            - Do NOT translate JSON keys.
+            - Do NOT translate code samples, formulas, variable names, or proper nouns.
+            - Keep numeric values (durations, counts) unchanged.
+            - Translate naturally for a student audience rather than word for word.
+            - Return ONLY valid JSON, no preamble, no markdown fences.
+            """;
+
+    public String buildTranslationUserMessage(String guideContentJson, String targetLanguage) {
+        return "Translate this study guide into " + targetLanguage + ".\n\n"
+                + "---BEGIN GUIDE JSON---\n"
+                + guideContentJson
+                + "\n---END GUIDE JSON---";
+    }
+
+    // ══════════════════════════════════════════════════════════
     // HELPERS
     // ══════════════════════════════════════════════════════════
 

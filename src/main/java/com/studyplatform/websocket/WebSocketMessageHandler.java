@@ -1,6 +1,10 @@
 package com.studyplatform.websocket;
 
 import com.studyplatform.dto.chat.ChatMessageResponse;
+import com.studyplatform.dto.chat.SendMessageRequest;
+import com.studyplatform.entity.User;
+import com.studyplatform.security.UserPrincipal;
+import com.studyplatform.service.ChatService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,8 +12,10 @@ import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Controller;
 
+import java.security.Principal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -27,26 +33,44 @@ import java.util.UUID;
 public class WebSocketMessageHandler {
 
     private final SimpMessagingTemplate messagingTemplate;
+    private final ChatService chatService;
 
     // ── Chat ──────────────────────────────────────────────────
 
+    /**
+     * Persists a chat message and broadcasts the stored row.
+     *
+     * <p>The sender is taken from the authenticated STOMP session, never from the
+     * payload: a client-supplied sender id would let anyone post as anyone. The
+     * message is saved through {@link ChatService}, which also enforces group
+     * membership — previously this handler echoed a synthetic message with a random
+     * id and never wrote anything, so messages sent over the socket vanished on
+     * reload.
+     */
     @MessageMapping("/chat/{groupId}")
     @SendTo("/topic/chat/{groupId}")
     public ChatMessageResponse handleChatMessage(
             @DestinationVariable String groupId,
-            WsChatMessage message) {
+            WsChatMessage message,
+            Principal principal) {
 
-        log.info("WS chat in group {}: {} says '{}'",
-                groupId, message.getSenderName(), message.getContent());
+        User sender = requireUser(principal);
 
-        return ChatMessageResponse.builder()
-                .id(UUID.randomUUID())
-                .groupId(UUID.fromString(groupId))
-                .senderId(UUID.fromString(message.getSenderId()))
-                .senderName(message.getSenderName())
-                .content(message.getContent())
-                .sentAt(Instant.now())
-                .build();
+        SendMessageRequest request = new SendMessageRequest();
+        request.setGroupId(UUID.fromString(groupId));
+        request.setContent(message.getContent());
+
+        ChatMessageResponse saved = chatService.send(sender, request);
+        log.debug("WS chat persisted in group {} from {}", groupId, sender.getEmail());
+        return saved;
+    }
+
+    private User requireUser(Principal principal) {
+        if (principal instanceof UsernamePasswordAuthenticationToken auth
+                && auth.getPrincipal() instanceof UserPrincipal userPrincipal) {
+            return userPrincipal.getUser();
+        }
+        throw new IllegalArgumentException("Not authenticated.");
     }
 
     // ── Notes ─────────────────────────────────────────────────

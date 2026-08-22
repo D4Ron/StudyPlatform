@@ -3,11 +3,15 @@ package com.studyplatform.controller;
 import com.studyplatform.dto.guide.GenerateGuideRequest;
 import com.studyplatform.dto.guide.GuideListResponse;
 import com.studyplatform.dto.guide.GuideResponse;
+import com.studyplatform.dto.job.JobResponse;
 import com.studyplatform.entity.StudyGuide;
+import com.studyplatform.entity.User;
+import com.studyplatform.enums.JobType;
 import com.studyplatform.export.PdfExportService;
 import com.studyplatform.security.CurrentUser;
 import com.studyplatform.security.UserPrincipal;
 import com.studyplatform.service.GuideService;
+import com.studyplatform.service.JobService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
@@ -23,13 +27,45 @@ public class GuideController {
 
     private final GuideService guideService;
     private final PdfExportService pdfExportService;
+    private final JobService jobService;
 
+    /**
+     * Starts guide generation and returns a job, not the guide — the LLM call takes
+     * tens of seconds. The finished guide arrives over {@code /topic/jobs/{userId}}
+     * with {@code resultType = "guide"}.
+     */
     @PostMapping("/generate")
-    public ResponseEntity<GuideResponse> generate(
+    public ResponseEntity<JobResponse> generate(
             @CurrentUser UserPrincipal principal,
             @Valid @RequestBody GenerateGuideRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(guideService.generate(principal.getUser(), request));
+
+        User user = principal.getUser();
+        JobResponse job = jobService.submit(
+                user, JobType.GUIDE_GENERATION, "Guide : " + request.getTopic(),
+                () -> {
+                    GuideResponse guide = guideService.generate(user, request);
+                    return JobService.JobOutcome.of(guide.getId(), "guide");
+                });
+
+        return ResponseEntity.accepted().body(job);
+    }
+
+    /** Produces a translated copy of a guide as a new guide. */
+    @PostMapping("/{guideId}/translate")
+    public ResponseEntity<JobResponse> translate(
+            @CurrentUser UserPrincipal principal,
+            @PathVariable UUID guideId,
+            @RequestParam String lang) {
+
+        User user = principal.getUser();
+        JobResponse job = jobService.submit(
+                user, JobType.GUIDE_TRANSLATION, "Traduction (" + lang + ")",
+                () -> {
+                    GuideResponse translated = guideService.translate(user, guideId, lang);
+                    return JobService.JobOutcome.of(translated.getId(), "guide");
+                });
+
+        return ResponseEntity.accepted().body(job);
     }
 
     @GetMapping

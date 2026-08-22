@@ -1,15 +1,18 @@
 package com.studyplatform.controller;
 
+import com.studyplatform.dto.job.JobResponse;
 import com.studyplatform.dto.recommendation.RecommendationResponse;
+import com.studyplatform.entity.User;
+import com.studyplatform.enums.JobType;
 import com.studyplatform.security.CurrentUser;
 import com.studyplatform.security.UserPrincipal;
+import com.studyplatform.service.JobService;
 import com.studyplatform.service.RecommendationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -18,6 +21,7 @@ import java.util.UUID;
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
+    private final JobService jobService;
 
     @GetMapping
     public ResponseEntity<List<RecommendationResponse>> getRecommendations(
@@ -25,12 +29,25 @@ public class RecommendationController {
         return ResponseEntity.ok(recommendationService.getRecommendations(principal.getId()));
     }
 
+    /**
+     * Returns a job rather than a bare acknowledgement, so the task tray can show
+     * progress and tell the user when new recommendations are ready.
+     */
     @PostMapping("/generate")
-    public ResponseEntity<Map<String, String>> triggerGeneration(
-            @CurrentUser UserPrincipal principal) {
-        recommendationService.generateRecommendations(principal.getUser());
-        return ResponseEntity.ok(Map.of(
-                "message", "Recommendation generation started. Check back in a few seconds."));
+    public ResponseEntity<JobResponse> triggerGeneration(@CurrentUser UserPrincipal principal) {
+        User user = principal.getUser();
+
+        JobResponse job = jobService.submit(
+                user, JobType.RECOMMENDATIONS, "Recommandations",
+                () -> {
+                    recommendationService.generateForUser(user);
+                    // Recommendations have no page of their own to open, so the client
+                    // gets the list inline instead of a navigation target.
+                    return JobService.JobOutcome.payloadOnly(
+                            recommendationService.getRecommendations(user.getId()));
+                });
+
+        return ResponseEntity.accepted().body(job);
     }
 
     @PostMapping("/{recommendationId}/acted")

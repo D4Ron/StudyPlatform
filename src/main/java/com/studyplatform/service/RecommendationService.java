@@ -12,7 +12,6 @@ import com.studyplatform.repository.RecommendationRepository;
 import com.studyplatform.repository.XpLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,9 +45,16 @@ public class RecommendationService {
                 .toList();
     }
 
-    @Async
+    /**
+     * Regenerates the user's recommendations, replacing any previous set.
+     *
+     * <p>Deliberately synchronous: this runs inside a background job, which already
+     * provides the off-request-thread execution and reports progress to the client.
+     * An {@code @Async} here would let the job report COMPLETED before the work had
+     * actually finished.
+     */
     @Transactional
-    public void generateRecommendations(User user) {
+    public void generateForUser(User user) {
         try {
             log.info("Generating recommendations for user {}", user.getEmail());
 

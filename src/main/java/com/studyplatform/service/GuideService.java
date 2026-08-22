@@ -95,6 +95,63 @@ public class GuideService {
         return toFullResponse(guide);
     }
 
+    /**
+     * Translates a guide into another language, saved as a separate guide so the
+     * original is never overwritten.
+     *
+     * <p>The AI response goes through the same defensive parser as every other call,
+     * and the translated content is only accepted if it still parses — a mangled
+     * translation must not replace readable material.
+     */
+    @Transactional
+    public GuideResponse translate(User user, UUID guideId, String targetLanguage) {
+        String language = normaliseLanguage(targetLanguage);
+
+        StudyGuide source = guideRepository.findById(guideId)
+                .orElseThrow(() -> ApiException.notFound("Guide not found"));
+
+        if (!source.getUser().getId().equals(user.getId())) {
+            throw ApiException.forbidden("You do not have access to this guide");
+        }
+
+        log.info("Translating guide {} to {}", guideId, language);
+
+        JsonNode translated = aiService.translateGuide(source.getContent(), language);
+
+        if (!translated.hasNonNull("title")) {
+            throw ApiException.badRequest(
+                    "The translation came back unreadable. Please try again.");
+        }
+
+        StudyGuide copy = StudyGuide.builder()
+                .user(user)
+                .topic(source.getTopic())
+                .document(source.getDocument())
+                .title(translated.get("title").asText())
+                .specificConcept(source.getSpecificConcept())
+                .expertiseLevel(source.getExpertiseLevel())
+                .broadOverview(source.isBroadOverview())
+                .content(translated.toString())
+                .totalEstimatedMinutes(source.getTotalEstimatedMinutes())
+                .build();
+
+        copy = guideRepository.save(copy);
+        log.info("Translated guide saved: {} ({})", copy.getTitle(), copy.getId());
+
+        return toFullResponse(copy);
+    }
+
+    private String normaliseLanguage(String lang) {
+        if (lang == null) {
+            throw ApiException.badRequest("A target language is required.");
+        }
+        return switch (lang.toLowerCase()) {
+            case "fr" -> "français";
+            case "en" -> "English";
+            default -> throw ApiException.badRequest("Unsupported language: " + lang);
+        };
+    }
+
     public List<GuideListResponse> listByUser(UUID userId) {
         return guideRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(this::toListResponse)

@@ -8,6 +8,9 @@ import com.studyplatform.entity.Quiz;
 import com.studyplatform.entity.QuizAttempt;
 import com.studyplatform.entity.StudyGuide;
 import com.studyplatform.entity.User;
+import com.studyplatform.enums.Difficulty;
+import com.studyplatform.enums.ExpertiseLevel;
+import com.studyplatform.enums.QuizType;
 import com.studyplatform.exception.ApiException;
 import com.studyplatform.repository.QuizAttemptRepository;
 import com.studyplatform.repository.QuizRepository;
@@ -77,6 +80,41 @@ public class QuizService {
         log.info("Quiz saved: {} ({})", quiz.getTitle(), quiz.getId());
 
         return toFullResponse(quiz);
+    }
+
+    /**
+     * Builds a quiz from an existing guide, inferring topic and difficulty from it so
+     * the caller only needs the guide id.
+     */
+    @Transactional
+    public QuizResponse generateFromGuide(User user, UUID guideId) {
+        StudyGuide guide = guideRepository.findById(guideId)
+                .orElseThrow(() -> ApiException.notFound("Guide not found"));
+
+        if (!guide.getUser().getId().equals(user.getId())) {
+            throw ApiException.forbidden("You can only build quizzes from your own guides.");
+        }
+
+        GenerateQuizRequest request = new GenerateQuizRequest();
+        request.setTopic(guide.getTopic() != null ? guide.getTopic().getName() : guide.getTitle());
+        request.setQuizType(QuizType.TOPIC_BASED);
+        request.setDifficulty(difficultyFor(guide.getExpertiseLevel()));
+        request.setQuestionCount(15);
+        request.setGuideId(guideId);
+
+        return generate(user, request);
+    }
+
+    /** Maps the guide's expertise level onto a sensible starting difficulty. */
+    private Difficulty difficultyFor(ExpertiseLevel level) {
+        if (level == null) {
+            return Difficulty.MEDIUM;
+        }
+        return switch (level) {
+            case BEGINNER -> Difficulty.EASY;
+            case INTERMEDIATE -> Difficulty.MEDIUM;
+            case PROFESSIONAL -> Difficulty.HARD;
+        };
     }
 
     @Transactional
