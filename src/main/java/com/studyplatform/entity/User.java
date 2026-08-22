@@ -57,6 +57,15 @@ public class User {
     @Column(columnDefinition = "TEXT")
     private String objectives;
 
+    /**
+     * False until the user confirms the OTP emailed at registration. Unverified
+     * accounts exist but cannot log in, so a typo'd or someone else's address never
+     * yields a usable session.
+     */
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean emailVerified = false;
+
     @CreationTimestamp
     @Column(updatable = false)
     private Instant createdAt;

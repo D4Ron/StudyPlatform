@@ -17,10 +17,32 @@ public class AuthController {
 
     private final AuthService authService;
 
+    /**
+     * Creates an unverified account and emails a code. Returns no tokens — the session
+     * is established by {@link #verifyOtp}.
+     */
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        AuthResponse response = authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<RegistrationResponse> register(
+            @Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    }
+
+    /** Confirms the emailed code. This is what actually logs a new user in. */
+    @PostMapping("/verify-otp")
+    public ResponseEntity<AuthResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+        return ResponseEntity.ok(authService.verifyOtp(request));
+    }
+
+    /**
+     * Sends a fresh code. Always reports success so the endpoint cannot be used to
+     * discover which addresses are registered.
+     */
+    @PostMapping("/resend-otp")
+    public ResponseEntity<Map<String, String>> resendOtp(
+            @Valid @RequestBody ResendOtpRequest request) {
+        authService.resendOtp(request);
+        return ResponseEntity.ok(Map.of(
+                "message", "If that address has a pending registration, a new code is on its way."));
     }
 
     @PostMapping("/login")

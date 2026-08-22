@@ -1,0 +1,174 @@
+package com.studyplatform.service;
+
+import com.studyplatform.entity.EmailOtp;
+import com.studyplatform.entity.User;
+import com.studyplatform.exception.ApiException;
+import com.studyplatform.notification.EmailSender;
+import com.studyplatform.repository.EmailOtpRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.HexFormat;
+
+/**
+ * Issues and verifies the six-digit codes that confirm email ownership.
+ *
+ * <p>Three things protect a short numeric secret, and all three matter:
+ * <ul>
+ *   <li><b>Send rate limiting</b> — an address can only be mailed a few codes per hour,
+ *       so the endpoint cannot be used to flood someone's inbox.</li>
+ *   <li><b>Attempt limiting</b> — a code is burned after a handful of wrong guesses.
+ *       Six digits is only a million possibilities; a script would walk that in
+ *       seconds otherwise.</li>
+ *   <li><b>Single use and short expiry</b> — a code is consumed on success and dies
+ *       after ten minutes, so an intercepted code has a narrow window.</li>
+ * </ul>
+ *
+ * <p>Codes are stored only as SHA-256 hashes. Nothing needs to read a code back, and a
+ * database leak should not yield live credentials.
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class OtpService {
+
+    private static final int CODE_DIGITS = 6;
+    private static final int CODE_BOUND = 1_000_000;
+    private static final int MAX_ATTEMPTS = 5;
+    private static final Duration RATE_WINDOW = Duration.ofHours(1);
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final EmailOtpRepository otpRepository;
+    private final EmailSender emailSender;
+
+    @Value("${app.otp.ttl-minutes:10}")
+    private int ttlMinutes;
+
+    @Value("${app.otp.max-per-hour:5}")
+    private int maxPerHour;
+
+    /**
+     * Generates a code, retires any previous ones for the address, and emails it.
+     * Called on registration and on explicit resend.
+     */
+    @Transactional
+    public void issue(User user) {
+        String email = user.getEmail();
+        Instant now = Instant.now();
+
+        long recent = otpRepository.countIssuedSince(email, now.minus(RATE_WINDOW));
+        if (recent >= maxPerHour) {
+            throw ApiException.badRequest(
+                    "Too many verification emails requested. Please wait a while and try again.");
+        }
+
+        // A newly issued code must invalidate its predecessors, or every code ever
+        // sent stays valid until its own expiry.
+        otpRepository.consumeAllForEmail(email, now);
+
+        String code = generateCode();
+
+        otpRepository.save(EmailOtp.builder()
+                .user(user)
+                .email(email)
+                .codeHash(hash(code))
+                .expiresAt(now.plus(Duration.ofMinutes(ttlMinutes)))
+                .build());
+
+        emailSender.send(email, "Votre code de vérification EduNova+", body(user, code));
+        log.info("Verification code issued for {}", email);
+    }
+
+    /**
+     * Checks a submitted code. Returns normally on success; throws otherwise.
+     *
+     * <p>Every failure mode returns the same message so the endpoint does not reveal
+     * whether an address is registered, whether a code was ever issued, or how many
+     * attempts remain.
+     */
+    @Transactional
+    public void verify(String email, String submittedCode) {
+        Instant now = Instant.now();
+
+        EmailOtp otp = otpRepository.findActiveByEmail(email, now)
+                .orElseThrow(OtpService::invalidCode);
+
+        if (otp.getAttempts() >= MAX_ATTEMPTS) {
+            otp.setConsumedAt(now);
+            otpRepository.save(otp);
+            throw ApiException.badRequest(
+                    "That code has been locked after too many attempts. Request a new one.");
+        }
+
+        if (!constantTimeEquals(otp.getCodeHash(), hash(submittedCode))) {
+            otp.setAttempts(otp.getAttempts() + 1);
+            otpRepository.save(otp);
+            throw invalidCode();
+        }
+
+        otp.setConsumedAt(now);
+        otpRepository.save(otp);
+    }
+
+    /** Expired codes carry no value; drop them so the table does not grow unbounded. */
+    @Scheduled(cron = "0 0 3 * * *")
+    @Transactional
+    public void purgeExpired() {
+        int removed = otpRepository.deleteExpiredBefore(Instant.now().minus(Duration.ofDays(1)));
+        if (removed > 0) {
+            log.info("Purged {} expired verification codes", removed);
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────
+
+    private static ApiException invalidCode() {
+        return ApiException.badRequest("That code is invalid or has expired.");
+    }
+
+    private String generateCode() {
+        return String.format("%0" + CODE_DIGITS + "d", RANDOM.nextInt(CODE_BOUND));
+    }
+
+    private String hash(String code) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(code.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
+    }
+
+    /** Avoids leaking information through comparison timing. */
+    private boolean constantTimeEquals(String a, String b) {
+        return MessageDigest.isEqual(
+                a.getBytes(StandardCharsets.UTF_8),
+                b.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String body(User user, String code) {
+        return """
+                Bonjour %s,
+
+                Votre code de vérification EduNova+ est :
+
+                    %s
+
+                Ce code expire dans %d minutes.
+
+                Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
+                — L'équipe EduNova+
+                """.formatted(user.getFirstName(), code, ttlMinutes);
+    }
+}

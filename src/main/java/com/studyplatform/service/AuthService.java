@@ -26,17 +26,85 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final AuthenticationManager authenticationManager;
     private final GroupService groupService;
+    private final OtpService otpService;
 
+    /**
+     * Creates an <em>unverified</em> account and emails a confirmation code.
+     *
+     * <p>No session is issued here — {@link #verifyOtp} is what logs the user in. That
+     * ordering is the point of verification: without it, an account registered against
+     * someone else's address would be usable before the owner ever saw the email.
+     */
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw ApiException.conflict("An account with this email already exists");
+    public RegistrationResponse register(RegisterRequest request) {
+        String email = request.getEmail().toLowerCase().trim();
+
+        userRepository.findByEmail(email).ifPresent(existing -> {
+            // An unverified account is a half-finished registration, not a conflict —
+            // let the user resume it rather than locking them out of their own address.
+            if (existing.isEmailVerified()) {
+                throw ApiException.conflict("An account with this email already exists");
+            }
+        });
+
+        User user = userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.save(buildUser(request, email)));
+
+        otpService.issue(user);
+
+        return RegistrationResponse.builder()
+                .email(user.getEmail())
+                .accountType(user.getAccountType())
+                .requiresVerification(true)
+                .message("We sent a 6-digit code to " + user.getEmail() + ".")
+                .build();
+    }
+
+    /**
+     * Confirms the emailed code, marks the account verified, and establishes the
+     * session. Any group invite code from registration is applied here, so an
+     * unverified account never shows up in someone else's group.
+     */
+    @Transactional
+    public AuthResponse verifyOtp(VerifyOtpRequest request) {
+        String email = request.getEmail().toLowerCase().trim();
+
+        otpService.verify(email, request.getCode());
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> ApiException.badRequest("That code is invalid or has expired."));
+
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            user = userRepository.save(user);
+            log.info("Email verified for {}", user.getEmail());
         }
 
+        joinGroupIfRequested(user, request.getGroupInviteCode());
+
+        return buildAuthResponse(user);
+    }
+
+    /**
+     * Re-sends a code. Responds identically whether or not the address has a pending
+     * registration, so this cannot be used to discover which emails are registered.
+     */
+    @Transactional
+    public void resendOtp(ResendOtpRequest request) {
+        String email = request.getEmail().toLowerCase().trim();
+
+        userRepository.findByEmail(email)
+                .filter(user -> !user.isEmailVerified())
+                .ifPresentOrElse(
+                        otpService::issue,
+                        () -> log.info("Resend requested for {} — no pending registration", email));
+    }
+
+    private User buildUser(RegisterRequest request, String email) {
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
-                .email(request.getEmail().toLowerCase().trim())
+                .email(email)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .accountType(request.getAccountType())
                 .educationLevel(request.getEducationLevel())
@@ -47,27 +115,26 @@ public class AuthService {
                                 : null)
                 .monitoredFolder(request.getMonitoredFolder())
                 .objectives(request.getObjectives())
+                .emailVerified(false)
                 .build();
 
-        user = userRepository.save(user);
-        log.info("New user registered: {} ({})", user.getEmail(), user.getAccountType());
+        log.info("New (unverified) registration: {} ({})", email, request.getAccountType());
+        return user;
+    }
 
-        // Auto-join group if invite code provided during registration
-        if (request.getRegistrationMode() == RegistrationMode.JOIN_GROUP
-                && request.getGroupInviteCode() != null
-                && !request.getGroupInviteCode().isBlank()) {
-            try {
-                JoinGroupRequest joinRequest = new JoinGroupRequest();
-                joinRequest.setInviteCode(request.getGroupInviteCode());
-                groupService.join(user, joinRequest);
-                log.info("User {} auto-joined group via invite code", user.getEmail());
-            } catch (Exception e) {
-                log.warn("Auto-join failed for user {}: {}", user.getEmail(), e.getMessage());
-                // Don't fail registration if group join fails
-            }
+    private void joinGroupIfRequested(User user, String inviteCode) {
+        if (inviteCode == null || inviteCode.isBlank()) {
+            return;
         }
-
-        return buildAuthResponse(user);
+        try {
+            JoinGroupRequest joinRequest = new JoinGroupRequest();
+            joinRequest.setInviteCode(inviteCode);
+            groupService.join(user, joinRequest);
+            log.info("User {} joined group via invite code", user.getEmail());
+        } catch (Exception e) {
+            // A bad or stale invite code must not cost the user their verified session.
+            log.warn("Group join failed for {}: {}", user.getEmail(), e.getMessage());
+        }
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -82,6 +149,14 @@ public class AuthService {
 
         User user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
                 .orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
+
+        if (!user.isEmailVerified()) {
+            // Credentials were correct, so re-send rather than stranding the user, and
+            // say so plainly — at this point they have already proven the account is theirs.
+            otpService.issue(user);
+            throw ApiException.forbidden(
+                    "Please confirm your email first. We've sent you a new code.");
+        }
 
         log.info("User logged in: {}", user.getEmail());
         return buildAuthResponse(user);

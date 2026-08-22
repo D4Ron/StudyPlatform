@@ -27,7 +27,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @AutoConfigureMockMvc
 @Testcontainers
 @ActiveProfiles("test")
-@Import(StubAiConfiguration.class)
+@Import({StubAiConfiguration.class, RecordingEmailConfiguration.class})
 public abstract class AbstractIntegrationTest {
 
     @ServiceConnection
