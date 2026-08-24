@@ -601,10 +601,34 @@ test has been executed** — the Testcontainers suite needs a running Docker dae
 updated so registration still works, but mobile still expects guides and quizzes inline
 from the generate endpoints and will fail there until it consumes jobs (§14.2).
 
-### Phase 2 — Modularize
-11. Parent POM + `core-platform` + `app`.
-12. Extract **`ai-generation`** — heaviest shared dependency, touched by every later phase.
-13. Carve out the remaining modules; add **ArchUnit** and feature flags.
+### Phase 2 — Modularize *(in progress)*
+11. ✅ Parent POM + `core-platform` + `app`. User, auth/OTP, security, exceptions,
+    storage, email, and the event bus now live in `core-platform`.
+    - **Package convention:** the kernel is `com.studyplatform.core..`, everything else
+      `com.studyplatform..`. **Never split a package across modules** — a boundary rule
+      cannot tell the two apart if you do.
+    - `AuthService → GroupService` was the only boundary violation. It is now
+      `UserEmailVerifiedEvent`, consumed by `GroupInviteOnVerificationListener`.
+    - ✅ **ArchUnit** `ModuleBoundaryTest`, 6 rules, enforced in CI.
+12. ⬜ Extract **`ai-generation`** — heaviest shared dependency, touched by every later phase.
+13. ⬜ Carve out `study`, `assessment`, `groups`, `content`, `gamification`,
+    `notifications`, `jobs`; add feature flags.
+
+> **Cross-module listeners need `REQUIRES_NEW`.** A listener that shares the
+> publisher's transaction can poison it: `GroupService.join` is transactional, so a bad
+> invite code marked the whole transaction rollback-only, and catching the exception did
+> not clear that flag — the user's email verification was silently rolled back with it.
+> Consume domain events with `@TransactionalEventListener(AFTER_COMMIT)` plus
+> `@Transactional(REQUIRES_NEW)` unless the reaction genuinely must be atomic with the
+> event.
+
+> **Known issue, address before the sync work (§7):** `spring.jpa.open-in-view` is at
+> its default of `true`. It keeps a Hibernate session open for the whole request, so
+> lazy-loading mistakes stay invisible in production but surface the moment a service is
+> called outside a request — as two tests found. It also holds a database connection for
+> each request's duration. Turning it off is correct but will expose latent
+> `LazyInitializationException`s across the codebase, so it needs its own task with
+> tests, not a one-line config change.
 
 ### Phase 3 — AI provider abstraction
 14. `AiProvider` + Claude implementation (pure refactor, no behavior change).

@@ -1,0 +1,120 @@
+package com.studyplatform.architecture;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+/**
+ * Guards the module boundaries.
+ *
+ * <p>Maven already prevents {@code core-platform} from referencing feature code, since
+ * the feature module simply is not on its compile classpath. These rules cover what a
+ * classpath cannot: they fail the build with an explanation naming the offending class,
+ * rather than a puzzling "cannot find symbol", and they keep working as further feature
+ * modules are carved out of {@code app} — at which point sibling-to-sibling rules can
+ * be added here without any other change.
+ *
+ * <p>The convention that makes this expressible: the shared kernel lives under
+ * {@code com.studyplatform.core..}, everything else under {@code com.studyplatform..}.
+ * Packages must never be split across modules, or a rule cannot tell the two apart.
+ */
+class ModuleBoundaryTest {
+
+    private static final String CORE = "com.studyplatform.core..";
+
+    private final JavaClasses productionClasses = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("com.studyplatform");
+
+    @Test
+    @DisplayName("the shared kernel does not depend on any feature module")
+    void coreDoesNotDependOnFeatures() {
+        // Must be one combined predicate, not two chained conditions: "com.studyplatform.."
+        // also matches the kernel itself, and chained conditions are each evaluated over
+        // all dependencies rather than the same one.
+        ArchRule rule = noClasses()
+                .that().resideInAPackage(CORE)
+                .should().dependOnClassesThat(
+                        resideInAPackage("com.studyplatform..")
+                                .and(resideOutsideOfPackage(CORE))
+                                .as("a feature module"))
+                .because("""
+                        core-platform is the shared kernel: every feature module depends \
+                        on it, so a dependency back into a feature would make the two \
+                        inseparable and stop anything above it being extracted. Publish a \
+                        domain event instead — see UserEmailVerifiedEvent, which is how \
+                        joining a group at email verification stays out of the kernel.""");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("controllers are not called from services")
+    void servicesDoNotDependOnControllers() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage("..service..")
+                .should().dependOnClassesThat().resideInAPackage("..controller..")
+                .because("the web layer is a delivery mechanism; business logic must not "
+                        + "reach back into it");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("entities do not depend on services or controllers")
+    void entitiesStayPassive() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage("..entity..")
+                .should().dependOnClassesThat().resideInAnyPackage("..service..", "..controller..")
+                .because("entities are persistence state, and pulling behaviour into them "
+                        + "would drag the whole application graph into the data model");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("repositories are reached through services, not controllers")
+    void controllersDoNotUseRepositoriesDirectly() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage("..controller..")
+                .should().dependOnClassesThat().resideInAPackage("..repository..")
+                .because("a controller reaching the database directly bypasses the "
+                        + "authorisation and transaction rules that live in services");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("no feature code talks to a vendor AI SDK directly")
+    void aiAccessGoesThroughTheAbstraction() {
+        ArchRule rule = noClasses()
+                .that().resideOutsideOfPackage("com.studyplatform.ai..")
+                .should().dependOnClassesThat().haveNameMatching(".*ClaudeClient")
+                .because("""
+                        every LLM call must route through AiService so it passes the \
+                        four-level defensive JSON parser, and so a second provider can be \
+                        added without touching feature code""");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("persistence is confined to entities and repositories")
+    void jpaAnnotationsStayInThePersistenceLayer() {
+        ArchRule rule = classes()
+                .that().areAnnotatedWith("jakarta.persistence.Entity")
+                .should().resideInAPackage("..entity..")
+                .because("an entity declared outside the entity packages will be missed "
+                        + "by the schema tooling that keeps migrations and mappings in step");
+
+        rule.check(productionClasses);
+    }
+}
