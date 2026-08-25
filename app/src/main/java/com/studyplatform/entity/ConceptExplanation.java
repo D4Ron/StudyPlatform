@@ -1,6 +1,6 @@
 package com.studyplatform.entity;
 
-import com.studyplatform.enums.DetailLevel;
+import com.studyplatform.core.enums.DetailLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

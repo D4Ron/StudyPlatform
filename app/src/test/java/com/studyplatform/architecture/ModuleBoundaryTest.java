@@ -29,6 +29,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class ModuleBoundaryTest {
 
     private static final String CORE = "com.studyplatform.core..";
+    private static final String AI = "com.studyplatform.ai..";
 
     private final JavaClasses productionClasses = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -52,6 +53,25 @@ class ModuleBoundaryTest {
                         inseparable and stop anything above it being extracted. Publish a \
                         domain event instead — see UserEmailVerifiedEvent, which is how \
                         joining a group at email verification stays out of the kernel.""");
+
+        rule.check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("ai-generation depends only on the shared kernel")
+    void aiGenerationDependsOnlyOnCore() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage(AI)
+                .should().dependOnClassesThat(
+                        resideInAPackage("com.studyplatform..")
+                                .and(resideOutsideOfPackage(CORE))
+                                .and(resideOutsideOfPackage(AI))
+                                .as("a feature module"))
+                .because("""
+                        every feature depends on ai-generation, so a dependency back into \
+                        one would make the LLM layer inseparable from the features it \
+                        serves — and it is the piece most likely to be swapped, cached, \
+                        or rate-limited independently""");
 
         rule.check(productionClasses);
     }

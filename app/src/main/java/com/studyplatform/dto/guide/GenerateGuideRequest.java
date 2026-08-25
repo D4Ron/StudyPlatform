@@ -1,6 +1,6 @@
 package com.studyplatform.dto.guide;
 
-import com.studyplatform.enums.ExpertiseLevel;
+import com.studyplatform.core.enums.ExpertiseLevel;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

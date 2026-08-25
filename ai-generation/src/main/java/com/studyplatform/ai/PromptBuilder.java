@@ -1,9 +1,9 @@
 package com.studyplatform.ai;
 
-import com.studyplatform.enums.DetailLevel;
-import com.studyplatform.enums.Difficulty;
-import com.studyplatform.enums.ExpertiseLevel;
-import com.studyplatform.enums.QuizType;
+import com.studyplatform.core.enums.DetailLevel;
+import com.studyplatform.core.enums.Difficulty;
+import com.studyplatform.core.enums.ExpertiseLevel;
+import com.studyplatform.core.enums.QuizType;
 import org.springframework.stereotype.Component;
 
 /**

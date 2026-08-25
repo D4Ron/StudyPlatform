@@ -1,6 +1,6 @@
 package com.studyplatform.dto.explanation;
 
-import com.studyplatform.enums.DetailLevel;
+import com.studyplatform.core.enums.DetailLevel;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

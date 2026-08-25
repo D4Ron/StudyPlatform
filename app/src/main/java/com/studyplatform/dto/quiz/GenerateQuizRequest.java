@@ -1,7 +1,7 @@
 package com.studyplatform.dto.quiz;
 
-import com.studyplatform.enums.Difficulty;
-import com.studyplatform.enums.QuizType;
+import com.studyplatform.core.enums.Difficulty;
+import com.studyplatform.core.enums.QuizType;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

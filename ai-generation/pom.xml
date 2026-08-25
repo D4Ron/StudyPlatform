@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.studyplatform</groupId>
+        <artifactId>edunova-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ai-generation</artifactId>
+    <name>ai-generation</name>
+    <description>
+        All LLM access, and the only module allowed to reference a vendor SDK.
+
+        Feature code calls AiService and never the provider directly, so every response
+        passes through the four-level defensive JSON parser, and a second provider can
+        be added without touching a single feature. This module is the heaviest shared
+        dependency in the system — it is the piece most likely to be rate-limited,
+        cached, or swapped — which is why it is isolated early.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>core-platform</artifactId>
+        </dependency>
+
+        <!-- Document text extraction: the AI reads uploaded material as prompt input,
+             so extraction belongs with the code that consumes it. -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>${tika.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-parsers-standard-package</artifactId>
+            <version>${tika.version}</version>
+        </dependency>
+    </dependencies>
+</project>

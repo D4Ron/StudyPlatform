@@ -1,7 +1,7 @@
 package com.studyplatform.entity;
 
-import com.studyplatform.enums.Difficulty;
-import com.studyplatform.enums.QuizType;
+import com.studyplatform.core.enums.Difficulty;
+import com.studyplatform.core.enums.QuizType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

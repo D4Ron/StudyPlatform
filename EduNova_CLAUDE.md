@@ -610,9 +610,22 @@ from the generate endpoints and will fail there until it consumes jobs (§14.2).
     - `AuthService → GroupService` was the only boundary violation. It is now
       `UserEmailVerifiedEvent`, consumed by `GroupInviteOnVerificationListener`.
     - ✅ **ArchUnit** `ModuleBoundaryTest`, 6 rules, enforced in CI.
-12. ⬜ Extract **`ai-generation`** — heaviest shared dependency, touched by every later phase.
+12. ✅ Extract **`ai-generation`** — `AiService`, `ClaudeClient`, `PromptBuilder`,
+    `DocumentExtractor`, and the four-level parser, plus Tika. Depends only on
+    `core-platform`; an ArchUnit rule holds that line.
+    - `DetailLevel`, `Difficulty`, `ExpertiseLevel`, and `ExpertiseLevel`'s siblings are
+      shared vocabulary between the AI and the features that store its output, so they
+      moved to `core-platform` alongside `AccountType` and friends. Enums used by a
+      single feature (`QuestionType`, `ContentType`, `CourseStatus`, `GroupRole`,
+      `JobType`, `JobStatus`, `NotificationType`) stay with it.
+    - Tika is now a transitive dependency of `app` via `ai-generation`: text extraction
+      exists to feed prompts, and no feature should reach for it directly.
 13. ⬜ Carve out `study`, `assessment`, `groups`, `content`, `gamification`,
     `notifications`, `jobs`; add feature flags.
+    - **Known seams to break first:** `GuideService` and `QuizService` both call
+      `XpService` and `BadgeService` directly (study/assessment → gamification), and
+      `QuizService` reaches into `StudyGuideRepository` (assessment → study). All three
+      become domain events or a published facade.
 
 > **Cross-module listeners need `REQUIRES_NEW`.** A listener that shares the
 > publisher's transaction can poison it: `GroupService.join` is transactional, so a bad

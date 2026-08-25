@@ -26,22 +26,17 @@
             <artifactId>core-platform</artifactId>
         </dependency>
 
+        <!-- Brings Tika transitively: text extraction is an AI concern, and no
+             feature code should be reaching for it directly. -->
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>ai-generation</artifactId>
+        </dependency>
+
         <!-- Schema migrations. Flyway 9.x bundles PostgreSQL support in core. -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
-        </dependency>
-
-        <!-- Document text extraction for AI generation -->
-        <dependency>
-            <groupId>org.apache.tika</groupId>
-            <artifactId>tika-core</artifactId>
-            <version>${tika.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.tika</groupId>
-            <artifactId>tika-parsers-standard-package</artifactId>
-            <version>${tika.version}</version>
         </dependency>
 
         <!-- PDF export of study guides -->
