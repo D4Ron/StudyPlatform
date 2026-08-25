@@ -9,6 +9,7 @@ import com.studyplatform.dto.guide.GuideResponse;
 import com.studyplatform.entity.Document;
 import com.studyplatform.entity.StudyGuide;
 import com.studyplatform.entity.Topic;
+import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.DocumentRepository;
@@ -16,6 +17,7 @@ import com.studyplatform.repository.StudyGuideRepository;
 import com.studyplatform.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +34,7 @@ public class GuideService {
     private final DocumentRepository documentRepository;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
-    private final XpService xpService;
-    private final BadgeService badgeService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public GuideResponse generate(User user, GenerateGuideRequest request) {
@@ -85,12 +86,8 @@ public class GuideService {
         guide = guideRepository.save(guide);
         log.info("Guide saved: {} ({})", guide.getTitle(), guide.getId());
 
-        xpService.awardXp(user,
-                request.getTopicId(),
-                XpService.XP_GUIDE_COMPLETED,
-                "GUIDE_COMPLETED",
-                guide.getId().toString());
-        badgeService.checkAndAwardBadges(user);
+        eventPublisher.publishEvent(new LearningActivityEvent.StudyGuideGenerated(
+                user.getId(), guide.getId(), request.getTopicId()));
 
         return toFullResponse(guide);
     }

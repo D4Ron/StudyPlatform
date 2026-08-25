@@ -7,6 +7,7 @@ import com.studyplatform.dto.quiz.*;
 import com.studyplatform.entity.Quiz;
 import com.studyplatform.entity.QuizAttempt;
 import com.studyplatform.entity.StudyGuide;
+import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.ExpertiseLevel;
@@ -17,6 +18,7 @@ import com.studyplatform.repository.QuizRepository;
 import com.studyplatform.repository.StudyGuideRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +34,8 @@ public class QuizService {
     private final QuizAttemptRepository attemptRepository;
     private final StudyGuideRepository guideRepository;
     private final AiService aiService;
-    private final XpService xpService;
     private final ObjectMapper objectMapper;
-    private final BadgeService badgeService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public QuizResponse generate(User user, GenerateQuizRequest request) {
@@ -165,18 +166,12 @@ public class QuizService {
 
         attempt = attemptRepository.save(attempt);
 
-        // Award XP
         UUID topicId = quiz.getGuide() != null && quiz.getGuide().getTopic() != null
                 ? quiz.getGuide().getTopic().getId() : null;
 
-        xpService.awardXp(user, topicId, XpService.XP_QUIZ_COMPLETED,
-                "QUIZ_COMPLETED", quiz.getId().toString());
-        badgeService.checkAndAwardBadges(user);
-
-        if (correctCount == questionsNode.size()) {
-            xpService.awardXp(user, topicId, XpService.XP_QUIZ_PERFECT,
-                    "QUIZ_PERFECT_SCORE", quiz.getId().toString());
-        }
+        // Report what happened; gamification decides what it is worth.
+        eventPublisher.publishEvent(new LearningActivityEvent.QuizAttemptCompleted(
+                user.getId(), quiz.getId(), topicId, correctCount == questionsNode.size()));
 
         log.info("Quiz attempt: {} scored {}/{} ({}%)", user.getEmail(),
                 earnedPoints, totalPoints, (earnedPoints * 100 / totalPoints));

@@ -3,6 +3,7 @@ package com.studyplatform.service;
 import com.studyplatform.dto.teacher.GroupOverview;
 import com.studyplatform.dto.teacher.StudentOverview;
 import com.studyplatform.entity.GroupMember;
+import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
 import com.studyplatform.core.exception.ApiException;
@@ -23,7 +24,7 @@ public class TeacherService {
     private final XpLogRepository xpLogRepository;
     private final StudyGuideRepository guideRepository;
     private final QuizAttemptRepository attemptRepository;
-    private final BadgeService badgeService;
+    private final LearnerLevelLookup learnerLevels;
 
     public void requireTeacher(User user) {
         if (user.getAccountType() != AccountType.TEACHER) {
@@ -91,7 +92,7 @@ public class TeacherService {
         long guides = guideRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).size();
         long quizzes = attemptRepository.countByUserId(user.getId());
         Double avgScore = attemptRepository.findAverageScoreByUserId(user.getId());
-        int level = badgeService.getLevel(user.getId()).getLevel();
+        int level = learnerLevels.levelFor(user.getId());
 
         String status = "ACTIVE";
         if (avgScore != null && avgScore < 60) status = "STRUGGLING";

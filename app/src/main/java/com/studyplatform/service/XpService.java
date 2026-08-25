@@ -27,6 +27,11 @@ public class XpService {
     public static final int XP_EXPLANATION_VIEWED = 10;
     public static final int XP_DOCUMENT_UPLOADED = 5;
 
+    // Previously hard-coded at the competition call site, which put reward policy in a
+    // feature that has no business setting it.
+    public static final int XP_COMPETITION_COMPLETED = 40;
+    public static final int XP_COMPETITION_PERFECT = 20;  // bonus
+
     @Transactional
     public void awardXp(User user, UUID topicId, int amount, String source, String sourceId) {
         Topic topic = null;

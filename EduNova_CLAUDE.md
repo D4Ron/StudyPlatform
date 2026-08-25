@@ -620,12 +620,22 @@ from the generate endpoints and will fail there until it consumes jobs (§14.2).
       `JobType`, `JobStatus`, `NotificationType`) stay with it.
     - Tika is now a transitive dependency of `app` via `ai-generation`: text extraction
       exists to feed prompts, and no feature should reach for it directly.
-13. ⬜ Carve out `study`, `assessment`, `groups`, `content`, `gamification`,
-    `notifications`, `jobs`; add feature flags.
-    - **Known seams to break first:** `GuideService` and `QuizService` both call
-      `XpService` and `BadgeService` directly (study/assessment → gamification), and
-      `QuizService` reaches into `StudyGuideRepository` (assessment → study). All three
-      become domain events or a published facade.
+13. **Carve out the feature modules** — in progress.
+    - ✅ **Gamification seams broken.** `GuideService`, `QuizService`,
+      `ExplanationService`, and `CompetitionService` no longer call `XpService` or
+      `BadgeService`. They publish `LearningActivityEvent`; `GamificationListener`
+      decides the reward.
+    - ✅ **`LearnerLevelLookup`** (kernel port, implemented by `BadgeService`) replaces
+      the teacher dashboard's direct call into gamification. Events cover one-way
+      notification; a query that needs an answer back needs a port.
+    - ⬜ **Remaining seam:** `QuizService` → `StudyGuideRepository` (assessment → study).
+    - ⬜ Extract the modules themselves, then add feature flags.
+
+> **Events carry facts, not rewards.** A feature reports that a quiz was completed; it
+> does not decide that this is worth thirty points. Before this, study and assessment
+> read `XpService.XP_QUIZ_COMPLETED` directly — scoring policy living in the caller,
+> which made gamification inseparable and meant changing a reward required editing the
+> features that trigger it. All XP constants now live in `XpService` alone.
 
 > **Cross-module listeners need `REQUIRES_NEW`.** A listener that shares the
 > publisher's transaction can poison it: `GroupService.join` is transactional, so a bad

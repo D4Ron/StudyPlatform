@@ -6,6 +6,7 @@ import com.studyplatform.ai.AiService;
 import com.studyplatform.dto.competition.*;
 import com.studyplatform.entity.*;
 import com.studyplatform.core.entity.*;
+import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.exception.ApiException;
@@ -13,6 +14,7 @@ import com.studyplatform.repository.*;
 import com.studyplatform.core.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +34,8 @@ public class CompetitionService {
     private final StudyGroupRepository groupRepo;
     private final GroupService groupService;
     private final AiService aiService;
-    private final XpService xpService;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public CompetitionResponse create(User user, CreateCompetitionRequest request) {
@@ -130,9 +132,8 @@ public class CompetitionService {
         entry.setCompletedAt(Instant.now());
         entryRepo.save(entry);
 
-        xpService.awardXp(user, null, 40, "COMPETITION_COMPLETED", comp.getId().toString());
-        if (correct == questionsNode.size())
-            xpService.awardXp(user, null, 20, "COMPETITION_PERFECT", comp.getId().toString());
+        eventPublisher.publishEvent(new LearningActivityEvent.CompetitionCompleted(
+                user.getId(), comp.getId(), correct == questionsNode.size()));
 
         log.info("Competition submission: {} scored {}/{}", user.getEmail(), earnedPoints, total);
         return toLeaderboardEntry(entry, 0);

@@ -3,6 +3,7 @@ package com.studyplatform.service;
 import com.studyplatform.dto.gamification.BadgeResponse;
 import com.studyplatform.dto.gamification.LevelResponse;
 import com.studyplatform.entity.Badge;
+import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.entity.UserBadge;
 import com.studyplatform.repository.*;
@@ -19,7 +20,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class BadgeService {
+public class BadgeService implements LearnerLevelLookup {
 
     private final BadgeRepository badgeRepository;
     private final UserBadgeRepository userBadgeRepository;
@@ -40,6 +41,12 @@ public class BadgeService {
             "Guru", "Sage", "Virtuoso", "Luminary", "Prodigy",
             "Savant", "Genius", "Visionary", "Legend", "Transcendent"
     };
+
+    /** Implements the kernel port so callers never depend on this class. */
+    @Override
+    public int levelFor(UUID userId) {
+        return getLevel(userId).getLevel();
+    }
 
     public LevelResponse getLevel(UUID userId) {
         int totalXp = xpLogRepository.getTotalXpByUserId(userId);

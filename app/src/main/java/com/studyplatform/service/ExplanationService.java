@@ -6,11 +6,13 @@ import com.studyplatform.ai.AiService;
 import com.studyplatform.dto.explanation.ExplainConceptRequest;
 import com.studyplatform.dto.explanation.ExplanationResponse;
 import com.studyplatform.entity.ConceptExplanation;
+import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.ConceptExplanationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +27,7 @@ public class ExplanationService {
     private final ConceptExplanationRepository explanationRepository;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
-    private final XpService xpService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public ExplanationResponse explain(User user, ExplainConceptRequest request) {
@@ -43,10 +45,10 @@ public class ExplanationService {
                 .build();
 
         explanation = explanationRepository.save(explanation);
-        xpService.awardXp(user, null,
-                XpService.XP_EXPLANATION_VIEWED,
-                "EXPLANATION_VIEWED",
-                explanation.getId().toString());
+
+        eventPublisher.publishEvent(new LearningActivityEvent.ConceptExplained(
+                user.getId(), explanation.getId()));
+
         return toResponse(explanation);
     }
 
