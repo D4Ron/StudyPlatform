@@ -6,7 +6,7 @@ import com.studyplatform.ai.AiService;
 import com.studyplatform.dto.quiz.*;
 import com.studyplatform.entity.Quiz;
 import com.studyplatform.entity.QuizAttempt;
-import com.studyplatform.entity.StudyGuide;
+import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.Difficulty;
@@ -15,7 +15,6 @@ import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.QuizAttemptRepository;
 import com.studyplatform.repository.QuizRepository;
-import com.studyplatform.repository.StudyGuideRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -32,20 +31,19 @@ public class QuizService {
 
     private final QuizRepository quizRepository;
     private final QuizAttemptRepository attemptRepository;
-    private final StudyGuideRepository guideRepository;
+    private final StudyGuideLookup studyGuides;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public QuizResponse generate(User user, GenerateQuizRequest request) {
-        StudyGuide guide = null;
         String guideContent = null;
 
         if (request.getGuideId() != null) {
-            guide = guideRepository.findById(request.getGuideId())
-                    .orElseThrow(() -> ApiException.notFound("Guide not found"));
-            guideContent = guide.getContent();
+            guideContent = studyGuides.find(request.getGuideId())
+                    .orElseThrow(() -> ApiException.notFound("Guide not found"))
+                    .content();
         }
 
         log.info("Generating quiz for user {} — topic: {}, difficulty: {}, count: {}",
@@ -68,7 +66,7 @@ public class QuizService {
 
         Quiz quiz = Quiz.builder()
                 .user(user)
-                .guide(guide)
+                .guideId(request.getGuideId())
                 .title(title)
                 .topic(request.getTopic())
                 .difficulty(request.getDifficulty())
@@ -89,17 +87,17 @@ public class QuizService {
      */
     @Transactional
     public QuizResponse generateFromGuide(User user, UUID guideId) {
-        StudyGuide guide = guideRepository.findById(guideId)
+        var guide = studyGuides.find(guideId)
                 .orElseThrow(() -> ApiException.notFound("Guide not found"));
 
-        if (!guide.getUser().getId().equals(user.getId())) {
+        if (!guide.ownerId().equals(user.getId())) {
             throw ApiException.forbidden("You can only build quizzes from your own guides.");
         }
 
         GenerateQuizRequest request = new GenerateQuizRequest();
-        request.setTopic(guide.getTopic() != null ? guide.getTopic().getName() : guide.getTitle());
+        request.setTopic(guide.topicName() != null ? guide.topicName() : guide.title());
         request.setQuizType(QuizType.TOPIC_BASED);
-        request.setDifficulty(difficultyFor(guide.getExpertiseLevel()));
+        request.setDifficulty(difficultyFor(guide.expertiseLevel()));
         request.setQuestionCount(15);
         request.setGuideId(guideId);
 
@@ -166,8 +164,10 @@ public class QuizService {
 
         attempt = attemptRepository.save(attempt);
 
-        UUID topicId = quiz.getGuide() != null && quiz.getGuide().getTopic() != null
-                ? quiz.getGuide().getTopic().getId() : null;
+        UUID topicId = quiz.getGuideId() == null ? null
+                : studyGuides.find(quiz.getGuideId())
+                        .map(StudyGuideLookup.GuideSnapshot::topicId)
+                        .orElse(null);
 
         // Report what happened; gamification decides what it is worth.
         eventPublisher.publishEvent(new LearningActivityEvent.QuizAttemptCompleted(
@@ -234,7 +234,7 @@ public class QuizService {
                 .quizType(quiz.getQuizType().name())
                 .questionCount(quiz.getQuestionCount())
                 .questions(questionsNode)
-                .guideId(quiz.getGuide() != null ? quiz.getGuide().getId() : null)
+                .guideId(quiz.getGuideId())
                 .createdAt(quiz.getCreatedAt())
                 .build();
     }

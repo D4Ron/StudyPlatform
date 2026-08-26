@@ -3,6 +3,7 @@ package com.studyplatform.service;
 import com.studyplatform.dto.gamification.BadgeResponse;
 import com.studyplatform.dto.gamification.LevelResponse;
 import com.studyplatform.entity.Badge;
+import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.entity.UserBadge;
@@ -25,7 +26,7 @@ public class BadgeService implements LearnerLevelLookup {
     private final BadgeRepository badgeRepository;
     private final UserBadgeRepository userBadgeRepository;
     private final XpLogRepository xpLogRepository;
-    private final StudyGuideRepository guideRepository;
+    private final StudyGuideLookup studyGuides;
     private final QuizAttemptRepository attemptRepository;
 
     // ── Level system ──────────────────────────────────────────
@@ -108,7 +109,7 @@ public class BadgeService implements LearnerLevelLookup {
     public void checkAndAwardBadges(User user) {
         List<Badge> allBadges = badgeRepository.findAll();
         int totalXp = xpLogRepository.getTotalXpByUserId(user.getId());
-        long guideCount = guideRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).size();
+        long guideCount = studyGuides.countForUser(user.getId());
         long quizCount = attemptRepository.countByUserId(user.getId());
 
         for (Badge badge : allBadges) {
@@ -139,9 +140,9 @@ public class BadgeService implements LearnerLevelLookup {
     private double calculateProgress(UUID userId, Badge badge) {
         long current = switch (badge.getCondition()) {
             case "TOTAL_XP" -> xpLogRepository.getTotalXpByUserId(userId);
-            case "GUIDES_COMPLETED" -> guideRepository.findByUserIdOrderByCreatedAtDesc(userId).size();
+            case "GUIDES_COMPLETED" -> studyGuides.countForUser(userId);
             case "QUIZZES_TAKEN" -> attemptRepository.countByUserId(userId);
-            case "FIRST_GUIDE" -> guideRepository.findByUserIdOrderByCreatedAtDesc(userId).size();
+            case "FIRST_GUIDE" -> studyGuides.countForUser(userId);
             case "FIRST_QUIZ" -> attemptRepository.countByUserId(userId);
             default -> 0;
         };

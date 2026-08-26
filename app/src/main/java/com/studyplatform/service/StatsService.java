@@ -4,6 +4,7 @@ import com.studyplatform.dto.stats.DashboardStatsResponse;
 import com.studyplatform.dto.stats.StudySessionRequest;
 import com.studyplatform.entity.StudySession;
 import com.studyplatform.entity.Topic;
+import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.repository.*;
 import com.studyplatform.core.repository.*;
@@ -21,7 +22,7 @@ import java.util.UUID;
 public class StatsService {
 
     private final XpLogRepository xpLogRepository;
-    private final StudyGuideRepository guideRepository;
+    private final StudyGuideLookup studyGuides;
     private final QuizAttemptRepository attemptRepository;
     private final StudySessionRepository sessionRepository;
     private final TopicRepository topicRepository;
@@ -29,7 +30,7 @@ public class StatsService {
     public DashboardStatsResponse getDashboardStats(UUID userId) {
         int totalXp = xpLogRepository.getTotalXpByUserId(userId);
         long totalSeconds = sessionRepository.getTotalStudySecondsForUser(userId);
-        long guidesCount = guideRepository.findByUserIdOrderByCreatedAtDesc(userId).size();
+        long guidesCount = studyGuides.countForUser(userId);
         long quizzesCount = attemptRepository.countByUserId(userId);
         Double avgScore = attemptRepository.findAverageScoreByUserId(userId);
 

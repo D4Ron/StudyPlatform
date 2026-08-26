@@ -13,4 +13,7 @@ public interface StudyGuideRepository extends JpaRepository<StudyGuide, UUID> {
     List<StudyGuide> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     List<StudyGuide> findByTopicIdOrderByCreatedAtDesc(UUID topicId);
+
+    /** Cheaper than loading every guide just to count them. */
+    long countByUserId(UUID userId);
 }

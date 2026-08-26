@@ -3,6 +3,7 @@ package com.studyplatform.service;
 import com.studyplatform.dto.teacher.GroupOverview;
 import com.studyplatform.dto.teacher.StudentOverview;
 import com.studyplatform.entity.GroupMember;
+import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
@@ -22,7 +23,7 @@ public class TeacherService {
     private final GroupMemberRepository memberRepository;
     private final StudyGroupRepository groupRepository;
     private final XpLogRepository xpLogRepository;
-    private final StudyGuideRepository guideRepository;
+    private final StudyGuideLookup studyGuides;
     private final QuizAttemptRepository attemptRepository;
     private final LearnerLevelLookup learnerLevels;
 
@@ -89,7 +90,7 @@ public class TeacherService {
 
     private StudentOverview buildStudentOverview(User user) {
         int xp = xpLogRepository.getTotalXpByUserId(user.getId());
-        long guides = guideRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).size();
+        long guides = studyGuides.countForUser(user.getId());
         long quizzes = attemptRepository.countByUserId(user.getId());
         Double avgScore = attemptRepository.findAverageScoreByUserId(user.getId());
         int level = learnerLevels.levelFor(user.getId());

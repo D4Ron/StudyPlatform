@@ -628,8 +628,19 @@ from the generate endpoints and will fail there until it consumes jobs (§14.2).
     - ✅ **`LearnerLevelLookup`** (kernel port, implemented by `BadgeService`) replaces
       the teacher dashboard's direct call into gamification. Events cover one-way
       notification; a query that needs an answer back needs a port.
-    - ⬜ **Remaining seam:** `QuizService` → `StudyGuideRepository` (assessment → study).
+    - ✅ **Study seam broken.** `StudyGuideLookup` (kernel port, implemented by
+      `StudyGuideLookupAdapter`) replaces four direct uses of `StudyGuideRepository`
+      from outside study — assessment building a quiz from a guide, and gamification,
+      stats, and the teacher dashboard each only counting a learner's guides.
+    - ✅ `Quiz.guide` is now a bare `guideId` rather than a `@ManyToOne StudyGuide`, so
+      assessment cannot navigate into study's model. The database foreign key is
+      unchanged and no migration was needed.
     - ⬜ Extract the modules themselves, then add feature flags.
+
+> **No cross-module object associations.** A `@ManyToOne` from one feature's entity to
+> another's lets callers navigate the whole graph and makes the two inseparable. Hold a
+> bare id and ask the owning module's port when you need more. Keep the database foreign
+> key: integrity still matters while everything shares one schema.
 
 > **Events carry facts, not rewards.** A feature reports that a quiz was completed; it
 > does not decide that this is worth thirty points. Before this, study and assessment

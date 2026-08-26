@@ -59,7 +59,13 @@ class SchemaDumpTool {
         MetadataSources sources = new MetadataSources(registry);
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new AnnotationTypeFilter(Entity.class));
-        scanner.findCandidateComponents("com.studyplatform.entity").forEach(bd -> {
+        // Scan the whole base package, not just one entity package: entities live in
+        // com.studyplatform.core.entity as well as com.studyplatform.entity, and
+        // missing one makes Hibernate fail on the first association that crosses
+        // modules rather than quietly producing a partial schema.
+        var entities = new java.util.concurrent.atomic.AtomicInteger();
+        scanner.findCandidateComponents("com.studyplatform").forEach(bd -> {
+            entities.incrementAndGet();
             try {
                 sources.addAnnotatedClass(Class.forName(bd.getBeanClassName()));
             } catch (ClassNotFoundException e) {
@@ -71,6 +77,13 @@ class SchemaDumpTool {
         metadata.validate();
         SchemaManagementToolCoordinator.process(metadata, registry, settings, action -> {});
 
-        System.out.println("Schema written to target/generated-schema.sql");
+        // Print the absolute path and fail loudly if nothing was produced — comparing a
+        // stale file from a previous run reports a clean match that means nothing.
+        java.io.File out = new java.io.File("target/generated-schema.sql");
+        if (!out.isFile()) {
+            throw new IllegalStateException("No schema written to " + out.getAbsolutePath());
+        }
+        System.out.println("Schema written to " + out.getAbsolutePath()
+                + " (" + entities.get() + " entities)");
     }
 }

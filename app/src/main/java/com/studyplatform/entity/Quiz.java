@@ -25,9 +25,19 @@ public class Quiz {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "guide_id")
-    private StudyGuide guide;
+    /**
+     * The guide this quiz was generated from, if any.
+     *
+     * <p>Held as a bare id rather than a {@code @ManyToOne StudyGuide}: guides belong
+     * to the study feature and quizzes to assessment, so an object association here
+     * would let assessment navigate into study's model and make the two inseparable.
+     * Assessment asks {@code StudyGuideLookup} when it needs more than the id.
+     *
+     * <p>The database foreign key is unchanged — referential integrity is still
+     * enforced while both live in one schema.
+     */
+    @Column(name = "guide_id")
+    private UUID guideId;
 
     @Column(nullable = false)
     private String title;
