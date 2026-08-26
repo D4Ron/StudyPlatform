@@ -1,4 +1,4 @@
-package com.studyplatform.dto.notification;
+package com.studyplatform.notifications.dto.notification;
 
 import lombok.Builder;
 import lombok.Data;

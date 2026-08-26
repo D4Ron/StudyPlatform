@@ -3,8 +3,9 @@ package com.studyplatform.service;
 import com.studyplatform.dto.teacher.GroupOverview;
 import com.studyplatform.dto.teacher.StudentOverview;
 import com.studyplatform.entity.GroupMember;
+import com.studyplatform.core.spi.QuizAttemptLookup;
+import com.studyplatform.core.spi.GamificationLookup;
 import com.studyplatform.core.spi.StudyGuideLookup;
-import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
 import com.studyplatform.core.exception.ApiException;
@@ -22,10 +23,9 @@ public class TeacherService {
 
     private final GroupMemberRepository memberRepository;
     private final StudyGroupRepository groupRepository;
-    private final XpLogRepository xpLogRepository;
     private final StudyGuideLookup studyGuides;
-    private final QuizAttemptRepository attemptRepository;
-    private final LearnerLevelLookup learnerLevels;
+    private final GamificationLookup gamification;
+    private final QuizAttemptLookup quizAttempts;
 
     public void requireTeacher(User user) {
         if (user.getAccountType() != AccountType.TEACHER) {
@@ -89,11 +89,11 @@ public class TeacherService {
     }
 
     private StudentOverview buildStudentOverview(User user) {
-        int xp = xpLogRepository.getTotalXpByUserId(user.getId());
+        int xp = gamification.totalXpFor(user.getId());
         long guides = studyGuides.countForUser(user.getId());
-        long quizzes = attemptRepository.countByUserId(user.getId());
-        Double avgScore = attemptRepository.findAverageScoreByUserId(user.getId());
-        int level = learnerLevels.levelFor(user.getId());
+        long quizzes = quizAttempts.countForUser(user.getId());
+        Double avgScore = quizAttempts.averageScoreForUser(user.getId());
+        int level = gamification.levelFor(user.getId());
 
         String status = "ACTIVE";
         if (avgScore != null && avgScore < 60) status = "STRUGGLING";

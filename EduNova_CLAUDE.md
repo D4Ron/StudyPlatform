@@ -635,7 +635,22 @@ from the generate endpoints and will fail there until it consumes jobs (§14.2).
     - ✅ `Quiz.guide` is now a bare `guideId` rather than a `@ManyToOne StudyGuide`, so
       assessment cannot navigate into study's model. The database foreign key is
       unchanged and no migration was needed.
-    - ⬜ Extract the modules themselves, then add feature flags.
+    - ✅ **`GamificationLookup`** and **`QuizAttemptLookup`** ports replace direct use of
+      `XpLogRepository` and `QuizAttemptRepository` from stats, the teacher dashboard,
+      recommendations, and badges. (`LearnerLevelLookup` was folded into
+      `GamificationLookup` — one published surface per module, as with `StudyGuideLookup`.)
+    - ✅ **`jobs`** and **`notifications`** extracted as modules. Both are shared
+      infrastructure: any feature may submit a job or raise a notification, so they
+      depend on `core-platform` only.
+    - ⬜ **`gamification` — blocked.** `XpLog.topic` is a `@ManyToOne Topic`, so
+      gamification points at study. Severing it needs a schema change: the ledger should
+      record `topic_name` as it was at award time rather than joining to a live topic.
+      Carry the name on `LearningActivityEvent` so gamification never looks a topic up.
+    - ⬜ `study`, `assessment`, `groups`, `content`, then feature flags.
+      Remaining sideways references: `StudyGroupRepository` used by competitions,
+      documents, Drive, notes and teacher; `GroupMemberRepository` by teacher.
+
+**Modules today:** `core-platform` → `ai-generation`, `jobs`, `notifications` → `app`.
 
 > **No cross-module object associations.** A `@ManyToOne` from one feature's entity to
 > another's lets callers navigate the whole graph and makes the two inseparable. Hold a

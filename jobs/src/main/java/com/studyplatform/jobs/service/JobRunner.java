@@ -1,4 +1,4 @@
-package com.studyplatform.service;
+package com.studyplatform.jobs.service;
 
 import com.studyplatform.core.exception.ApiException;
 import lombok.RequiredArgsConstructor;

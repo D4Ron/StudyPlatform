@@ -1,12 +1,12 @@
 package com.studyplatform.controller;
 
-import com.studyplatform.dto.job.JobResponse;
+import com.studyplatform.jobs.dto.job.JobResponse;
 import com.studyplatform.dto.recommendation.RecommendationResponse;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.enums.JobType;
+import com.studyplatform.jobs.enums.JobType;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.JobService;
+import com.studyplatform.jobs.service.JobService;
 import com.studyplatform.service.RecommendationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

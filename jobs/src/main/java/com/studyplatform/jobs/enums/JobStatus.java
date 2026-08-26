@@ -1,4 +1,4 @@
-package com.studyplatform.enums;
+package com.studyplatform.jobs.enums;
 
 /**
  * Lifecycle of a background job. Matched by {@code JobStatus} in

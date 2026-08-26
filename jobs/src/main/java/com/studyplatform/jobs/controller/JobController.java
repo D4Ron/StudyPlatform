@@ -1,9 +1,9 @@
-package com.studyplatform.controller;
+package com.studyplatform.jobs.controller;
 
-import com.studyplatform.dto.job.JobResponse;
+import com.studyplatform.jobs.dto.job.JobResponse;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.JobService;
+import com.studyplatform.jobs.service.JobService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

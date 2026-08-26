@@ -1,7 +1,6 @@
 package com.studyplatform.support;
 
 import com.studyplatform.ai.ClaudeClient;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -35,7 +34,6 @@ public class StubAiConfiguration {
         return new StubClaudeClient();
     }
 
-    @Slf4j
     public static class StubClaudeClient extends ClaudeClient {
 
         /** Well-formed default so the happy path needs no setup. */
@@ -65,7 +63,6 @@ public class StubAiConfiguration {
         @Override
         public String chat(String systemPrompt, String userMessage, int tokens) {
             String response = queued.isEmpty() ? DEFAULT_RESPONSE : queued.removeFirst();
-            log.debug("StubClaudeClient returning {} chars", response.length());
             return response;
         }
     }

@@ -30,6 +30,8 @@ class ModuleBoundaryTest {
 
     private static final String CORE = "com.studyplatform.core..";
     private static final String AI = "com.studyplatform.ai..";
+    private static final String JOBS = "com.studyplatform.jobs..";
+    private static final String NOTIFICATIONS = "com.studyplatform.notifications..";
 
     private final JavaClasses productionClasses = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -60,20 +62,48 @@ class ModuleBoundaryTest {
     @Test
     @DisplayName("ai-generation depends only on the shared kernel")
     void aiGenerationDependsOnlyOnCore() {
-        ArchRule rule = noClasses()
-                .that().resideInAPackage(AI)
+        dependsOnlyOnCore(AI, """
+                every feature depends on ai-generation, so a dependency back into one \
+                would make the LLM layer inseparable from the features it serves — and \
+                it is the piece most likely to be swapped, cached, or rate-limited \
+                independently""")
+                .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("jobs depends only on the shared kernel")
+    void jobsDependsOnlyOnCore() {
+        dependsOnlyOnCore(JOBS, """
+                jobs is shared infrastructure that any feature may submit work to, so \
+                reaching back into a feature would invert that and make the two \
+                inseparable. A job records a result id and type, never a feature's \
+                entity""")
+                .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("notifications depends only on the shared kernel")
+    void notificationsDependsOnlyOnCore() {
+        dependsOnlyOnCore(NOTIFICATIONS, """
+                any module may raise a notification, so notifications must not depend on \
+                any of them — which is why a notification holds a bare group id rather \
+                than a StudyGroup association""")
+                .check(productionClasses);
+    }
+
+    /**
+     * A module that everything else depends on must not depend on anything else in the
+     * platform except the kernel.
+     */
+    private ArchRule dependsOnlyOnCore(String modulePackage, String reason) {
+        return noClasses()
+                .that().resideInAPackage(modulePackage)
                 .should().dependOnClassesThat(
                         resideInAPackage("com.studyplatform..")
                                 .and(resideOutsideOfPackage(CORE))
-                                .and(resideOutsideOfPackage(AI))
-                                .as("a feature module"))
-                .because("""
-                        every feature depends on ai-generation, so a dependency back into \
-                        one would make the LLM layer inseparable from the features it \
-                        serves — and it is the piece most likely to be swapped, cached, \
-                        or rate-limited independently""");
-
-        rule.check(productionClasses);
+                                .and(resideOutsideOfPackage(modulePackage))
+                                .as("another platform module"))
+                .because(reason);
     }
 
     @Test

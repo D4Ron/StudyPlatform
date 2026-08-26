@@ -3,8 +3,8 @@ package com.studyplatform.service;
 import com.studyplatform.dto.gamification.BadgeResponse;
 import com.studyplatform.dto.gamification.LevelResponse;
 import com.studyplatform.entity.Badge;
+import com.studyplatform.core.spi.QuizAttemptLookup;
 import com.studyplatform.core.spi.StudyGuideLookup;
-import com.studyplatform.core.spi.LearnerLevelLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.entity.UserBadge;
 import com.studyplatform.repository.*;
@@ -21,13 +21,13 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class BadgeService implements LearnerLevelLookup {
+public class BadgeService {
 
     private final BadgeRepository badgeRepository;
     private final UserBadgeRepository userBadgeRepository;
     private final XpLogRepository xpLogRepository;
     private final StudyGuideLookup studyGuides;
-    private final QuizAttemptRepository attemptRepository;
+    private final QuizAttemptLookup quizAttempts;
 
     // ── Level system ──────────────────────────────────────────
 
@@ -43,11 +43,6 @@ public class BadgeService implements LearnerLevelLookup {
             "Savant", "Genius", "Visionary", "Legend", "Transcendent"
     };
 
-    /** Implements the kernel port so callers never depend on this class. */
-    @Override
-    public int levelFor(UUID userId) {
-        return getLevel(userId).getLevel();
-    }
 
     public LevelResponse getLevel(UUID userId) {
         int totalXp = xpLogRepository.getTotalXpByUserId(userId);
@@ -110,7 +105,7 @@ public class BadgeService implements LearnerLevelLookup {
         List<Badge> allBadges = badgeRepository.findAll();
         int totalXp = xpLogRepository.getTotalXpByUserId(user.getId());
         long guideCount = studyGuides.countForUser(user.getId());
-        long quizCount = attemptRepository.countByUserId(user.getId());
+        long quizCount = quizAttempts.countForUser(user.getId());
 
         for (Badge badge : allBadges) {
             if (userBadgeRepository.existsByUserIdAndBadgeId(user.getId(), badge.getId())) {
@@ -141,9 +136,9 @@ public class BadgeService implements LearnerLevelLookup {
         long current = switch (badge.getCondition()) {
             case "TOTAL_XP" -> xpLogRepository.getTotalXpByUserId(userId);
             case "GUIDES_COMPLETED" -> studyGuides.countForUser(userId);
-            case "QUIZZES_TAKEN" -> attemptRepository.countByUserId(userId);
+            case "QUIZZES_TAKEN" -> quizAttempts.countForUser(userId);
             case "FIRST_GUIDE" -> studyGuides.countForUser(userId);
-            case "FIRST_QUIZ" -> attemptRepository.countByUserId(userId);
+            case "FIRST_QUIZ" -> quizAttempts.countForUser(userId);
             default -> 0;
         };
 

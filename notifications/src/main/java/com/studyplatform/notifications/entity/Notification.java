@@ -1,6 +1,6 @@
-package com.studyplatform.entity;
+package com.studyplatform.notifications.entity;
 
-import com.studyplatform.enums.NotificationType;
+import com.studyplatform.notifications.enums.NotificationType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -39,10 +39,16 @@ public class Notification {
     @Column(columnDefinition = "TEXT")
     private String message;
 
-    /** Set when the notification originates in a group, so the UI can scope it. */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id")
-    private StudyGroup group;
+    /**
+     * Set when the notification originates in a group, so the UI can scope it.
+     *
+     * <p>A bare id rather than a {@code @ManyToOne StudyGroup}: groups belong to the
+     * groups feature and notifications are shared infrastructure, so an association
+     * here would point infrastructure at a feature. The database foreign key is
+     * unchanged.
+     */
+    @Column(name = "group_id")
+    private UUID groupId;
 
     /** In-app route the bell should open, e.g. {@code /groups/{id}/chat}. */
     private String linkPath;

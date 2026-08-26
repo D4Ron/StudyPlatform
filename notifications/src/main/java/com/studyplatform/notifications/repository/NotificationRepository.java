@@ -1,6 +1,6 @@
-package com.studyplatform.repository;
+package com.studyplatform.notifications.repository;
 
-import com.studyplatform.entity.Notification;
+import com.studyplatform.notifications.entity.Notification;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

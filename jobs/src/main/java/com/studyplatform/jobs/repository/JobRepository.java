@@ -1,7 +1,7 @@
-package com.studyplatform.repository;
+package com.studyplatform.jobs.repository;
 
-import com.studyplatform.entity.Job;
-import com.studyplatform.enums.JobStatus;
+import com.studyplatform.jobs.entity.Job;
+import com.studyplatform.jobs.enums.JobStatus;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

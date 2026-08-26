@@ -1,4 +1,4 @@
-package com.studyplatform.enums;
+package com.studyplatform.jobs.enums;
 
 /**
  * Kinds of long-running background work the task tray can display.

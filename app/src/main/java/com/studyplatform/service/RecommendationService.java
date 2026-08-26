@@ -6,10 +6,10 @@ import com.studyplatform.ai.AiService;
 import com.studyplatform.dto.recommendation.RecommendationResponse;
 import com.studyplatform.dto.stats.DashboardStatsResponse;
 import com.studyplatform.entity.Recommendation;
+import com.studyplatform.core.spi.QuizAttemptLookup;
+import com.studyplatform.core.spi.GamificationLookup;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.repository.QuizAttemptRepository;
 import com.studyplatform.repository.RecommendationRepository;
-import com.studyplatform.repository.XpLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,9 +25,9 @@ import java.util.UUID;
 public class RecommendationService {
 
     private final RecommendationRepository recommendationRepository;
-    private final XpLogRepository xpLogRepository;
-    private final QuizAttemptRepository attemptRepository;
     private final StatsService statsService;
+    private final GamificationLookup gamification;
+    private final QuizAttemptLookup quizAttempts;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
 

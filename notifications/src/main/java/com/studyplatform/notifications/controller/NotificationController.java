@@ -1,9 +1,9 @@
-package com.studyplatform.controller;
+package com.studyplatform.notifications.controller;
 
-import com.studyplatform.dto.notification.NotificationResponse;
+import com.studyplatform.notifications.dto.notification.NotificationResponse;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.NotificationService;
+import com.studyplatform.notifications.service.NotificationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

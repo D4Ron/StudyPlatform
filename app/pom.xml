@@ -33,6 +33,17 @@
             <artifactId>ai-generation</artifactId>
         </dependency>
 
+        <!-- Shared infrastructure: any feature may submit a job or raise a
+             notification, and gamification reacts to activity events. -->
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>jobs</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>notifications</artifactId>
+        </dependency>
+
         <!-- Schema migrations. Flyway 9.x bundles PostgreSQL support in core. -->
         <dependency>
             <groupId>org.flywaydb</groupId>

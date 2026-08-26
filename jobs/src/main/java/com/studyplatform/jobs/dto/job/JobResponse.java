@@ -1,4 +1,4 @@
-package com.studyplatform.dto.job;
+package com.studyplatform.jobs.dto.job;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Builder;

@@ -1,4 +1,4 @@
-package com.studyplatform.enums;
+package com.studyplatform.notifications.enums;
 
 /**
  * Kinds of in-app notification.

@@ -4,6 +4,8 @@ import com.studyplatform.dto.stats.DashboardStatsResponse;
 import com.studyplatform.dto.stats.StudySessionRequest;
 import com.studyplatform.entity.StudySession;
 import com.studyplatform.entity.Topic;
+import com.studyplatform.core.spi.QuizAttemptLookup;
+import com.studyplatform.core.spi.GamificationLookup;
 import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.repository.*;
@@ -21,36 +23,36 @@ import java.util.UUID;
 @Slf4j
 public class StatsService {
 
-    private final XpLogRepository xpLogRepository;
     private final StudyGuideLookup studyGuides;
-    private final QuizAttemptRepository attemptRepository;
+    private final GamificationLookup gamification;
+    private final QuizAttemptLookup quizAttempts;
     private final StudySessionRepository sessionRepository;
     private final TopicRepository topicRepository;
 
     public DashboardStatsResponse getDashboardStats(UUID userId) {
-        int totalXp = xpLogRepository.getTotalXpByUserId(userId);
+        int totalXp = gamification.totalXpFor(userId);
         long totalSeconds = sessionRepository.getTotalStudySecondsForUser(userId);
         long guidesCount = studyGuides.countForUser(userId);
-        long quizzesCount = attemptRepository.countByUserId(userId);
-        Double avgScore = attemptRepository.findAverageScoreByUserId(userId);
+        long quizzesCount = quizAttempts.countForUser(userId);
+        Double avgScore = quizAttempts.averageScoreForUser(userId);
 
-        List<DashboardStatsResponse.TopicXp> xpByTopic = xpLogRepository.getXpByTopicForUser(userId)
+        List<DashboardStatsResponse.TopicXp> xpByTopic = gamification.xpByTopicFor(userId)
                 .stream()
                 .map(row -> DashboardStatsResponse.TopicXp.builder()
-                        .topic((String) row[0])
-                        .xp(((Number) row[1]).longValue())
+                        .topic(row.topic())
+                        .xp(row.xp())
                         .build())
                 .toList();
 
-        List<DashboardStatsResponse.RecentActivity> recent = xpLogRepository
-                .findByUserIdOrderByEarnedAtDesc(userId)
+        List<DashboardStatsResponse.RecentActivity> recent = gamification
+                .recentActivityFor(userId, 10)
                 .stream()
-                .limit(10)
-                .map(xp -> DashboardStatsResponse.RecentActivity.builder()
-                        .type(xp.getSource())
-                        .description(xp.getSource() + (xp.getTopic() != null ? " — " + xp.getTopic().getName() : ""))
-                        .xpEarned(xp.getXpEarned())
-                        .timestamp(xp.getEarnedAt().toString())
+                .map(award -> DashboardStatsResponse.RecentActivity.builder()
+                        .type(award.source())
+                        .description(award.source()
+                                + (award.topicName() != null ? " — " + award.topicName() : ""))
+                        .xpEarned(award.xp())
+                        .timestamp(award.earnedAt().toString())
                         .build())
                 .toList();
 

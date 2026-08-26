@@ -5,7 +5,7 @@ import com.studyplatform.core.enums.AccountType;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.repository.UserRepository;
-import com.studyplatform.core.spi.LearnerLevelLookup;
+import com.studyplatform.core.spi.GamificationLookup;
 import com.studyplatform.dto.quiz.GenerateQuizRequest;
 import com.studyplatform.dto.quiz.QuizResponse;
 import com.studyplatform.dto.quiz.SubmitQuizRequest;
@@ -45,7 +45,7 @@ class GamificationEventsTest extends AbstractIntegrationTest {
     @Autowired private XpLogRepository xpLogRepository;
     @Autowired private BadgeService badgeService;
     @Autowired private QuizAttemptRepository attemptRepository;
-    @Autowired private LearnerLevelLookup learnerLevels;
+    @Autowired private GamificationLookup gamification;
     @Autowired private StubClaudeClient ai;
 
     private User learner;
@@ -151,13 +151,13 @@ class GamificationEventsTest extends AbstractIntegrationTest {
 
     @Test
     void levelIsReadableThroughTheKernelPort() {
-        assertThat(learnerLevels.levelFor(learner.getId()))
+        assertThat(gamification.levelFor(learner.getId()))
                 .as("callers depend on the port, not on BadgeService")
                 .isEqualTo(1);
 
         UUID quizId = aQuiz().getId();
         quizService.submit(learner, answers(quizId, "A", "B"));
 
-        assertThat(learnerLevels.levelFor(learner.getId())).isGreaterThanOrEqualTo(1);
+        assertThat(gamification.levelFor(learner.getId())).isGreaterThanOrEqualTo(1);
     }
 }

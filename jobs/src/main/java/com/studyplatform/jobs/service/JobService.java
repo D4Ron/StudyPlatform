@@ -1,9 +1,9 @@
-package com.studyplatform.service;
+package com.studyplatform.jobs.service;
 
-import com.studyplatform.dto.job.JobResponse;
-import com.studyplatform.entity.Job;
+import com.studyplatform.jobs.dto.job.JobResponse;
+import com.studyplatform.jobs.entity.Job;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.enums.JobType;
+import com.studyplatform.jobs.enums.JobType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,13 +1,13 @@
-package com.studyplatform.service;
+package com.studyplatform.jobs.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.studyplatform.dto.job.JobResponse;
-import com.studyplatform.entity.Job;
+import com.studyplatform.jobs.dto.job.JobResponse;
+import com.studyplatform.jobs.entity.Job;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.enums.JobStatus;
-import com.studyplatform.enums.JobType;
-import com.studyplatform.repository.JobRepository;
+import com.studyplatform.jobs.enums.JobStatus;
+import com.studyplatform.jobs.enums.JobType;
+import com.studyplatform.jobs.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;

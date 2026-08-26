@@ -1,12 +1,11 @@
-package com.studyplatform.service;
+package com.studyplatform.notifications.service;
 
-import com.studyplatform.dto.notification.NotificationResponse;
-import com.studyplatform.entity.Notification;
-import com.studyplatform.entity.StudyGroup;
+import com.studyplatform.notifications.dto.notification.NotificationResponse;
+import com.studyplatform.notifications.entity.Notification;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.enums.NotificationType;
+import com.studyplatform.notifications.enums.NotificationType;
 import com.studyplatform.core.exception.ApiException;
-import com.studyplatform.repository.NotificationRepository;
+import com.studyplatform.notifications.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -66,14 +65,14 @@ public class NotificationService {
 
     @Transactional
     public void notify(User recipient, NotificationType type, String title,
-                       String message, StudyGroup group, String linkPath) {
+                       String message, UUID groupId, String linkPath) {
 
         Notification notification = notificationRepository.save(Notification.builder()
                 .user(recipient)
                 .type(type)
                 .title(title)
                 .message(message)
-                .group(group)
+                .groupId(groupId)
                 .linkPath(linkPath)
                 .build());
 
@@ -86,8 +85,8 @@ public class NotificationService {
      */
     @Transactional
     public void notifyAll(Collection<User> recipients, NotificationType type, String title,
-                          String message, StudyGroup group, String linkPath) {
-        recipients.forEach(r -> notify(r, type, title, message, group, linkPath));
+                          String message, UUID groupId, String linkPath) {
+        recipients.forEach(r -> notify(r, type, title, message, groupId, linkPath));
     }
 
     private void push(UUID userId, NotificationResponse payload) {
@@ -106,7 +105,7 @@ public class NotificationService {
                 .type(n.getType().name())
                 .title(n.getTitle())
                 .message(n.getMessage())
-                .groupId(n.getGroup() != null ? n.getGroup().getId() : null)
+                .groupId(n.getGroupId())
                 .linkPath(n.getLinkPath())
                 .read(n.isRead())
                 .createdAt(n.getCreatedAt())

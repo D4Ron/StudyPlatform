@@ -1,7 +1,7 @@
-package com.studyplatform.entity;
+package com.studyplatform.jobs.entity;
 
-import com.studyplatform.enums.JobStatus;
-import com.studyplatform.enums.JobType;
+import com.studyplatform.jobs.enums.JobStatus;
+import com.studyplatform.jobs.enums.JobType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
