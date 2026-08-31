@@ -4,10 +4,10 @@ import com.studyplatform.dto.document.DocumentResponse;
 import com.studyplatform.dto.document.DocumentUploadResponse;
 import com.studyplatform.entity.Document;
 import com.studyplatform.entity.StudyGroup;
+import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.DocumentRepository;
-import com.studyplatform.repository.StudyGroupRepository;
 import com.studyplatform.core.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,9 +26,8 @@ import java.util.UUID;
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
-    private final StudyGroupRepository groupRepository;
-    private final GroupService groupService;
     private final StorageService storageService;
+    private final StudyGroupLookup studyGroups;
 
     private static final Set<String> ALLOWED_TYPES = Set.of(
             "application/pdf",
@@ -48,11 +47,10 @@ public class DocumentService {
     public DocumentUploadResponse upload(MultipartFile file, UUID groupId, User user) {
         validateFile(file);
 
-        StudyGroup group = null;
         if (groupId != null) {
-            group = groupRepository.findById(groupId)
+            studyGroups.find(groupId)
                     .orElseThrow(() -> ApiException.notFound("Group not found"));
-            groupService.requireMembership(user.getId(), groupId);
+            studyGroups.requireMembership(user.getId(), groupId);
         }
 
         // Build storage key: users/{userId}/documents/{uuid}_{filename}
@@ -66,7 +64,7 @@ public class DocumentService {
 
         Document doc = Document.builder()
                 .uploadedBy(user)
-                .group(group)
+                .groupId(groupId)
                 .filename(file.getOriginalFilename())
                 .contentType(file.getContentType())
                 .storageKey(key)
@@ -88,14 +86,14 @@ public class DocumentService {
     // ── List ──────────────────────────────────────────────────
 
     public List<DocumentResponse> listMyDocuments(UUID userId) {
-        return documentRepository.findByUploadedByIdAndGroupIsNullOrderByUploadedAtDesc(userId)
+        return documentRepository.findByUploadedByIdAndGroupIdIsNullOrderByUploadedAtDesc(userId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     public List<DocumentResponse> listGroupDocuments(UUID groupId, UUID userId) {
-        groupService.requireMembership(userId, groupId);
+        studyGroups.requireMembership(userId, groupId);
         return documentRepository.findByGroupIdOrderByUploadedAtDesc(groupId)
                 .stream()
                 .map(this::toResponse)
@@ -145,7 +143,7 @@ public class DocumentService {
                 .orElseThrow(() -> ApiException.notFound("Document not found"));
 
         // Personal document — only owner can access
-        if (doc.getGroup() == null) {
+        if (doc.getGroupId() == null) {
             if (!doc.getUploadedBy().getId().equals(userId)) {
                 throw ApiException.forbidden("You do not have access to this document");
             }
@@ -153,7 +151,7 @@ public class DocumentService {
         }
 
         // Group document — any group member can access
-        groupService.requireMembership(userId, doc.getGroup().getId());
+        studyGroups.requireMembership(userId, doc.getGroupId());
         return doc;
     }
 
@@ -182,11 +180,26 @@ public class DocumentService {
                 .contentType(doc.getContentType())
                 .fileSize(doc.getFileSize())
                 .summary(doc.getSummary())
-                .groupId(doc.getGroup() != null ? doc.getGroup().getId() : null)
-                .groupName(doc.getGroup() != null ? doc.getGroup().getName() : null)
+                .groupId(doc.getGroupId())
+                .groupName(groupNameOf(doc.getGroupId()))
                 .uploadedByName(doc.getUploadedBy().getFullName())
                 .downloadUrl(storageService.generateDownloadUrl(doc.getStorageKey()))
                 .uploadedAt(doc.getUploadedAt())
                 .build();
     }
+    /**
+     * Resolves a group's display name through the port.
+     *
+     * <p>Costs a lookup per row. Acceptable while both live in one process, and the
+     * point at which it stops being acceptable is exactly the point at which this
+     * response should carry a denormalised name instead — the port makes that a change
+     * here, not across the codebase.
+     */
+    private String groupNameOf(java.util.UUID groupId) {
+        return groupId == null ? null
+                : studyGroups.find(groupId)
+                        .map(com.studyplatform.core.spi.StudyGroupLookup.GroupSummary::name)
+                        .orElse(null);
+    }
+
 }

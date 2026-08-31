@@ -7,13 +7,13 @@ import com.studyplatform.dto.drive.DriveFileResponse;
 import com.studyplatform.dto.drive.DriveImportRequest;
 import com.studyplatform.dto.document.DocumentUploadResponse;
 import com.studyplatform.entity.GoogleDriveConnection;
+import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.GoogleDriveConnectionRepository;
 import com.studyplatform.core.storage.StorageService;
 import com.studyplatform.entity.Document;
 import com.studyplatform.repository.DocumentRepository;
-import com.studyplatform.repository.StudyGroupRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,10 +34,9 @@ public class GoogleDriveService {
 
     private final GoogleDriveConnectionRepository connectionRepository;
     private final DocumentRepository documentRepository;
-    private final StudyGroupRepository groupRepository;
-    private final GroupService groupService;
     private final StorageService storageService;
     private final ObjectMapper objectMapper;
+    private final StudyGroupLookup studyGroups;
     private final RestTemplate restTemplate = new RestTemplate();
 
     @Value("${app.google.client-id:}")
@@ -282,16 +281,15 @@ public class GoogleDriveService {
         storageService.storeBytes(fileBytes, key);
 
         // Create Document entity
-        com.studyplatform.entity.StudyGroup group = null;
         if (request.getGroupId() != null) {
-            group = groupRepository.findById(request.getGroupId())
+            studyGroups.find(request.getGroupId())
                     .orElseThrow(() -> ApiException.notFound("Group not found"));
-            groupService.requireMembership(user.getId(), request.getGroupId());
+            studyGroups.requireMembership(user.getId(), request.getGroupId());
         }
 
         Document doc = Document.builder()
                 .uploadedBy(user)
-                .group(group)
+                .groupId(request.getGroupId())
                 .filename(fileName)
                 .contentType(finalMimeType)
                 .storageKey(key)

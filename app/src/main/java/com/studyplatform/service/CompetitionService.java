@@ -6,6 +6,7 @@ import com.studyplatform.ai.AiService;
 import com.studyplatform.dto.competition.*;
 import com.studyplatform.entity.*;
 import com.studyplatform.core.entity.*;
+import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.QuizType;
@@ -31,19 +32,17 @@ public class CompetitionService {
 
     private final CompetitionRepository competitionRepo;
     private final CompetitionEntryRepository entryRepo;
-    private final StudyGroupRepository groupRepo;
-    private final GroupService groupService;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final StudyGroupLookup studyGroups;
 
     @Transactional
     public CompetitionResponse create(User user, CreateCompetitionRequest request) {
-        StudyGroup group = null;
         if (request.getGroupId() != null) {
-            group = groupRepo.findById(request.getGroupId())
+            studyGroups.find(request.getGroupId())
                     .orElseThrow(() -> ApiException.notFound("Group not found"));
-            groupService.requireMembership(user.getId(), request.getGroupId());
+            studyGroups.requireMembership(user.getId(), request.getGroupId());
         }
 
         if (request.getEndTime().isBefore(request.getStartTime())) {
@@ -64,7 +63,7 @@ public class CompetitionService {
                 .difficulty(request.getDifficulty())
                 .questionCount(request.getQuestionCount())
                 .createdBy(user)
-                .group(group)
+                .groupId(request.getGroupId())
                 .active(true)
                 .questions(questionsJson.toString())
                 .build();
@@ -84,8 +83,8 @@ public class CompetitionService {
         if (entryRepo.existsByCompetitionIdAndUserId(competitionId, user.getId()))
             throw ApiException.conflict("You have already joined this competition");
 
-        if (comp.getGroup() != null)
-            groupService.requireMembership(user.getId(), comp.getGroup().getId());
+        if (comp.getGroupId() != null)
+            studyGroups.requireMembership(user.getId(), comp.getGroupId());
 
         CompetitionEntry entry = CompetitionEntry.builder()
                 .competition(comp).user(user).completed(false).build();
@@ -150,7 +149,7 @@ public class CompetitionService {
     }
 
     public List<CompetitionResponse> listByGroup(UUID groupId, UUID userId) {
-        groupService.requireMembership(userId, groupId);
+        studyGroups.requireMembership(userId, groupId);
         return competitionRepo.findByGroupIdOrderByStartTimeDesc(groupId).stream()
                 .map(c -> toResponse(c, userId)).toList();
     }
@@ -181,8 +180,8 @@ public class CompetitionService {
                 .active(c.isActive()).ongoing(c.isOngoing())
                 .participantCount(entryRepo.countByCompetitionId(c.getId()))
                 .createdByName(c.getCreatedBy() != null ? c.getCreatedBy().getFullName() : null)
-                .groupId(c.getGroup() != null ? c.getGroup().getId() : null)
-                .groupName(c.getGroup() != null ? c.getGroup().getName() : null)
+                .groupId(c.getGroupId())
+                .groupName(groupNameOf(c.getGroupId()))
                 .alreadyJoined(userId != null && entryRepo.existsByCompetitionIdAndUserId(c.getId(), userId))
                 .createdAt(c.getCreatedAt()).build();
     }
@@ -197,4 +196,19 @@ public class CompetitionService {
                 .percentageScore(Math.round(pct * 10.0) / 10.0)
                 .timeTakenSeconds(e.getTimeTakenSeconds()).completed(e.isCompleted()).build();
     }
+    /**
+     * Resolves a group's display name through the port.
+     *
+     * <p>Costs a lookup per row. Acceptable while both live in one process, and the
+     * point at which it stops being acceptable is exactly the point at which this
+     * response should carry a denormalised name instead — the port makes that a change
+     * here, not across the codebase.
+     */
+    private String groupNameOf(java.util.UUID groupId) {
+        return groupId == null ? null
+                : studyGroups.find(groupId)
+                        .map(com.studyplatform.core.spi.StudyGroupLookup.GroupSummary::name)
+                        .orElse(null);
+    }
+
 }

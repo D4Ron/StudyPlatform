@@ -22,9 +22,16 @@ public class Note {
     @JoinColumn(name = "author_id", nullable = false)
     private User author;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id")
-    private StudyGroup group;
+    /**
+     * Group this note is scoped to, if any.
+     *
+     * <p>A bare id rather than a {@code @ManyToOne StudyGroup}: groups are their own
+     * feature, and an association here would let this one navigate into their model.
+     * Membership questions go through {@code StudyGroupLookup}. The database foreign
+     * key is unchanged.
+     */
+    @Column(name = "group_id")
+    private UUID groupId;
 
     @Column(nullable = false)
     private String title;

@@ -14,5 +14,5 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     List<Document> findByGroupIdOrderByUploadedAtDesc(UUID groupId);
 
-    List<Document> findByUploadedByIdAndGroupIsNullOrderByUploadedAtDesc(UUID userId);
+    List<Document> findByUploadedByIdAndGroupIdIsNullOrderByUploadedAtDesc(UUID userId);
 }

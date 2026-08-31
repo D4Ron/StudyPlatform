@@ -26,8 +26,8 @@ public class Competition {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by") private User createdBy;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id") private StudyGroup group;
+    // Bare id, not an association: groups are their own feature.
+    @Column(name = "group_id") private UUID groupId;
 
     private boolean active;
 

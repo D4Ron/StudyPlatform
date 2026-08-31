@@ -5,10 +5,10 @@ import com.studyplatform.dto.note.NoteResponse;
 import com.studyplatform.dto.note.UpdateNoteRequest;
 import com.studyplatform.entity.Note;
 import com.studyplatform.entity.StudyGroup;
+import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.repository.NoteRepository;
-import com.studyplatform.repository.StudyGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,21 +21,19 @@ import java.util.UUID;
 public class NoteService {
 
     private final NoteRepository noteRepository;
-    private final StudyGroupRepository groupRepository;
-    private final GroupService groupService;
+    private final StudyGroupLookup studyGroups;
 
     @Transactional
     public NoteResponse create(User user, CreateNoteRequest request) {
-        StudyGroup group = null;
         if (request.getGroupId() != null) {
-            group = groupRepository.findById(request.getGroupId())
+            studyGroups.find(request.getGroupId())
                     .orElseThrow(() -> ApiException.notFound("Group not found"));
-            groupService.requireMembership(user.getId(), request.getGroupId());
+            studyGroups.requireMembership(user.getId(), request.getGroupId());
         }
 
         Note note = Note.builder()
                 .author(user)
-                .group(group)
+                .groupId(request.getGroupId())
                 .title(request.getTitle())
                 .content(request.getContent())
                 .sharedWithGroup(request.isSharedWithGroup())
@@ -65,7 +63,7 @@ public class NoteService {
     }
 
     public List<NoteResponse> listGroupNotes(UUID groupId, UUID userId) {
-        groupService.requireMembership(userId, groupId);
+        studyGroups.requireMembership(userId, groupId);
         return noteRepository.findByGroupIdAndSharedWithGroupTrueOrderByUpdatedAtDesc(groupId).stream()
                 .map(this::toResponse).toList();
     }
@@ -74,11 +72,11 @@ public class NoteService {
         Note note = noteRepository.findById(noteId)
                 .orElseThrow(() -> ApiException.notFound("Note not found"));
         if (!note.getAuthor().getId().equals(userId) &&
-                (note.getGroup() == null || !note.isSharedWithGroup())) {
+                (note.getGroupId() == null || !note.isSharedWithGroup())) {
             throw ApiException.forbidden("You do not have access to this note");
         }
-        if (note.getGroup() != null && note.isSharedWithGroup()) {
-            groupService.requireMembership(userId, note.getGroup().getId());
+        if (note.getGroupId() != null && note.isSharedWithGroup()) {
+            studyGroups.requireMembership(userId, note.getGroupId());
         }
         return toResponse(note);
     }
@@ -99,11 +97,26 @@ public class NoteService {
                 .title(note.getTitle())
                 .content(note.getContent())
                 .authorName(note.getAuthor().getFullName())
-                .groupId(note.getGroup() != null ? note.getGroup().getId() : null)
-                .groupName(note.getGroup() != null ? note.getGroup().getName() : null)
+                .groupId(note.getGroupId())
+                .groupName(groupNameOf(note.getGroupId()))
                 .sharedWithGroup(note.isSharedWithGroup())
                 .createdAt(note.getCreatedAt())
                 .updatedAt(note.getUpdatedAt())
                 .build();
     }
+    /**
+     * Resolves a group's display name through the port.
+     *
+     * <p>Costs a lookup per row. Acceptable while both live in one process, and the
+     * point at which it stops being acceptable is exactly the point at which this
+     * response should carry a denormalised name instead — the port makes that a change
+     * here, not across the codebase.
+     */
+    private String groupNameOf(java.util.UUID groupId) {
+        return groupId == null ? null
+                : studyGroups.find(groupId)
+                        .map(com.studyplatform.core.spi.StudyGroupLookup.GroupSummary::name)
+                        .orElse(null);
+    }
+
 }
