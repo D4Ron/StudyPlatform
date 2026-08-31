@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.studyplatform</groupId>
+        <artifactId>edunova-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>study</artifactId>
+    <name>study</name>
+    <description>
+        The core learning loop: documents, AI study guides, concept explanations,
+        subjects, study sessions, notes and recommendations, plus Google Drive import
+        as a source of study material.
+
+        Publishes StudyGuideLookup so assessment can build quizzes from a guide, and
+        the dashboard can count a learner's guides, without anyone reading its tables.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>core-platform</artifactId>
+        </dependency>
+        <!-- PDF export of study guides. -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
+        </dependency>
+
+        <!-- Guides, explanations and recommendations are all LLM-generated. -->
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>ai-generation</artifactId>
+        </dependency>
+
+        <!-- Generation is slow, so it is submitted as a background job. -->
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>jobs</artifactId>
+        </dependency>
+    </dependencies>
+</project>

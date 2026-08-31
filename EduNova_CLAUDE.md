@@ -645,13 +645,42 @@ from the generate endpoints and will fail there until it consumes jobs (§14.2).
     - ✅ **`gamification` extracted.** `XpLog` no longer associates to `Topic`: the
       ledger records `topic_name` as it was at award time (`V5`), and
       `LearningActivityEvent` carries the name so gamification never resolves a topic.
-    - ⬜ `study`, `assessment`, `groups`, `content`, then feature flags.
-      Remaining sideways references: `StudyGroupRepository` used by competitions,
-      documents, Drive, notes and teacher; `GroupMemberRepository` by teacher. A
-      `StudyGroupLookup` port plus membership checks should cover all of them.
+    - ✅ **`StudyGroupLookup`** port replaces every direct use of `GroupService` and
+      `StudyGroupRepository` from outside groups. `Document.group`, `Note.group` and
+      `Competition.group` are bare ids.
+    - ✅ **`content`, `assessment`, `groups`, `study` extracted.**
+    - ⬜ Feature flags (`edunova.modules.<name>.enabled`), and a per-module test slice.
 
-**Modules today:** `core-platform` → `ai-generation`, `jobs`, `notifications`,
-`gamification` → `app`. Ten ArchUnit rules enforce it.
+**Modules today**
+
+```
+core-platform                     shared kernel: users, auth, security, storage,
+                                  email, events, and every published port
+  ├── ai-generation               all LLM access; the only vendor SDK in the build
+  ├── jobs                        background work tracking
+  ├── notifications               in-app notifications
+  ├── gamification                XP, levels, badges
+  ├── study                       documents, guides, explanations, notes, sessions,
+  │                               recommendations, Drive import
+  ├── assessment                  quizzes and attempts
+  ├── groups                      membership, chat, work sessions, group WS topics
+  ├── content                     courses and the public catalog
+  └── app                         entry point; competitions and the teacher
+                                  dashboard, both awaiting their own module
+```
+
+Eleven ArchUnit rules enforce this, including that no feature may reference a peer.
+
+**Published ports** — the only way across a feature boundary, besides events:
+
+| Port | Owner | Consumers |
+|---|---|---|
+| `StudyGuideLookup` | study | assessment, gamification, stats, teacher |
+| `QuizAttemptLookup` | assessment | gamification, stats, teacher, recommendations |
+| `GamificationLookup` | gamification | stats, teacher, recommendations |
+| `StudyGroupLookup` | groups | study, content, competitions, teacher |
+
+**Domain events** — `UserEmailVerifiedEvent`, `LearningActivityEvent`.
 
 > **A ledger records what happened, not a pointer to what still exists.** `XpLog` joined
 > a live `Topic` to render history, so renaming a subject silently rewrote the past and

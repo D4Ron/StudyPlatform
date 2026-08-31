@@ -1,12 +1,12 @@
 package com.studyplatform.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.studyplatform.dto.course.CourseRequest;
-import com.studyplatform.dto.course.CourseResponse;
+import com.studyplatform.content.dto.course.CourseRequest;
+import com.studyplatform.content.dto.course.CourseResponse;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
 import com.studyplatform.core.exception.ApiException;
-import com.studyplatform.repository.CourseRepository;
+import com.studyplatform.content.repository.CourseRepository;
 import com.studyplatform.core.repository.UserRepository;
 import com.studyplatform.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +17,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.studyplatform.content.service.CourseService;
 
 class CourseServiceTest extends AbstractIntegrationTest {
 

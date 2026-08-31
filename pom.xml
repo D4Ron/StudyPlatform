@@ -33,6 +33,10 @@
         <module>jobs</module>
         <module>notifications</module>
         <module>gamification</module>
+        <module>content</module>
+        <module>assessment</module>
+        <module>groups</module>
+        <module>study</module>
         <module>app</module>
     </modules>
 
@@ -79,6 +83,26 @@
             <dependency>
                 <groupId>com.studyplatform</groupId>
                 <artifactId>gamification</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.studyplatform</groupId>
+                <artifactId>study</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.studyplatform</groupId>
+                <artifactId>groups</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.studyplatform</groupId>
+                <artifactId>assessment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.studyplatform</groupId>
+                <artifactId>content</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

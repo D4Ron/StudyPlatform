@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -33,6 +34,15 @@ class ModuleBoundaryTest {
     private static final String JOBS = "com.studyplatform.jobs..";
     private static final String NOTIFICATIONS = "com.studyplatform.notifications..";
     private static final String GAMIFICATION = "com.studyplatform.gamification..";
+
+    /** Peer features. None may depend on another. */
+    private static final String[] FEATURES = {
+            "com.studyplatform.study..",
+            "com.studyplatform.assessment..",
+            "com.studyplatform.groups..",
+            "com.studyplatform.content..",
+            GAMIFICATION,
+    };
 
     private final JavaClasses productionClasses = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -101,6 +111,26 @@ class ModuleBoundaryTest {
                 topic name, which is why the XP ledger never needs to join study's \
                 topics table""")
                 .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("no feature module reaches into another feature module")
+    void featuresDoNotDependOnEachOther() {
+        for (String feature : FEATURES) {
+            noClasses()
+                    .that().resideInAPackage(feature)
+                    .should().dependOnClassesThat(
+                            resideInAnyPackage(FEATURES)
+                                    .and(resideOutsideOfPackage(feature))
+                                    .as("another feature module"))
+                    .because("""
+                            features are peers: one reaching into another makes both \
+                            unshippable alone. Go through the owning module's port — \
+                            StudyGuideLookup, QuizAttemptLookup, GamificationLookup, \
+                            StudyGroupLookup — or publish a domain event. Every one of \
+                            these was a direct call once.""")
+                    .check(productionClasses);
+        }
     }
 
     /**

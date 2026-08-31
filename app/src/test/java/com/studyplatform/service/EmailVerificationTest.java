@@ -9,8 +9,8 @@ import com.studyplatform.core.enums.RegistrationMode;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.core.repository.EmailOtpRepository;
 import com.studyplatform.core.repository.UserRepository;
-import com.studyplatform.dto.group.CreateGroupRequest;
-import com.studyplatform.repository.GroupMemberRepository;
+import com.studyplatform.groups.dto.group.CreateGroupRequest;
+import com.studyplatform.groups.repository.GroupMemberRepository;
 import com.studyplatform.support.AbstractIntegrationTest;
 import com.studyplatform.support.RecordingEmailConfiguration.RecordingEmailSender;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +23,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.studyplatform.core.service.AuthService;
+import com.studyplatform.groups.service.GroupService;
 
 class EmailVerificationTest extends AbstractIntegrationTest {
 

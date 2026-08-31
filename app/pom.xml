@@ -48,17 +48,30 @@
             <artifactId>gamification</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>content</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>assessment</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>groups</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>study</artifactId>
+        </dependency>
+
         <!-- Schema migrations. Flyway 9.x bundles PostgreSQL support in core. -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
-        </dependency>
-
-        <!-- PDF export of study guides -->
-        <dependency>
-            <groupId>com.github.librepdf</groupId>
-            <artifactId>openpdf</artifactId>
-            <version>${openpdf.version}</version>
         </dependency>
 
         <!-- Architecture tests: enforce the module boundaries described in the

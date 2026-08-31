@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.studyplatform</groupId>
+        <artifactId>edunova-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>content</artifactId>
+    <name>content</name>
+    <description>
+        Authored courses and the public catalog.
+
+        Owns the only unauthenticated surface in the platform: /api/public serves
+        published courses and their media to visitors with no account, which is what
+        makes the guest experience possible.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>core-platform</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -2,7 +2,7 @@ package com.studyplatform.service;
 
 import com.studyplatform.dto.teacher.GroupOverview;
 import com.studyplatform.dto.teacher.StudentOverview;
-import com.studyplatform.entity.GroupMember;
+import com.studyplatform.groups.entity.GroupMember;
 import com.studyplatform.core.repository.UserRepository;
 import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.spi.QuizAttemptLookup;

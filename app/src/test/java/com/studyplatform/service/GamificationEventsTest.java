@@ -6,10 +6,10 @@ import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.repository.UserRepository;
 import com.studyplatform.core.spi.GamificationLookup;
-import com.studyplatform.dto.quiz.GenerateQuizRequest;
-import com.studyplatform.dto.quiz.QuizResponse;
-import com.studyplatform.dto.quiz.SubmitQuizRequest;
-import com.studyplatform.repository.QuizAttemptRepository;
+import com.studyplatform.assessment.dto.quiz.GenerateQuizRequest;
+import com.studyplatform.assessment.dto.quiz.QuizResponse;
+import com.studyplatform.assessment.dto.quiz.SubmitQuizRequest;
+import com.studyplatform.assessment.repository.QuizAttemptRepository;
 import com.studyplatform.gamification.repository.XpLogRepository;
 import com.studyplatform.gamification.service.XpService;
 import com.studyplatform.gamification.service.BadgeService;
@@ -23,6 +23,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.studyplatform.assessment.entity.Quiz;
+import com.studyplatform.assessment.service.QuizService;
+import com.studyplatform.study.dto.explanation.ExplainConceptRequest;
+import com.studyplatform.study.service.ExplanationService;
 
 /**
  * Rewards used to be awarded by direct calls from the features that triggered them.
@@ -130,7 +134,7 @@ class GamificationEventsTest extends AbstractIntegrationTest {
         ai.enqueue("""
                 {"concept":"Récursivité","explanation":"...","examples":[]}""");
 
-        var request = new com.studyplatform.dto.explanation.ExplainConceptRequest();
+        var request = new com.studyplatform.study.dto.explanation.ExplainConceptRequest();
         request.setConcept("Récursivité");
         request.setDetailLevel(com.studyplatform.core.enums.DetailLevel.SHORT);
 

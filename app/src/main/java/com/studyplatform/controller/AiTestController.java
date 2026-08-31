@@ -3,14 +3,14 @@ package com.studyplatform.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.studyplatform.ai.AiService;
 import com.studyplatform.ai.DocumentExtractor;
-import com.studyplatform.entity.Document;
+import com.studyplatform.study.entity.Document;
 import com.studyplatform.core.enums.DetailLevel;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.ExpertiseLevel;
 import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.DocumentService;
+import com.studyplatform.study.service.DocumentService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.UUID;
+import com.studyplatform.assessment.controller.QuizController;
+import com.studyplatform.study.controller.GuideController;
 
 /**
  * Temporary controller for testing AI features in isolation.
