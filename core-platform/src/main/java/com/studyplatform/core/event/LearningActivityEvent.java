@@ -29,7 +29,19 @@ public sealed interface LearningActivityEvent {
         return null;
     }
 
-    record StudyGuideGenerated(UUID userId, UUID guideId, UUID topicId)
+    /**
+     * The subject's name at the moment of the activity. May be null.
+     *
+     * <p>Carried on the event rather than looked up by the consumer. The publisher
+     * already has it, and a consumer that resolved an id would have to reach into the
+     * feature that owns topics — which is precisely the dependency these events exist
+     * to remove.
+     */
+    default String topicName() {
+        return null;
+    }
+
+    record StudyGuideGenerated(UUID userId, UUID guideId, UUID topicId, String topicName)
             implements LearningActivityEvent {}
 
     record ConceptExplained(UUID userId, UUID explanationId)
@@ -39,15 +51,10 @@ public sealed interface LearningActivityEvent {
      * @param perfectScore every question answered correctly — gamification decides
      *                     whether that earns anything extra
      */
-    record QuizAttemptCompleted(UUID userId, UUID quizId, UUID topicId, boolean perfectScore)
+    record QuizAttemptCompleted(
+            UUID userId, UUID quizId, UUID topicId, String topicName, boolean perfectScore)
             implements LearningActivityEvent {}
 
     record CompetitionCompleted(UUID userId, UUID competitionId, boolean perfectScore)
-            implements LearningActivityEvent {
-
-        @Override
-        public UUID topicId() {
-            return null;
-        }
-    }
+            implements LearningActivityEvent {}
 }

@@ -1,13 +1,13 @@
-package com.studyplatform.service;
+package com.studyplatform.gamification.service;
 
-import com.studyplatform.dto.gamification.BadgeResponse;
-import com.studyplatform.dto.gamification.LevelResponse;
-import com.studyplatform.entity.Badge;
+import com.studyplatform.gamification.dto.gamification.BadgeResponse;
+import com.studyplatform.gamification.dto.gamification.LevelResponse;
+import com.studyplatform.gamification.entity.Badge;
 import com.studyplatform.core.spi.QuizAttemptLookup;
 import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.entity.UserBadge;
-import com.studyplatform.repository.*;
+import com.studyplatform.gamification.entity.UserBadge;
+import com.studyplatform.gamification.repository.*;
 import com.studyplatform.core.repository.*;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;

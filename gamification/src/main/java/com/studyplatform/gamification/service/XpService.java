@@ -1,10 +1,8 @@
-package com.studyplatform.service;
+package com.studyplatform.gamification.service;
 
-import com.studyplatform.entity.Topic;
 import com.studyplatform.core.entity.User;
-import com.studyplatform.entity.XpLog;
-import com.studyplatform.repository.TopicRepository;
-import com.studyplatform.repository.XpLogRepository;
+import com.studyplatform.gamification.entity.XpLog;
+import com.studyplatform.gamification.repository.XpLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,7 +16,6 @@ import java.util.UUID;
 public class XpService {
 
     private final XpLogRepository xpLogRepository;
-    private final TopicRepository topicRepository;
 
     // XP amounts per activity
     public static final int XP_GUIDE_COMPLETED = 50;
@@ -33,15 +30,13 @@ public class XpService {
     public static final int XP_COMPETITION_PERFECT = 20;  // bonus
 
     @Transactional
-    public void awardXp(User user, UUID topicId, int amount, String source, String sourceId) {
-        Topic topic = null;
-        if (topicId != null) {
-            topic = topicRepository.findById(topicId).orElse(null);
-        }
+    public void awardXp(User user, UUID topicId, String topicName,
+                        int amount, String source, String sourceId) {
 
         XpLog xpLog = XpLog.builder()
                 .user(user)
-                .topic(topic)
+                .topicId(topicId)
+                .topicName(topicName)
                 .xpEarned(amount)
                 .source(source)
                 .sourceId(sourceId)

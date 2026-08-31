@@ -164,14 +164,16 @@ public class QuizService {
 
         attempt = attemptRepository.save(attempt);
 
-        UUID topicId = quiz.getGuideId() == null ? null
-                : studyGuides.find(quiz.getGuideId())
-                        .map(StudyGuideLookup.GuideSnapshot::topicId)
-                        .orElse(null);
+        var guide = quiz.getGuideId() == null
+                ? java.util.Optional.<StudyGuideLookup.GuideSnapshot>empty()
+                : studyGuides.find(quiz.getGuideId());
 
         // Report what happened; gamification decides what it is worth.
         eventPublisher.publishEvent(new LearningActivityEvent.QuizAttemptCompleted(
-                user.getId(), quiz.getId(), topicId, correctCount == questionsNode.size()));
+                user.getId(), quiz.getId(),
+                guide.map(StudyGuideLookup.GuideSnapshot::topicId).orElse(null),
+                guide.map(StudyGuideLookup.GuideSnapshot::topicName).orElse(null),
+                correctCount == questionsNode.size()));
 
         log.info("Quiz attempt: {} scored {}/{} ({}%)", user.getEmail(),
                 earnedPoints, totalPoints, (earnedPoints * 100 / totalPoints));

@@ -1,10 +1,10 @@
-package com.studyplatform.controller;
+package com.studyplatform.gamification.controller;
 
-import com.studyplatform.dto.gamification.BadgeResponse;
-import com.studyplatform.dto.gamification.LevelResponse;
+import com.studyplatform.gamification.dto.gamification.BadgeResponse;
+import com.studyplatform.gamification.dto.gamification.LevelResponse;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.BadgeService;
+import com.studyplatform.gamification.service.BadgeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

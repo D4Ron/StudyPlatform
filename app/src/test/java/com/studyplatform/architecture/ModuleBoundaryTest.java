@@ -32,6 +32,7 @@ class ModuleBoundaryTest {
     private static final String AI = "com.studyplatform.ai..";
     private static final String JOBS = "com.studyplatform.jobs..";
     private static final String NOTIFICATIONS = "com.studyplatform.notifications..";
+    private static final String GAMIFICATION = "com.studyplatform.gamification..";
 
     private final JavaClasses productionClasses = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -88,6 +89,17 @@ class ModuleBoundaryTest {
                 any module may raise a notification, so notifications must not depend on \
                 any of them — which is why a notification holds a bare group id rather \
                 than a StudyGroup association""")
+                .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("gamification depends only on the shared kernel")
+    void gamificationDependsOnlyOnCore() {
+        dependsOnlyOnCore(GAMIFICATION, """
+                gamification reacts to every feature, so depending on one would couple it \
+                to all of them. Activity arrives as LearningActivityEvent carrying the \
+                topic name, which is why the XP ledger never needs to join study's \
+                topics table""")
                 .check(productionClasses);
     }
 

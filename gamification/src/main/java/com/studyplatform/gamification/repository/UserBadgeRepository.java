@@ -1,6 +1,6 @@
-package com.studyplatform.repository;
+package com.studyplatform.gamification.repository;
 
-import com.studyplatform.entity.UserBadge;
+import com.studyplatform.gamification.entity.UserBadge;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

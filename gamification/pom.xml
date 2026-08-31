@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.studyplatform</groupId>
+        <artifactId>edunova-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>gamification</artifactId>
+    <name>gamification</name>
+    <description>
+        XP, levels and badges.
+
+        Reward policy lives here and nowhere else. Features report what a learner did
+        through LearningActivityEvent and never say what it is worth; reads leave
+        through the GamificationLookup port. Nothing outside this module touches
+        XpLogRepository.
+
+        The XP ledger records a topic's name as it was at the time of the award rather
+        than joining the study feature's topics table — which is both the correct model
+        for a ledger and what allows this module to stand alone.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>core-platform</artifactId>
+        </dependency>
+    </dependencies>
+</project>

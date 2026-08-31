@@ -87,7 +87,8 @@ public class GuideService {
         log.info("Guide saved: {} ({})", guide.getTitle(), guide.getId());
 
         eventPublisher.publishEvent(new LearningActivityEvent.StudyGuideGenerated(
-                user.getId(), guide.getId(), request.getTopicId()));
+                user.getId(), guide.getId(), request.getTopicId(),
+                topic != null ? topic.getName() : null));
 
         return toFullResponse(guide);
     }

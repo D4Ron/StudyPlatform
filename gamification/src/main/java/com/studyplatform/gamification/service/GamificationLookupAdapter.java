@@ -1,7 +1,7 @@
-package com.studyplatform.service;
+package com.studyplatform.gamification.service;
 
 import com.studyplatform.core.spi.GamificationLookup;
-import com.studyplatform.repository.XpLogRepository;
+import com.studyplatform.gamification.repository.XpLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -39,7 +39,7 @@ public class GamificationLookupAdapter implements GamificationLookup {
                 .limit(limit)
                 .map(xp -> new XpAward(
                         xp.getSource(),
-                        xp.getTopic() != null ? xp.getTopic().getName() : null,
+                        xp.getTopicName(),
                         xp.getXpEarned(),
                         xp.getEarnedAt()))
                 .toList();

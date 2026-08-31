@@ -1,4 +1,4 @@
-package com.studyplatform.dto.gamification;
+package com.studyplatform.gamification.dto.gamification;
 
 import lombok.Builder;
 import lombok.Data;

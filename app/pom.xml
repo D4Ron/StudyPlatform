@@ -43,6 +43,10 @@
             <groupId>com.studyplatform</groupId>
             <artifactId>notifications</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>gamification</artifactId>
+        </dependency>
 
         <!-- Schema migrations. Flyway 9.x bundles PostgreSQL support in core. -->
         <dependency>

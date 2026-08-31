@@ -1,4 +1,4 @@
-package com.studyplatform.entity;
+package com.studyplatform.gamification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

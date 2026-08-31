@@ -1,4 +1,4 @@
-package com.studyplatform.service;
+package com.studyplatform.gamification.service;
 
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.event.LearningActivityEvent;
@@ -39,7 +39,8 @@ public class GamificationListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onStudyGuideGenerated(LearningActivityEvent.StudyGuideGenerated event) {
         withUser(event.userId(), user -> {
-            xpService.awardXp(user, event.topicId(), XpService.XP_GUIDE_COMPLETED,
+            xpService.awardXp(user, event.topicId(), event.topicName(),
+                    XpService.XP_GUIDE_COMPLETED,
                     "GUIDE_COMPLETED", event.guideId().toString());
             badgeService.checkAndAwardBadges(user);
         });
@@ -49,7 +50,7 @@ public class GamificationListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onConceptExplained(LearningActivityEvent.ConceptExplained event) {
         withUser(event.userId(), user ->
-                xpService.awardXp(user, null, XpService.XP_EXPLANATION_VIEWED,
+                xpService.awardXp(user, null, null, XpService.XP_EXPLANATION_VIEWED,
                         "EXPLANATION_VIEWED", event.explanationId().toString()));
     }
 
@@ -59,12 +60,14 @@ public class GamificationListener {
         withUser(event.userId(), user -> {
             String quizId = event.quizId().toString();
 
-            xpService.awardXp(user, event.topicId(), XpService.XP_QUIZ_COMPLETED,
+            xpService.awardXp(user, event.topicId(), event.topicName(),
+                    XpService.XP_QUIZ_COMPLETED,
                     "QUIZ_COMPLETED", quizId);
             badgeService.checkAndAwardBadges(user);
 
             if (event.perfectScore()) {
-                xpService.awardXp(user, event.topicId(), XpService.XP_QUIZ_PERFECT,
+                xpService.awardXp(user, event.topicId(), event.topicName(),
+                        XpService.XP_QUIZ_PERFECT,
                         "QUIZ_PERFECT_SCORE", quizId);
             }
         });
@@ -76,11 +79,11 @@ public class GamificationListener {
         withUser(event.userId(), user -> {
             String competitionId = event.competitionId().toString();
 
-            xpService.awardXp(user, null, XpService.XP_COMPETITION_COMPLETED,
+            xpService.awardXp(user, null, null, XpService.XP_COMPETITION_COMPLETED,
                     "COMPETITION_COMPLETED", competitionId);
 
             if (event.perfectScore()) {
-                xpService.awardXp(user, null, XpService.XP_COMPETITION_PERFECT,
+                xpService.awardXp(user, null, null, XpService.XP_COMPETITION_PERFECT,
                         "COMPETITION_PERFECT", competitionId);
             }
         });
