@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 @Slf4j
 public class AiService {
 
-    private final ClaudeClient claudeClient;
+    private final AiProvider aiProvider;
     private final PromptBuilder promptBuilder;
     private final DocumentExtractor documentExtractor;
     private final ObjectMapper objectMapper;
@@ -41,7 +41,7 @@ public class AiService {
         String userMessage = promptBuilder.buildGuideUserMessage(
                 topic, level, specificConcept, documentText);
 
-        String response = claudeClient.chat(
+        String response = aiProvider.complete(
                 PromptBuilder.GUIDE_SYSTEM_PROMPT, userMessage, 16000);
 
         return parseJsonSafe(response, "guide");
@@ -55,7 +55,7 @@ public class AiService {
         String userMessage = promptBuilder.buildQuizUserMessage(
                 topic, difficulty, quizType, questionCount, guideContent);
 
-        String response = claudeClient.chat(
+        String response = aiProvider.complete(
                 PromptBuilder.QUIZ_SYSTEM_PROMPT, userMessage, 16000);
 
         return parseJsonSafe(response, "quiz");
@@ -66,7 +66,7 @@ public class AiService {
     public JsonNode explainConcept(String concept, DetailLevel level) {
         String userMessage = promptBuilder.buildExplanationUserMessage(concept, level);
 
-        String response = claudeClient.chat(
+        String response = aiProvider.complete(
                 PromptBuilder.EXPLANATION_SYSTEM_PROMPT, userMessage, 8000);
 
         return parseJsonSafe(response, "explanation");
@@ -77,7 +77,7 @@ public class AiService {
     public JsonNode generateRecommendations(String learningProfile) {
         String userMessage = promptBuilder.buildRecommendationUserMessage(learningProfile);
 
-        String response = claudeClient.chat(
+        String response = aiProvider.complete(
                 PromptBuilder.RECOMMENDATION_SYSTEM_PROMPT, userMessage, 4000);
 
         return parseJsonSafe(response, "recommendations");
@@ -95,7 +95,7 @@ public class AiService {
         String userMessage = promptBuilder.buildTranslationUserMessage(
                 guideContentJson, targetLanguage);
 
-        String response = claudeClient.chat(
+        String response = aiProvider.complete(
                 PromptBuilder.TRANSLATION_SYSTEM_PROMPT, userMessage, 16000);
 
         return parseJsonSafe(response, "translation");
@@ -109,7 +109,7 @@ public class AiService {
             String documentText = documentExtractor.extractPreview(storageKey, 20000);
             String userMessage = promptBuilder.buildSummaryUserMessage(documentText);
 
-            String response = claudeClient.chat(
+            String response = aiProvider.complete(
                     PromptBuilder.SUMMARY_SYSTEM_PROMPT, userMessage, 2000);
 
             return CompletableFuture.completedFuture(parseJsonSafe(response, "summary"));
