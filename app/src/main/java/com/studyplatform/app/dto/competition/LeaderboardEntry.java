@@ -1,4 +1,4 @@
-package com.studyplatform.dto.competition;
+package com.studyplatform.app.dto.competition;
 
 import lombok.Builder;
 import lombok.Data;

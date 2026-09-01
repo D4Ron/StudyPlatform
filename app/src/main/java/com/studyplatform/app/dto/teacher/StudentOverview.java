@@ -1,4 +1,4 @@
-package com.studyplatform.dto.teacher;
+package com.studyplatform.app.dto.teacher;
 
 import lombok.Builder;
 import lombok.Data;

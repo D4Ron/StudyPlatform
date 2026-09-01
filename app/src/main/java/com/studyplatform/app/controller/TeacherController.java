@@ -1,10 +1,10 @@
-package com.studyplatform.controller;
+package com.studyplatform.app.controller;
 
-import com.studyplatform.dto.teacher.GroupOverview;
-import com.studyplatform.dto.teacher.StudentOverview;
+import com.studyplatform.app.dto.teacher.GroupOverview;
+import com.studyplatform.app.dto.teacher.StudentOverview;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.TeacherService;
+import com.studyplatform.app.service.TeacherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

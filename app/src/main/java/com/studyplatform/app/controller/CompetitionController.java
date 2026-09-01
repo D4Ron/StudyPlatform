@@ -1,9 +1,9 @@
-package com.studyplatform.controller;
+package com.studyplatform.app.controller;
 
-import com.studyplatform.dto.competition.*;
+import com.studyplatform.app.dto.competition.*;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
-import com.studyplatform.service.CompetitionService;
+import com.studyplatform.app.service.CompetitionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

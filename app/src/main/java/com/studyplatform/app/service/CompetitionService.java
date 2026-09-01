@@ -1,17 +1,17 @@
-package com.studyplatform.service;
+package com.studyplatform.app.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.studyplatform.ai.AiService;
-import com.studyplatform.dto.competition.*;
-import com.studyplatform.entity.*;
+import com.studyplatform.app.dto.competition.*;
+import com.studyplatform.app.entity.*;
 import com.studyplatform.core.entity.*;
 import com.studyplatform.core.spi.StudyGroupLookup;
 import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.enums.Difficulty;
 import com.studyplatform.core.enums.QuizType;
 import com.studyplatform.core.exception.ApiException;
-import com.studyplatform.repository.*;
+import com.studyplatform.app.repository.*;
 import com.studyplatform.core.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

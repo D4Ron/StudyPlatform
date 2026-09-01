@@ -1,6 +1,6 @@
-package com.studyplatform.repository;
+package com.studyplatform.app.repository;
 
-import com.studyplatform.entity.Competition;
+import com.studyplatform.app.entity.Competition;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

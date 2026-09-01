@@ -1,4 +1,4 @@
-package com.studyplatform.dto.competition;
+package com.studyplatform.app.dto.competition;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Builder;

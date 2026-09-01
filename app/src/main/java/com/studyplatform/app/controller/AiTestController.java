@@ -1,4 +1,4 @@
-package com.studyplatform.controller;
+package com.studyplatform.app.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.studyplatform.ai.AiService;
