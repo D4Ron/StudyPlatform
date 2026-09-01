@@ -1,0 +1,161 @@
+{
+  "_comment": [
+    "Seed library for a fresh deployment, so a visitor who has not registered sees",
+    "real material rather than an empty catalogue.",
+    "",
+    "Every entry must be openly licensed and attributed. Only CC BY and public-domain",
+    "sources belong here: CC BY-NC material (Khan Academy, MIT OpenCourseWare, most of",
+    "LibreTexts) is fine to link to but must not be ingested by a commercial platform,",
+    "and CC BY-SA (Wikibooks) would force its licence onto derivatives.",
+    "",
+    "These entries are original summaries written to introduce each subject and to",
+    "point readers at the source, not copies of the source text. That keeps",
+    "attribution honest and avoids reproducing material wholesale."
+  ],
+
+  "courses": [
+    {
+      "slug": "algebre-de-base",
+      "title": "Algèbre de base",
+      "summary": "Les fondations de l'algèbre : variables, équations linéaires et mise en équation de problèmes concrets.",
+      "domain": "Mathématiques",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "Siyavula Education",
+      "sourceUrl": "https://www.siyavula.com/read/za/mathematics",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "intro",
+            "title": "Pourquoi l'algèbre",
+            "blocks": [
+              {
+                "id": "b1",
+                "type": "paragraph",
+                "text": "L'algèbre remplace des nombres inconnus par des symboles, ce qui permet de décrire une situation avant de connaître toutes ses valeurs. C'est l'outil qui transforme un énoncé en équation."
+              },
+              {
+                "id": "b2",
+                "type": "list",
+                "items": [
+                  "Une variable est un nom donné à une valeur qu'on cherche",
+                  "Une équation affirme que deux expressions sont égales",
+                  "Résoudre, c'est trouver les valeurs qui rendent l'égalité vraie"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "equations",
+            "title": "Équations linéaires",
+            "blocks": [
+              {
+                "id": "b3",
+                "type": "paragraph",
+                "text": "Une équation linéaire relie une variable à des constantes par des additions et des multiplications. On la résout en appliquant la même opération des deux côtés jusqu'à isoler la variable."
+              },
+              {
+                "id": "b4",
+                "type": "link",
+                "text": "Manuel complet de mathématiques (Siyavula, CC BY)",
+                "url": "https://www.siyavula.com/read/za/mathematics",
+                "linkKind": "resource",
+                "caption": "Chapitres détaillés et exercices corrigés"
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    {
+      "slug": "introduction-a-la-biologie",
+      "title": "Introduction à la biologie",
+      "summary": "La cellule, l'énergie du vivant et l'hérédité : les trois idées sur lesquelles repose la biologie moderne.",
+      "domain": "Biologie",
+      "level": "UNIVERSITY",
+      "sourceName": "OpenStax",
+      "sourceUrl": "https://openstax.org/details/books/biology-2e",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "cellule",
+            "title": "La cellule",
+            "blocks": [
+              {
+                "id": "b1",
+                "type": "paragraph",
+                "text": "Tout organisme vivant est constitué de cellules, et toute cellule provient d'une cellule existante. Cette idée unifie l'étude du vivant, de la bactérie à l'être humain."
+              }
+            ]
+          },
+          {
+            "id": "heredite",
+            "title": "L'hérédité",
+            "blocks": [
+              {
+                "id": "b2",
+                "type": "paragraph",
+                "text": "L'ADN transmet l'information d'une génération à la suivante. Comprendre sa structure explique à la fois la ressemblance familiale et la diversité des espèces."
+              },
+              {
+                "id": "b3",
+                "type": "link",
+                "text": "Biology 2e (OpenStax, CC BY)",
+                "url": "https://openstax.org/details/books/biology-2e",
+                "linkKind": "resource",
+                "caption": "Manuel universitaire complet, téléchargeable gratuitement"
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    {
+      "slug": "bases-de-la-programmation",
+      "title": "Bases de la programmation",
+      "summary": "Variables, conditions et boucles : les trois constructions qui suffisent à écrire presque n'importe quel programme.",
+      "domain": "Informatique",
+      "level": "UNIVERSITY",
+      "sourceName": "African Virtual University",
+      "sourceUrl": "https://oer.avu.org/",
+      "licence": "CC BY 2.5",
+      "content": {
+        "chapters": [
+          {
+            "id": "fondamentaux",
+            "title": "Trois constructions",
+            "blocks": [
+              {
+                "id": "b1",
+                "type": "paragraph",
+                "text": "Un programme stocke des valeurs, choisit entre plusieurs chemins, et répète des actions. Presque tout le reste est une commodité construite sur ces trois idées."
+              },
+              {
+                "id": "b2",
+                "type": "code",
+                "language": "python",
+                "text": "total = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        total += n\nprint(total)"
+              },
+              {
+                "id": "b3",
+                "type": "paragraph",
+                "text": "Ce programme réunit les trois : une variable, une boucle, une condition. Il additionne les nombres pairs de 1 à 10."
+              },
+              {
+                "id": "b4",
+                "type": "link",
+                "text": "Ressources éducatives libres (AVU, CC BY)",
+                "url": "https://oer.avu.org/",
+                "linkKind": "resource",
+                "caption": "Modules universitaires en français et en anglais"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

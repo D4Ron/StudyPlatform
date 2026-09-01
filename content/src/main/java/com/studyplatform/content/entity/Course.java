@@ -73,6 +73,30 @@ public class Course {
 
     private Instant publishedAt;
 
+    // ── Seed library ──────────────────────────────────────────
+
+    /**
+     * Marks a course installed by the seeder rather than authored by a user.
+     *
+     * <p>Kept distinct from "published" so the seeder can recognise its own rows and
+     * refresh them without ever touching something a teacher wrote.
+     */
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean seed = false;
+
+    /**
+     * Where the material came from, for openly licensed content.
+     *
+     * <p>Not optional in practice: CC BY requires attribution, so a seeded course
+     * without these three fields is a licence breach rather than a cosmetic gap. They
+     * are stored on the record so the reader can display them, rather than living in a
+     * seeding script nobody reads.
+     */
+    private String sourceName;
+    private String sourceUrl;
+    private String licence;
+
     // ── Sync support ──────────────────────────────────────────
 
     @Version

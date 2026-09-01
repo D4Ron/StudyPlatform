@@ -14,8 +14,15 @@ import com.studyplatform.core.entity.User;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Note {
 
+    /**
+     * Assigned by the client at creation time rather than by the database.
+     *
+     * <p>A record created offline needs its final identity immediately: anything it
+     * references locally would otherwise have to be re-keyed after upload, and a
+     * retried upload could not be recognised as the same record. {@code @PrePersist}
+     * fills it in for records created on the server, so both paths work.
+     */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -47,4 +54,29 @@ public class Note {
 
     @UpdateTimestamp
     private Instant updatedAt;
+    // ── Sync support ──────────────────────────────────────────
+
+    /** Optimistic lock, and the value a client compares against to detect a conflict. */
+    @Version
+    @Column(nullable = false)
+    @Builder.Default
+    private long version = 0L;
+
+    /**
+     * Soft delete. A deletion has to travel as a record rather than an absence, or a
+     * device can never tell "deleted elsewhere" from "not downloaded yet".
+     */
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean deleted = false;
+
+    private Instant deletedAt;
+
+    @PrePersist
+    void assignIdIfAbsent() {
+        if (id == null) {
+            id = UUID.randomUUID();
+        }
+    }
+
 }

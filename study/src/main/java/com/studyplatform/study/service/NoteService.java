@@ -57,13 +57,13 @@ public class NoteService {
     }
 
     public List<NoteResponse> listMyNotes(UUID userId) {
-        return noteRepository.findByAuthorIdOrderByUpdatedAtDesc(userId).stream()
+        return noteRepository.findByAuthorIdAndDeletedFalseOrderByUpdatedAtDesc(userId).stream()
                 .map(this::toResponse).toList();
     }
 
     public List<NoteResponse> listGroupNotes(UUID groupId, UUID userId) {
         studyGroups.requireMembership(userId, groupId);
-        return noteRepository.findByGroupIdAndSharedWithGroupTrueOrderByUpdatedAtDesc(groupId).stream()
+        return noteRepository.findByGroupIdAndSharedWithGroupTrueAndDeletedFalseOrderByUpdatedAtDesc(groupId).stream()
                 .map(this::toResponse).toList();
     }
 

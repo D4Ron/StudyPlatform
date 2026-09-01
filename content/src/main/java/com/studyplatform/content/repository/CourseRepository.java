@@ -46,6 +46,14 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     boolean existsBySlug(String slug);
 
     /**
+     * Finds by slug regardless of status or tombstone - the seeder needs to recognise
+     * its own rows even when they are drafts or were soft-deleted, so that re-running
+     * refreshes rather than creating a duplicate slug.
+     */
+    @Query("SELECT c FROM Course c JOIN FETCH c.author WHERE c.slug = :slug")
+    Optional<Course> findBySlugIncludingDrafts(@Param("slug") String slug);
+
+    /**
      * Incremented directly rather than through the entity so a public read does not
      * bump {@code version}/{@code updatedAt} and race with the author's own edits.
      */
