@@ -41,6 +41,7 @@ class ModuleBoundaryTest {
             "com.studyplatform.assessment..",
             "com.studyplatform.groups..",
             "com.studyplatform.content..",
+            "com.studyplatform.tournaments..",
             GAMIFICATION,
     };
 

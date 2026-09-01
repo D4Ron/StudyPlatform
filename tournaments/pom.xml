@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.studyplatform</groupId>
+        <artifactId>edunova-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>tournaments</artifactId>
+    <name>tournaments</name>
+    <description>
+        Timed competitions, solo or in teams, with a live leaderboard.
+
+        The flagship of the modularisation: the feature that had to prove genuinely
+        separable. It reaches groups through StudyGroupLookup and reports results as a
+        domain event, so it depends on no other feature and can be switched off whole.
+
+        Contains the only code in the platform that executes user input. That runs
+        behind the CodeRunner port, in an external sandbox, disabled by default.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>core-platform</artifactId>
+        </dependency>
+    </dependencies>
+</project>

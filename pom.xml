@@ -37,6 +37,7 @@
         <module>assessment</module>
         <module>groups</module>
         <module>study</module>
+        <module>tournaments</module>
         <module>app</module>
     </modules>
 
@@ -88,6 +89,11 @@
             <dependency>
                 <groupId>com.studyplatform</groupId>
                 <artifactId>study</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.studyplatform</groupId>
+                <artifactId>tournaments</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

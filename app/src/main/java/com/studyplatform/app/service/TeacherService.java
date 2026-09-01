@@ -11,7 +11,6 @@ import com.studyplatform.core.spi.StudyGuideLookup;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
 import com.studyplatform.core.exception.ApiException;
-import com.studyplatform.app.repository.*;
 import com.studyplatform.core.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

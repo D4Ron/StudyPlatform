@@ -9,11 +9,10 @@ import com.studyplatform.groups.GroupsModule;
 import com.studyplatform.jobs.JobsModule;
 import com.studyplatform.notifications.NotificationsModule;
 import com.studyplatform.study.StudyModule;
+import com.studyplatform.tournaments.TournamentsModule;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -36,10 +35,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * a line here, and there is exactly one place to look to see what a deployment contains.
  */
 @SpringBootApplication(scanBasePackages = "com.studyplatform.app")
-// The app module carries competitions and the teacher dashboard until they get modules
-// of their own, so it registers its own persistence like any other module would.
-@EntityScan("com.studyplatform.app.entity")
-@EnableJpaRepositories("com.studyplatform.app.repository")
+// No @EntityScan or @EnableJpaRepositories here any more: with competitions gone,
+// app owns no persistence of its own. The teacher dashboard is pure port composition -
+// it reads through StudyGuideLookup, QuizAttemptLookup, GamificationLookup and
+// StudyGroupLookup and has no tables at all.
 @Import({
         // Always present — everything else is built on them.
         CorePlatformModule.class,
@@ -55,6 +54,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         GroupsModule.class,
         ContentModule.class,
         GamificationModule.class,
+        TournamentsModule.class,
 })
 @EnableAsync
 @EnableScheduling

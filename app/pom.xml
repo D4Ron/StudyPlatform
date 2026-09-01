@@ -68,6 +68,11 @@
             <artifactId>study</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.studyplatform</groupId>
+            <artifactId>tournaments</artifactId>
+        </dependency>
+
         <!-- Schema migrations. Flyway 9.x bundles PostgreSQL support in core. -->
         <dependency>
             <groupId>org.flywaydb</groupId>
