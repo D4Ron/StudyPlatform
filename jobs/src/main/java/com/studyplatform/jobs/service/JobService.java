@@ -59,6 +59,18 @@ public class JobService {
     }
 
     /**
+     * One job, for a client that polls rather than holding a socket open.
+     *
+     * <p>Reports not-found rather than forbidden for someone else's job: whether a job
+     * id exists is not something a stranger needs confirmed.
+     */
+    public JobResponse getOwned(UUID jobId, UUID userId) {
+        return jobStore.findOwned(jobId, userId)
+                .orElseThrow(() -> com.studyplatform.core.exception.ApiException
+                        .notFound("Job not found"));
+    }
+
+    /**
      * Records the job, starts the work in the background, and returns immediately.
      *
      * <p>The job row is committed before the work begins, so a status push can never

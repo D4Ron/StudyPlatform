@@ -66,6 +66,12 @@ public class JobStore {
         }
     }
 
+    public java.util.Optional<JobResponse> findOwned(UUID jobId, UUID userId) {
+        return jobRepository.findById(jobId)
+                .filter(job -> job.getUser().getId().equals(userId))
+                .map(this::toResponse);
+    }
+
     public List<JobResponse> listMine(UUID userId) {
         return jobRepository.findRecent(userId, PageRequest.of(0, RECENT_LIMIT))
                 .stream()

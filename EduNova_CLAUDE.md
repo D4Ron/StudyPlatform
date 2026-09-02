@@ -730,18 +730,40 @@ Eleven ArchUnit rules enforce this, including that no feature may reference a pe
 20. Sync columns are already in the schema from Phase 0; add `POST /api/sync/push` and
     `GET /api/sync/pull` with idempotent upserts and per-op conflict reporting.
 
-### Phase 6 — Sync client *(largest phase)*
-21. SQLDelight schema + `commonMain` repository layer, mirroring the web's offline semantics.
-22. Rewrite the data path in all 15 existing mobile screens to read/write locally.
-23. Outbox, WorkManager drain worker, reconciliation.
-24. Run the full §7 test matrix on both clients.
+### Phase 6 — Sync client *(largest phase)* — foundation complete, rollout pending
+21. ✅ SQLDelight schema (`note`, `outbox`, `sync_state`) + `commonMain` repository layer.
+    `DatabaseDriverFactory` is `expect/actual`; everything above it is shared.
+22. ⬜ Rewrite the data path in all 15 mobile screens. **Notes is done and is the
+    reference implementation** — read `NoteRepository` and `SyncEngine` before converting
+    the next screen, and add a `SyncHandler` on the backend for each new record type.
+23. ✅ Outbox, `SyncEngine`, and an Android `SyncWorker` (WorkManager, network-constrained,
+    15-minute period plus a one-off after each write).
+24. ⬜ Run the full §7 test matrix on both clients.
+
+> **Push before pull, always.** Pulling first overwrites a local edit with the server's
+> older copy, and the user's work disappears without anything having failed. `SyncEngine`
+> also refuses to apply a pulled record over a row still marked `pending` — that row is
+> only pending because its upload failed, and it is the one thing offline-first exists to
+> protect. Records confirmed by our *own* push are applied regardless, because there the
+> server's answer is about the pending change itself.
+
+> **Generation endpoints return a job, not the artifact.** `POST /api/guides/generate`,
+> `/api/quizzes/generate` and `/api/recommendations/generate` all return `JobResponse`.
+> The mobile client had been deserialising these straight into `GuideResponse` /
+> `QuizResponse` / `MessageResponse` and silently getting nothing. It now polls
+> `GET /api/jobs/{jobId}` (added in this phase for exactly this — the web uses the
+> WebSocket, mobile has no socket, and polling `/mine` would pull the whole tray every
+> few seconds on a metered connection). `JobPoller` widens its interval as it waits.
 
 ### Phase 7 — Content & guest mode
-25. `isPublic`/`isSeed`, `/api/public/**`, idempotent seeder (§10).
-26. Mobile guest entry point.
+25. ✅ `seed`/`isPublic`, `/api/public/**`, idempotent seeder (§10).
+26. ⬜ Mobile guest entry point.
 
 ### Phase 8 — Google & auth
 27. Google Sign-In on web and mobile; then Drive/Docs export, then Calendar.
+    **Credential acquisition is written up in `docs/google-credentials.md`** — one Cloud
+    project, one client per platform, and the `drive.file` vs `drive.readonly` decision
+    that determines whether you need a third-party security assessment to launch.
 
 ### Phase 9 — Mobile parity & UX
 28. Mobile: onboarding, documents, Drive, badges, Pomodoro, courses, tournaments,
