@@ -730,15 +730,49 @@ Eleven ArchUnit rules enforce this, including that no feature may reference a pe
 20. Sync columns are already in the schema from Phase 0; add `POST /api/sync/push` and
     `GET /api/sync/pull` with idempotent upserts and per-op conflict reporting.
 
-### Phase 6 — Sync client *(largest phase)* — foundation complete, rollout pending
-21. ✅ SQLDelight schema (`note`, `outbox`, `sync_state`) + `commonMain` repository layer.
-    `DatabaseDriverFactory` is `expect/actual`; everything above it is shared.
-22. ⬜ Rewrite the data path in all 15 mobile screens. **Notes is done and is the
-    reference implementation** — read `NoteRepository` and `SyncEngine` before converting
-    the next screen, and add a `SyncHandler` on the backend for each new record type.
+### Phase 6 — Sync client *(largest phase)* ✅
+21. ✅ SQLDelight schema + `commonMain` repository layer. `DatabaseDriverFactory` is
+    `expect/actual`; everything above it is shared.
+22. ✅ Every screen's data path now goes through the device.
 23. ✅ Outbox, `SyncEngine`, and an Android `SyncWorker` (WorkManager, network-constrained,
     15-minute period plus a one-off after each write).
 24. ⬜ Run the full §7 test matrix on both clients.
+
+> **Two mechanisms, chosen per record type — do not conflate them.**
+>
+> **Two-way sync** for what the device creates: notes, topics, study sessions, quiz
+> attempts. Local table + outbox + a backend `SyncHandler`. Conflict machinery, tombstones,
+> the lot.
+>
+> **Read-through cache** for what the server owns and the device only reads: guides,
+> quizzes, explanations, stats, badges, groups, chat, documents. These are generated
+> server-side and *cannot* be created offline, so there is no local edit that could ever
+> conflict and no outbox entry to drain. Carrying sync machinery for them would be
+> machinery that can never fire. `CacheStore` stores the API's own JSON in one table
+> (`cached_document` + `cached_collection`), so a new screen needs no migration.
+>
+> Reads are network-first, cache-second, and `Offline<T>` reports which it got. A stale
+> library shown as though it were current is how an offline app loses someone's trust —
+> `OfflineBanner` says so on every screen.
+
+> **A quiz attempt is scored twice, and only the server's count.** The device scores it so
+> the student sees a result immediately (the quiz payload carries `correctAnswer` — the
+> take screen already reads it). `QuizAttemptSyncHandler` then reads *only the answers*
+> off the wire and re-scores through `QuizService.submit`. A client that could report its
+> own score could report any score, and XP is shared currency. Routing through the same
+> method is also what keeps a quiz worth the same with or without signal.
+
+> **Latent bug this activated:** V7 gave topics and study sessions `deleted` columns, but
+> nothing ever set or read them — notes filtered on `deleted`, these two did not, and
+> `TopicService.delete` was a *hard* delete. Once sync started tombstoning, deleted topics
+> would have come back from `GET /api/topics`, and a hard-deleted one would have been
+> pushed straight back by the next device to sync — a deletion that undoes itself. Both
+> repositories now filter, and delete is soft.
+
+> **Sign-out wipes the device.** `AppData.signOut()` clears the database as well as the
+> tokens. The cache holds one person's guides, notes and results; on a phone shared
+> between siblings or handed round a classroom, clearing only the tokens leaves all of it
+> for the next person.
 
 > **Push before pull, always.** Pulling first overwrites a local edit with the server's
 > older copy, and the user's work disappears without anything having failed. `SyncEngine`

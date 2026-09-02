@@ -118,6 +118,26 @@ public class QuizService {
 
     @Transactional
     public QuizAttemptResponse submit(User user, SubmitQuizRequest request) {
+        return submit(user, request, null);
+    }
+
+    /**
+     * Records an attempt.
+     *
+     * @param attemptId supplied when the attempt was taken offline and is arriving over
+     *                  sync, so the row keeps the identity the device gave it and a
+     *                  retried upload is recognisable as the same attempt rather than a
+     *                  second one. Null for an online submission, where {@code
+     *                  @PrePersist} assigns it.
+     *
+     * <p>Sync deliberately comes through here rather than building its own row. Scoring
+     * is done from the quiz on the server, never from what the client claims it scored —
+     * a device that could report its own score could report any score — and the XP event
+     * has to be published on exactly the same terms, or the same quiz would be worth
+     * different amounts depending on whether the student had signal.
+     */
+    @Transactional
+    public QuizAttemptResponse submit(User user, SubmitQuizRequest request, UUID attemptId) {
         Quiz quiz = quizRepository.findById(request.getQuizId())
                 .orElseThrow(() -> ApiException.notFound("Quiz not found"));
 
@@ -152,6 +172,7 @@ public class QuizService {
         if (totalPoints == 0) totalPoints = 1;
 
         QuizAttempt attempt = QuizAttempt.builder()
+                .id(attemptId)
                 .user(user)
                 .quiz(quiz)
                 .score(earnedPoints)

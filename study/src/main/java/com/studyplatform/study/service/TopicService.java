@@ -21,7 +21,8 @@ public class TopicService {
 
     @Transactional
     public TopicResponse create(User user, CreateTopicRequest request) {
-        if (topicRepository.existsByUserIdAndNameIgnoreCase(user.getId(), request.getName())) {
+        if (topicRepository.existsByUserIdAndNameIgnoreCaseAndDeletedFalse(
+                user.getId(), request.getName())) {
             throw ApiException.conflict("You already have a topic named '" + request.getName() + "'");
         }
 
@@ -35,13 +36,14 @@ public class TopicService {
     }
 
     public List<TopicResponse> listByUser(UUID userId) {
-        return topicRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+        return topicRepository.findByUserIdAndDeletedFalseOrderByCreatedAtDesc(userId).stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     public TopicResponse getById(UUID topicId, UUID userId) {
         Topic topic = topicRepository.findById(topicId)
+                .filter(t -> !t.isDeleted())
                 .orElseThrow(() -> ApiException.notFound("Topic not found"));
 
         if (!topic.getUser().getId().equals(userId)) {
@@ -50,15 +52,27 @@ public class TopicService {
         return toResponse(topic);
     }
 
+    /**
+     * Removes a topic.
+     *
+     * <p>Soft, not hard. A row that simply disappears cannot be reported to the
+     * student's other devices, and the first of them to sync would push the topic
+     * straight back — a deletion that undoes itself. The tombstone is what makes the
+     * removal travel.
+     */
     @Transactional
     public void delete(UUID topicId, UUID userId) {
         Topic topic = topicRepository.findById(topicId)
+                .filter(t -> !t.isDeleted())
                 .orElseThrow(() -> ApiException.notFound("Topic not found"));
 
         if (!topic.getUser().getId().equals(userId)) {
             throw ApiException.forbidden("You do not own this topic");
         }
-        topicRepository.delete(topic);
+
+        topic.setDeleted(true);
+        topic.setDeletedAt(java.time.Instant.now());
+        topicRepository.save(topic);
     }
 
     private TopicResponse toResponse(Topic topic) {

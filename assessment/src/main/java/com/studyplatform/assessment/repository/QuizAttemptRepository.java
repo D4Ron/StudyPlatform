@@ -17,4 +17,14 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> 
     Double findAverageScoreByUserId(UUID userId);
 
     long countByUserId(UUID userId);
+
+    // ── Sync ─────────────────────────────────────────────────────────────
+    //
+    // Ascending, because a pull walks forward through time from a cursor. There are no
+    // tombstones to include: an attempt is never withdrawn.
+
+    List<QuizAttempt> findByUserIdOrderByCompletedAtAsc(UUID userId);
+
+    List<QuizAttempt> findByUserIdAndCompletedAtAfterOrderByCompletedAtAsc(
+            UUID userId, java.time.Instant since);
 }

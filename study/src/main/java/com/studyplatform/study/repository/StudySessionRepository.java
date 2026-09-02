@@ -12,12 +12,33 @@ import java.util.UUID;
 @Repository
 public interface StudySessionRepository extends JpaRepository<StudySession, UUID> {
 
-    List<StudySession> findByUserIdOrderByStartTimeDesc(UUID userId);
+    List<StudySession> findByUserIdAndDeletedFalseOrderByStartTimeDesc(UUID userId);
 
-    @Query("SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND, s.startTime, s.endTime)), 0) FROM StudySession s WHERE s.user.id = :userId AND s.endTime IS NOT NULL")
+    /**
+     * Total time studied.
+     *
+     * <p>Excludes tombstoned sessions: a session the student deleted must stop counting
+     * towards their totals, or the figure on the dashboard can only ever go up.
+     */
+    @Query("""
+            SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND, s.startTime, s.endTime)), 0)
+            FROM StudySession s
+            WHERE s.user.id = :userId AND s.endTime IS NOT NULL AND s.deleted = false
+            """)
     long getTotalStudySecondsForUser(UUID userId);
 
-    long countByUserId(UUID userId);
+    long countByUserIdAndDeletedFalse(UUID userId);
 
-    List<StudySession> findByUserIdAndStartTimeAfterOrderByStartTimeDesc(UUID userId, Instant after);
+    List<StudySession> findByUserIdAndDeletedFalseAndStartTimeAfterOrderByStartTimeDesc(
+            UUID userId, Instant after);
+
+    // ── Sync ─────────────────────────────────────────────────────────────
+    //
+    // These deliberately DO include tombstones: a pull has to carry deletions, or a
+    // device can never tell "deleted elsewhere" from "not downloaded yet".
+
+    List<StudySession> findByUserIdOrderByUpdatedAtAsc(UUID userId);
+
+    List<StudySession> findByUserIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
+            UUID userId, Instant since);
 }
