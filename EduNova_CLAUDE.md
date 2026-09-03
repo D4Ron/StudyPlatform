@@ -736,7 +736,29 @@ Eleven ArchUnit rules enforce this, including that no feature may reference a pe
 22. ✅ Every screen's data path now goes through the device.
 23. ✅ Outbox, `SyncEngine`, and an Android `SyncWorker` (WorkManager, network-constrained,
     15-minute period plus a one-off after each write).
-24. ⬜ Run the full §7 test matrix on both clients.
+24. ✅ The §7 matrix runs on both clients. Backend: `SyncTest` + `OfflineRecordSyncTest`
+    (106 tests). Client: `OfflineSyncTest` in `shared/src/androidHostTest`, 11 cases
+    against an in-memory SQLite and a `FakeServer` — run with
+    `gradlew :shared:testAndroidHostTest`.
+
+> **The client sync tests need a fake server, not a real one.** Every behaviour worth
+> testing here is defined by what the server *said*: a reply lost after the write landed,
+> a conflict, a batch that half fails, a queue entry that has given up. None of it can be
+> provoked against a healthy socket. `SyncEngine` therefore takes a `SyncTransport` rather
+> than calling `SyncApi` directly, and `FakeDevice` is a real SQLite database so two
+> instances are genuinely two phones.
+>
+> `FakeServer` advances its clock between stamping a record and reporting the cursor,
+> because the real server does: it writes inside the transaction and then takes
+> `Instant.now()` for the response. A fake that reports the two as equal hides a record
+> from every subsequent `updatedAt > cursor` pull, permanently.
+
+> **`AppJson`, not `ApiClient.json`.** The data layer needs the serialisation config to
+> store payloads locally, and that has nothing to do with the network. While it lived on
+> `ApiClient`, touching it initialised the HTTP client and the settings store — which on
+> Android needs a `Context` — so the entire offline layer was untestable off-device. The
+> first repository call died in `ApiClient.<clinit>` and every test after it with
+> `NoClassDefFoundError`. Keep serialisation config out of the transport singleton.
 
 > **Two mechanisms, chosen per record type — do not conflate them.**
 >
