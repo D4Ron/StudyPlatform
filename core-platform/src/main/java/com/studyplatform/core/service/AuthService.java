@@ -140,6 +140,15 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
                 .orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
 
+        if (user.getPasswordHash() == null) {
+            // Authentication has already failed above, since there is nothing to match
+            // against. Saying why turns a dead end into an instruction — and it leaks
+            // nothing, because the person has just proven they know this address exists
+            // by reaching this branch only for an account that does.
+            throw ApiException.badRequest(
+                    "This account was created with Google. Use the Google button to sign in.");
+        }
+
         if (!user.isEmailVerified()) {
             // Credentials were correct, so re-send rather than stranding the user, and
             // say so plainly — at this point they have already proven the account is theirs.

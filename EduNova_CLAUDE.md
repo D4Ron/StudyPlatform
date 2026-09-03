@@ -829,10 +829,42 @@ Eleven ArchUnit rules enforce this, including that no feature may reference a pe
 > read is not attribution.
 
 ### Phase 8 — Google & auth
-27. Google Sign-In on web and mobile; then Drive/Docs export, then Calendar.
-    **Credential acquisition is written up in `docs/google-credentials.md`** — one Cloud
-    project, one client per platform, and the `drive.file` vs `drive.readonly` decision
-    that determines whether you need a third-party security assessment to launch.
+27. ✅ **Google Sign-In (mobile + backend).** `POST /api/auth/google` exchanges a Google
+    ID token for our own session; `GET /api/auth/providers` says whether this deployment
+    can offer it. Mobile uses Credential Manager (`GoogleSignInClient` is deprecated).
+    ⬜ Web button, ⬜ Drive/Docs export, ⬜ Calendar.
+    **Credential acquisition is in `docs/google-credentials.md`** — one Cloud project,
+    one client per platform, and the `drive.file` vs `drive.readonly` decision that
+    determines whether launching needs a third-party security assessment.
+
+> **The audience check is the security boundary.** Without it, any Google-signed token
+> would be accepted — including one minted for an unrelated app the user happens to be
+> signed into, whose operator could then sign in as any of their users here. Every client
+> id that may sign in must be listed in `app.google.*-client-id`.
+
+> **Match returning users on `sub`, never on email.** A Google account's email can
+> change; `sub` cannot. Email is used exactly once — to link Google to an account that
+> already exists — and only when Google asserts it has *verified* the address. Skipping
+> that check would be account takeover by typing somebody else's address into an
+> unverified Google profile.
+
+> **A Google account has a null `password_hash`, not a sentinel.** Both stop a password
+> login, but null lets `login` say "this account was created with Google, use that
+> button" instead of "invalid email or password" for a password that never existed.
+
+> **Google sign-in skips OTP, and should.** The code exists to prove the person controls
+> the address. Google has already proved it. Linking also marks a half-finished
+> registration verified, since the same address has now been confirmed by a stronger
+> route.
+
+> **The button is drawn only when both ends are configured** — a client id in the build
+> *and* `providers()` returning true. A button that fails after the person has already
+> chosen an account is worse than no button.
+>
+> **Not verified on a device.** The backend path is covered by `GoogleSignInTest` with a
+> substituted verifier, but the Credential Manager flow needs real credentials and real
+> Play Services. Add `google.webClientId` to `local.properties` and run it before
+> trusting it.
 
 ### Phase 9 — Mobile parity & UX
 28. Mobile: onboarding, documents, Drive, badges, Pomodoro, courses, tournaments,

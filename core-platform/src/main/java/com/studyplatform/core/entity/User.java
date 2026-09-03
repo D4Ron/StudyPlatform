@@ -33,8 +33,25 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    /**
+     * Null for an account created through Google, which has no password and never will.
+     *
+     * <p>A sentinel string would also stop anyone signing in, but it would claim a
+     * credential exists — and the difference shows up in what we can tell the person.
+     * Null lets {@code login} say "you signed in with Google, use that button" instead
+     * of "invalid email or password" for a password that was never set.
+     */
     private String passwordHash;
+
+    /**
+     * Google's {@code sub} claim: stable for the life of that Google account.
+     *
+     * <p>Returning users are matched on this rather than on their email, because a
+     * Google account's email can change — and matching on email alone would hand this
+     * account to whoever holds that address next.
+     */
+    @Column(unique = true)
+    private String googleSubject;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

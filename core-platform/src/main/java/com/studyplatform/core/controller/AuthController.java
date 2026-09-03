@@ -1,7 +1,9 @@
 package com.studyplatform.core.controller;
 
 import com.studyplatform.core.dto.auth.*;
+import com.studyplatform.core.security.GoogleTokenVerifier;
 import com.studyplatform.core.service.AuthService;
+import com.studyplatform.core.service.GoogleAuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,8 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleAuthService googleAuthService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     /**
      * Creates an unverified account and emails a code. Returns no tokens — the session
@@ -48,6 +52,31 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    /**
+     * Exchanges a Google ID token for a session on this platform.
+     *
+     * <p>Skips the OTP step, and should: the code exists to prove the person controls
+     * the address, and Google has already proved it. The Google token is verified once
+     * and discarded — every request after this one runs on our own tokens.
+     */
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> google(@Valid @RequestBody GoogleSignInRequest request) {
+        return ResponseEntity.ok(
+                googleAuthService.signIn(request.getIdToken(), request.getGroupInviteCode()));
+    }
+
+    /**
+     * Whether this deployment can offer Google sign-in.
+     *
+     * <p>The clients ask before drawing the button. Showing one that cannot work — on a
+     * server with no client id configured — is worse than not showing it, because the
+     * failure only appears after the person has already picked a Google account.
+     */
+    @GetMapping("/providers")
+    public ResponseEntity<Map<String, Boolean>> providers() {
+        return ResponseEntity.ok(Map.of("google", googleTokenVerifier.isConfigured()));
     }
 
     @PostMapping("/refresh")
