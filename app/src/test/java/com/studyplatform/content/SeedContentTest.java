@@ -85,4 +85,37 @@ class SeedContentTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.chapters").isArray());
     }
+
+    /**
+     * Attribution has to reach the reader, not just the database row.
+     *
+     * <p>It did not, until guest mode was built: the columns had been stored since the
+     * seed library landed and the entity's own javadoc said they existed "so the reader
+     * displays them", but neither DTO exposed them — so no client could satisfy the
+     * licence even if it wanted to. A row nobody can read is not attribution.
+     */
+    @Test
+    @DisplayName("the reader receives the attribution the licence requires")
+    void theApiCarriesAttribution() throws Exception {
+        String slug = courseRepository.findAll().stream()
+                .filter(course -> course.isSeed())
+                .findFirst()
+                .orElseThrow()
+                .getSlug();
+
+        mockMvc.perform(get("/api/public/courses/" + slug))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceName").isNotEmpty())
+                .andExpect(jsonPath("$.sourceUrl").isNotEmpty())
+                .andExpect(jsonPath("$.licence").isNotEmpty())
+                .andExpect(jsonPath("$.seed").value(true));
+    }
+
+    @Test
+    @DisplayName("catalogue cards name their source too")
+    void theCatalogueCarriesTheSourceName() throws Exception {
+        mockMvc.perform(get("/api/public/courses"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].sourceName").isNotEmpty());
+    }
 }

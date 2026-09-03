@@ -27,4 +27,11 @@ public class CourseSummaryResponse {
     private String authorName;
     private Instant publishedAt;
     private Instant updatedAt;
+
+    /**
+     * Enough attribution for a catalogue card. The full licence and link travel with
+     * the course itself, where the content is actually read.
+     */
+    private String sourceName;
+    private boolean seed;
 }

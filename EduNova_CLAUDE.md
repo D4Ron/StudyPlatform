@@ -811,9 +811,22 @@ Eleven ArchUnit rules enforce this, including that no feature may reference a pe
 > WebSocket, mobile has no socket, and polling `/mine` would pull the whole tray every
 > few seconds on a metered connection). `JobPoller` widens its interval as it waits.
 
-### Phase 7 — Content & guest mode
+### Phase 7 — Content & guest mode ✅
 25. ✅ `seed`/`isPublic`, `/api/public/**`, idempotent seeder (§10).
-26. ⬜ Mobile guest entry point.
+26. ✅ Mobile guest entry point — "Browse the library without an account" on the sign-in
+    screen, leading to `GuestBrowseScreen` and `CourseReaderScreen`. Cached like every
+    other read, so the catalogue survives a lost connection. No bottom bar in guest mode:
+    every tab behind it needs an account, and offering one only to refuse it is worse
+    than not offering it.
+
+> **Attribution has to reach the reader, not just the row.** `Course` has stored
+> `sourceName`, `sourceUrl` and `licence` since the seed library landed, and the entity's
+> own javadoc said they existed "so the reader displays them" — but neither
+> `CourseResponse` nor `CourseSummaryResponse` exposed them, so no client could satisfy
+> the licence even if it wanted to. CC BY makes naming the source a *condition of use*,
+> which means that gap was a breach rather than a missing feature. Both DTOs now carry
+> attribution and `SeedContentTest` asserts it over HTTP, because a column nobody can
+> read is not attribution.
 
 ### Phase 8 — Google & auth
 27. Google Sign-In on web and mobile; then Drive/Docs export, then Calendar.

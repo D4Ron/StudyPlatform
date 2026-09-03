@@ -29,4 +29,22 @@ public class CourseResponse {
     private Instant publishedAt;
     private Instant createdAt;
     private Instant updatedAt;
+
+    /**
+     * Where seeded material came from, and under what licence.
+     *
+     * <p>Carried on the response because attribution is a condition of CC BY, not a
+     * nicety: a reader that shows the text without naming its source is a licence
+     * breach. The entity has stored these since the seed library landed, but nothing
+     * exposed them, so no client could satisfy the condition.
+     *
+     * <p>Null for a course a person wrote — there is nobody to attribute but the author,
+     * who is already named.
+     */
+    private String sourceName;
+    private String sourceUrl;
+    private String licence;
+
+    /** True for library material installed by the seeder rather than authored here. */
+    private boolean seed;
 }

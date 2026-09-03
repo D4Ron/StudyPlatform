@@ -309,6 +309,10 @@ public class CourseService {
                 .publishedAt(course.getPublishedAt())
                 .createdAt(course.getCreatedAt())
                 .updatedAt(course.getUpdatedAt())
+                .sourceName(course.getSourceName())
+                .sourceUrl(course.getSourceUrl())
+                .licence(course.getLicence())
+                .seed(course.isSeed())
                 .build();
     }
 
@@ -327,6 +331,8 @@ public class CourseService {
                 .authorName(authorName(course))
                 .publishedAt(course.getPublishedAt())
                 .updatedAt(course.getUpdatedAt())
+                .sourceName(course.getSourceName())
+                .seed(course.isSeed())
                 .build();
     }
 
