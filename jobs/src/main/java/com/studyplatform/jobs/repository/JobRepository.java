@@ -32,4 +32,19 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     @Modifying
     @Query("DELETE FROM Job j WHERE j.completedAt IS NOT NULL AND j.completedAt < :cutoff")
     int deleteFinishedBefore(@Param("cutoff") Instant cutoff);
+
+    /**
+     * How much AI work this user has asked for since a cutoff.
+     *
+     * <p>Derived from the jobs that were actually created rather than from a separate
+     * counter. A parallel counter drifts - it resets on redeploy, misses whatever was
+     * submitted while it was down, and has to be kept in step with the thing it counts.
+     * This cannot disagree with reality because it *is* reality.
+     *
+     * <p>Failed jobs count. The model was called and the tokens were spent whether or
+     * not the answer parsed, and a guard that only counts successes can be defeated by
+     * asking for something that always fails.
+     */
+    @Query("SELECT COUNT(j) FROM Job j WHERE j.user.id = :userId AND j.createdAt >= :since")
+    long countSince(@Param("userId") UUID userId, @Param("since") Instant since);
 }

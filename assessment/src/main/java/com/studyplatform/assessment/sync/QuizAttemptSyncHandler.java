@@ -143,11 +143,12 @@ public class QuizAttemptSyncHandler implements SyncHandler {
      * separate {@code updatedAt} to maintain.
      */
     @Override
-    public List<SyncRecord> changedSince(User user, Instant since) {
+    public List<SyncRecord> changedSince(User user, Instant since, int limit) {
+        var page = org.springframework.data.domain.PageRequest.of(0, limit);
         List<QuizAttempt> changed = since == null
-                ? attemptRepository.findByUserIdOrderByCompletedAtAsc(user.getId())
+                ? attemptRepository.findByUserIdOrderByCompletedAtAsc(user.getId(), page)
                 : attemptRepository.findByUserIdAndCompletedAtAfterOrderByCompletedAtAsc(
-                        user.getId(), since);
+                        user.getId(), since, page);
 
         return changed.stream().map(this::toRecord).toList();
     }

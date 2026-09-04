@@ -106,11 +106,12 @@ public class NoteSyncHandler implements SyncHandler {
     }
 
     @Override
-    public List<SyncRecord> changedSince(User user, Instant since) {
+    public List<SyncRecord> changedSince(User user, Instant since, int limit) {
+        var page = org.springframework.data.domain.PageRequest.of(0, limit);
         List<Note> changed = since == null
-                ? noteRepository.findByAuthorIdOrderByUpdatedAtAsc(user.getId())
+                ? noteRepository.findByAuthorIdOrderByUpdatedAtAsc(user.getId(), page)
                 : noteRepository.findByAuthorIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
-                        user.getId(), since);
+                        user.getId(), since, page);
 
         return changed.stream().map(this::toRecord).toList();
     }

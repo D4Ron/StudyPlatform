@@ -146,11 +146,12 @@ public class StudySessionSyncHandler implements SyncHandler {
     }
 
     @Override
-    public List<SyncRecord> changedSince(User user, Instant since) {
+    public List<SyncRecord> changedSince(User user, Instant since, int limit) {
+        var page = org.springframework.data.domain.PageRequest.of(0, limit);
         List<StudySession> changed = since == null
-                ? sessionRepository.findByUserIdOrderByUpdatedAtAsc(user.getId())
+                ? sessionRepository.findByUserIdOrderByUpdatedAtAsc(user.getId(), page)
                 : sessionRepository.findByUserIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
-                        user.getId(), since);
+                        user.getId(), since, page);
 
         return changed.stream().map(this::toRecord).toList();
     }

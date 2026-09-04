@@ -117,11 +117,12 @@ public class TopicSyncHandler implements SyncHandler {
     }
 
     @Override
-    public List<SyncRecord> changedSince(User user, Instant since) {
+    public List<SyncRecord> changedSince(User user, Instant since, int limit) {
+        var page = org.springframework.data.domain.PageRequest.of(0, limit);
         List<Topic> changed = since == null
-                ? topicRepository.findByUserIdOrderByUpdatedAtAsc(user.getId())
+                ? topicRepository.findByUserIdOrderByUpdatedAtAsc(user.getId(), page)
                 : topicRepository.findByUserIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
-                        user.getId(), since);
+                        user.getId(), since, page);
 
         return changed.stream().map(this::toRecord).toList();
     }

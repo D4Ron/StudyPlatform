@@ -146,7 +146,7 @@ class SyncTest extends AbstractIntegrationTest {
         sync.push(owner, List.of(new SyncOperation(UUID.randomUUID(), "note", noteId,
                 SyncOperation.Type.DELETE, null, Instant.now())));
 
-        List<SyncRecord> pulled = sync.pull(owner, null, List.of("note"));
+        List<SyncRecord> pulled = sync.pull(owner, null, List.of("note"), null).getRecords();
 
         assertThat(pulled).hasSize(1);
         assertThat(pulled.get(0).deleted())
@@ -168,7 +168,7 @@ class SyncTest extends AbstractIntegrationTest {
 
         sync.push(owner, List.of(create(UUID.randomUUID(), UUID.randomUUID(), "Nouvelle")));
 
-        List<SyncRecord> since = sync.pull(owner, cursor, List.of("note"));
+        List<SyncRecord> since = sync.pull(owner, cursor, List.of("note"), null).getRecords();
 
         assertThat(since).hasSize(1);
         assertThat(since.get(0).payload().path("title").asText()).isEqualTo("Nouvelle");
@@ -181,7 +181,7 @@ class SyncTest extends AbstractIntegrationTest {
                 create(UUID.randomUUID(), UUID.randomUUID(), "Une"),
                 create(UUID.randomUUID(), UUID.randomUUID(), "Deux")));
 
-        assertThat(sync.pull(owner, null, List.of("note"))).hasSize(2);
+        assertThat(sync.pull(owner, null, List.of("note"), null).getRecords()).hasSize(2);
     }
 
     @Test
@@ -190,7 +190,7 @@ class SyncTest extends AbstractIntegrationTest {
         sync.push(owner, List.of(create(UUID.randomUUID(), UUID.randomUUID(), "Mienne")));
 
         User other = save("other");
-        assertThat(sync.pull(other, null, List.of("note"))).isEmpty();
+        assertThat(sync.pull(other, null, List.of("note"), null).getRecords()).isEmpty();
     }
 
     // ── Conflicts ─────────────────────────────────────────────

@@ -113,7 +113,7 @@ class OfflineRecordSyncTest extends AbstractIntegrationTest {
                 .as("a tombstone must never come back from the API as a live topic")
                 .isEmpty();
 
-        assertThat(sync.pull(owner, null, List.of("topic")))
+        assertThat(sync.pull(owner, null, List.of("topic"), null).getRecords())
                 .as("but it must still reach the student's other devices, or they keep "
                         + "the topic forever")
                 .anyMatch(r -> r.entityId().equals(topicId) && r.deleted());

@@ -1,6 +1,7 @@
 package com.studyplatform.study.repository;
 
 import com.studyplatform.study.entity.Note;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,8 +28,9 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
      * infer the type of a null bind parameter in that comparison and rejects the query
      * outright.
      */
-    List<Note> findByAuthorIdOrderByUpdatedAtAsc(UUID authorId);
+    List<Note> findByAuthorIdOrderByUpdatedAtAsc(UUID authorId, Pageable pageable);
 
     /** The same, restricted to what changed after a cursor. */
-    List<Note> findByAuthorIdAndUpdatedAtAfterOrderByUpdatedAtAsc(UUID authorId, Instant since);
+    List<Note> findByAuthorIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
+            UUID authorId, Instant since, Pageable pageable);
 }

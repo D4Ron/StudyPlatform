@@ -26,8 +26,19 @@ public class AiService {
 
     private final AiProvider aiProvider;
     private final PromptBuilder promptBuilder;
+    private final OutputLanguage outputLanguage;
     private final DocumentExtractor documentExtractor;
     private final ObjectMapper objectMapper;
+
+    /**
+     * Every system prompt passes through here.
+     *
+     * <p>One place rather than six call sites: the call site that gets forgotten is
+     * the one nobody notices until a student reports a guide in the wrong language.
+     */
+    private String withLanguage(String systemPrompt) {
+        return systemPrompt + outputLanguage.instruction();
+    }
 
     // ── Study Guide ───────────────────────────────────────────
 
@@ -42,7 +53,7 @@ public class AiService {
                 topic, level, specificConcept, documentText);
 
         String response = aiProvider.complete(
-                PromptBuilder.GUIDE_SYSTEM_PROMPT, userMessage, 16000);
+                withLanguage(PromptBuilder.GUIDE_SYSTEM_PROMPT), userMessage, 16000);
 
         return parseJsonSafe(response, "guide");
     }
@@ -56,7 +67,7 @@ public class AiService {
                 topic, difficulty, quizType, questionCount, guideContent);
 
         String response = aiProvider.complete(
-                PromptBuilder.QUIZ_SYSTEM_PROMPT, userMessage, 16000);
+                withLanguage(PromptBuilder.QUIZ_SYSTEM_PROMPT), userMessage, 16000);
 
         return parseJsonSafe(response, "quiz");
     }
@@ -67,7 +78,7 @@ public class AiService {
         String userMessage = promptBuilder.buildExplanationUserMessage(concept, level);
 
         String response = aiProvider.complete(
-                PromptBuilder.EXPLANATION_SYSTEM_PROMPT, userMessage, 8000);
+                withLanguage(PromptBuilder.EXPLANATION_SYSTEM_PROMPT), userMessage, 8000);
 
         return parseJsonSafe(response, "explanation");
     }
@@ -78,7 +89,7 @@ public class AiService {
         String userMessage = promptBuilder.buildRecommendationUserMessage(learningProfile);
 
         String response = aiProvider.complete(
-                PromptBuilder.RECOMMENDATION_SYSTEM_PROMPT, userMessage, 4000);
+                withLanguage(PromptBuilder.RECOMMENDATION_SYSTEM_PROMPT), userMessage, 4000);
 
         return parseJsonSafe(response, "recommendations");
     }
@@ -95,6 +106,8 @@ public class AiService {
         String userMessage = promptBuilder.buildTranslationUserMessage(
                 guideContentJson, targetLanguage);
 
+        // The one call that must NOT carry the default language: the caller has already
+        // named a target, and appending "write in French" would fight it.
         String response = aiProvider.complete(
                 PromptBuilder.TRANSLATION_SYSTEM_PROMPT, userMessage, 16000);
 
@@ -110,7 +123,7 @@ public class AiService {
             String userMessage = promptBuilder.buildSummaryUserMessage(documentText);
 
             String response = aiProvider.complete(
-                    PromptBuilder.SUMMARY_SYSTEM_PROMPT, userMessage, 2000);
+                withLanguage(PromptBuilder.SUMMARY_SYSTEM_PROMPT), userMessage, 2000);
 
             return CompletableFuture.completedFuture(parseJsonSafe(response, "summary"));
         } catch (Exception e) {

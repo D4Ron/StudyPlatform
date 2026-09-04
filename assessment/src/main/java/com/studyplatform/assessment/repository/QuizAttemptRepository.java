@@ -1,6 +1,7 @@
 package com.studyplatform.assessment.repository;
 
 import com.studyplatform.assessment.entity.QuizAttempt;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -23,8 +24,8 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, UUID> 
     // Ascending, because a pull walks forward through time from a cursor. There are no
     // tombstones to include: an attempt is never withdrawn.
 
-    List<QuizAttempt> findByUserIdOrderByCompletedAtAsc(UUID userId);
+    List<QuizAttempt> findByUserIdOrderByCompletedAtAsc(UUID userId, Pageable pageable);
 
     List<QuizAttempt> findByUserIdAndCompletedAtAfterOrderByCompletedAtAsc(
-            UUID userId, java.time.Instant since);
+            UUID userId, java.time.Instant since, Pageable pageable);
 }

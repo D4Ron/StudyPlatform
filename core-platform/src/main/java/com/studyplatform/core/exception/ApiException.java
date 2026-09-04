@@ -32,4 +32,14 @@ public class ApiException extends RuntimeException {
     public static ApiException forbidden(String message) {
         return new ApiException(HttpStatus.FORBIDDEN, message);
     }
+
+    /**
+     * The request was fine; there has just been too much of it.
+     *
+     * <p>Distinct from {@link #forbidden}, which the mobile client treats as "confirm
+     * your email" and would send the user to a verification screen they do not need.
+     */
+    public static ApiException tooManyRequests(String message) {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, message);
+    }
 }

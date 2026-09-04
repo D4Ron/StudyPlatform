@@ -33,10 +33,19 @@ public interface SyncHandler {
     SyncResult apply(SyncOperation operation, User user);
 
     /**
-     * Everything of this type belonging to the user that changed after {@code since},
-     * tombstones included.
+     * Records of this type belonging to the user that changed after {@code since},
+     * tombstones included, oldest first.
+     *
+     * <p><strong>Ordered by {@code updatedAt} ascending, and no more than
+     * {@code limit}.</strong> Both matter. Ascending order plus a limit is what makes the
+     * response resumable: the client takes the last record's timestamp as its next
+     * cursor and asks again. Returning newest-first, or ignoring the limit, means a
+     * device that has been offline for a month downloads a month of records in one
+     * response — on a metered connection, onto a phone that may not have the memory to
+     * hold it.
      *
      * @param since null on a first sync, meaning "everything"
+     * @param limit maximum records to return; callers pass a bounded value
      */
-    List<SyncRecord> changedSince(User user, Instant since);
+    List<SyncRecord> changedSince(User user, Instant since, int limit);
 }

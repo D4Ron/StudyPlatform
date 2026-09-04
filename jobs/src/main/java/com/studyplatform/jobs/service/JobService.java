@@ -7,6 +7,10 @@ import com.studyplatform.jobs.enums.JobType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import com.studyplatform.core.exception.ApiException;
+
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -29,10 +33,27 @@ import java.util.function.Supplier;
  */
 @Service
 @RequiredArgsConstructor
+@lombok.extern.slf4j.Slf4j
 public class JobService {
 
     private final JobStore jobStore;
     private final JobRunner jobRunner;
+    private final com.studyplatform.jobs.repository.JobRepository jobRepository;
+
+    /**
+     * How many AI generations one person may start per day.
+     *
+     * <p>Every one of these costs real money at the provider, and nothing else in the
+     * system stops a single account - or a script holding one account's token - from
+     * running the bill to zero in an afternoon. On a platform funded for students in
+     * Togo, that is not an abstract risk: it is the difference between a bad day and
+     * the AI going dark for everybody.
+     *
+     * <p>Generous on purpose. It is a spend guard, not a rationing scheme: a real
+     * student working hard should never reach it.
+     */
+    @org.springframework.beans.factory.annotation.Value("${app.ai.daily-generation-limit:60}")
+    private int dailyLimit;
 
     /**
      * What a job produced. {@code resultId} and {@code resultType} tell the client
@@ -59,6 +80,34 @@ public class JobService {
     }
 
     /**
+     * Refuses a generation once the day's allowance is gone.
+     *
+     * <p>A rolling 24 hours rather than a calendar day: a midnight reset invites
+     * somebody to spend the whole allowance twice across the boundary, and a student in
+     * one timezone should not get a smaller window than one in another.
+     *
+     * <p>Set {@code app.ai.daily-generation-limit} to 0 to disable, which is the right
+     * setting for a local build and the wrong one for anything with a billing account
+     * attached.
+     */
+    private void enforceDailyLimit(User user) {
+        if (dailyLimit <= 0) {
+            return;
+        }
+
+        long used = jobRepository.countSince(
+                user.getId(), Instant.now().minus(Duration.ofHours(24)));
+
+        if (used >= dailyLimit) {
+            log.warn("Generation limit reached for {} ({} in 24h)", user.getEmail(), used);
+            throw ApiException.tooManyRequests(
+                    "You've reached today's limit for AI generation. "
+                            + "Your guides, quizzes and notes are all still here, and "
+                            + "you can generate more tomorrow.");
+        }
+    }
+
+    /**
      * One job, for a client that polls rather than holding a socket open.
      *
      * <p>Reports not-found rather than forbidden for someone else's job: whether a job
@@ -78,6 +127,8 @@ public class JobService {
      */
     public JobResponse submit(User user, JobType type, String title,
                               Supplier<JobOutcome> work) {
+        enforceDailyLimit(user);
+
         Job job = jobStore.createPending(user, type, title);
         jobRunner.run(job.getId(), work);
         return jobStore.toResponse(job);

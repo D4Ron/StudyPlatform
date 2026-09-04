@@ -59,13 +59,11 @@ public class SyncController {
     public ResponseEntity<SyncPullResponse> pull(
             @CurrentUser UserPrincipal principal,
             @RequestParam(required = false) Instant since,
-            @RequestParam(required = false) List<String> types) {
+            @RequestParam(required = false) List<String> types,
+            @RequestParam(required = false) Integer limit) {
 
-        List<SyncRecord> records = syncService.pull(principal.getUser(), since, types);
-
-        return ResponseEntity.ok(SyncPullResponse.builder()
-                .records(records)
-                .serverTime(Instant.now())
-                .build());
+        // Paged. A device offline for a month must not be handed a month of records in
+        // one response - see SyncService.pull. The client follows `hasMore`.
+        return ResponseEntity.ok(syncService.pull(principal.getUser(), since, types, limit));
     }
 }

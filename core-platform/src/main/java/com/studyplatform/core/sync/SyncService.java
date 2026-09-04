@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Objects;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -120,13 +122,33 @@ public class SyncService {
         return result;
     }
 
+    /** Records per pull. See {@link #pull} for why there is a ceiling at all. */
+    public static final int DEFAULT_PAGE_SIZE = 200;
+    public static final int MAX_PAGE_SIZE = 500;
+
     /**
-     * Everything belonging to the user that changed after {@code since}.
+     * One page of everything belonging to the user that changed after {@code since}.
+     *
+     * <p>Paged, because this platform's users are on metered connections and cheap
+     * phones. An unbounded pull hands a device that has been offline for a month every
+     * record from that month in a single response — the largest single transfer the app
+     * can make, at the worst possible moment, and it has to be held in memory whole at
+     * both ends. A page is resumable; a timeout halfway through an unbounded response
+     * is not, and leaves the client no way to make progress.
+     *
+     * <p>Each handler is asked for one record more than the page holds. That extra row
+     * is never returned — it exists only to answer "is there more?" without a second
+     * count query.
      *
      * @param since null on a first sync
      * @param types restrict to certain record types, or empty for all
+     * @param limit requested page size; clamped to {@link #MAX_PAGE_SIZE}
      */
-    public List<SyncRecord> pull(User user, Instant since, List<String> types) {
+    public SyncPullResponse pull(User user, Instant since, List<String> types, Integer limit) {
+        int pageSize = Math.min(
+                limit == null || limit <= 0 ? DEFAULT_PAGE_SIZE : limit,
+                MAX_PAGE_SIZE);
+
         List<SyncHandler> selected = types == null || types.isEmpty()
                 ? List.copyOf(handlers.values())
                 : types.stream()
@@ -139,11 +161,76 @@ public class SyncService {
                         })
                         .toList();
 
-        List<SyncRecord> records = new ArrayList<>();
+        // Every handler is asked for a full page. Trimming happens after the merge,
+        // because a page is a slice of the merged timeline: asking each for a share of
+        // the page would starve whichever type happens to have the oldest changes.
+        List<SyncRecord> merged = new ArrayList<>();
         for (SyncHandler handler : selected) {
-            records.addAll(handler.changedSince(user, since));
+            merged.addAll(handler.changedSince(user, since, pageSize + 1));
         }
-        return records;
+
+        // Sorted across types so the cursor means the same thing for all of them. Nulls
+        // first, because a record with no timestamp is as old as a record can be — and
+        // sorting them last would put one at the end of a page and make the cursor null,
+        // which restarts the whole pull and never terminates.
+        merged.sort(Comparator.comparing(
+                SyncRecord::updatedAt, Comparator.nullsFirst(Comparator.naturalOrder())));
+
+        if (merged.size() <= pageSize) {
+            // Caught up. The server clock is the right cursor: nothing exists between
+            // the last record and now to be skipped.
+            return SyncPullResponse.builder()
+                    .records(List.copyOf(merged))
+                    .serverTime(Instant.now())
+                    .hasMore(false)
+                    .build();
+        }
+
+        List<SyncRecord> page = trimToTimestampBoundary(merged, pageSize);
+        Instant cursor = page.get(page.size() - 1).updatedAt();
+
+        log.debug("Pull for {} returned {} record(s); more remains", user.getId(), page.size());
+
+        return SyncPullResponse.builder()
+                .records(List.copyOf(page))
+                .serverTime(cursor)
+                .hasMore(true)
+                .build();
+    }
+
+    /**
+     * Cuts a page so it never splits a group of records sharing one timestamp.
+     *
+     * <p>This is the subtle part of paging a timestamp cursor. The next pull asks for
+     * {@code updatedAt > cursor}, so if two records were written in the same instant and
+     * the page boundary fell between them, the second would be skipped forever — a
+     * silently lost note, and the kind of bug that only appears under load, when
+     * simultaneous writes are common.
+     *
+     * <p>So the page ends at a timestamp boundary rather than at a count. If every record
+     * in the page shares a single timestamp there is no boundary to cut at, and the whole
+     * run is returned even though it overruns the page: exceeding the limit is a
+     * performance cost, and dropping records is data loss.
+     */
+    private List<SyncRecord> trimToTimestampBoundary(List<SyncRecord> merged, int pageSize) {
+        Instant lastIncluded = merged.get(pageSize - 1).updatedAt();
+
+        int end = pageSize;
+        while (end > 0 && Objects.equals(merged.get(end - 1).updatedAt(), lastIncluded)) {
+            end--;
+        }
+
+        if (end == 0) {
+            // One timestamp fills the page. Take the entire run rather than losing part
+            // of it, and let the cursor move past that instant.
+            end = pageSize;
+            while (end < merged.size()
+                    && Objects.equals(merged.get(end).updatedAt(), lastIncluded)) {
+                end++;
+            }
+        }
+
+        return merged.subList(0, end);
     }
 
     @Scheduled(cron = "0 45 3 * * *")
