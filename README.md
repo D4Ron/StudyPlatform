@@ -89,7 +89,7 @@ com.studyplatform
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `JWT_SECRET` | dev default | JWT signing key (change in prod) |
+| `JWT_SECRET` | random, per machine | JWT signing key. Unset generates one into `.edunova-dev-jwt-key` and warns. **Required in every deployed environment** — at least 32 bytes (`openssl rand -base64 48`); a shorter one fails startup. |
 | `AWS_S3_BUCKET` | studyplatform-documents | S3 bucket name |
 | `AWS_REGION` | eu-west-1 | AWS region |
 | `CLAUDE_API_KEY` | — | Anthropic API key |
