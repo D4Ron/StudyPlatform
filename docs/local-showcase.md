@@ -111,10 +111,15 @@ demo for showing the API behind a screen.
 | Works now | Needs a key |
 |---|---|
 | Register, verify, sign in | AI guides, quizzes, explanations (step 5) |
-| Guest mode + seed library | Google Sign-In (step 6) |
-| Notes, topics, sessions, offline sync | Google Drive import (step 6) |
-| Quizzes already generated | |
+| Guest mode + seed library (3 courses) | Google Sign-In (step 6) |
+| Notes, topics, study sessions | Google Drive import (step 6) |
+| Offline editing and sync | |
 | XP, badges, groups, tournaments | |
+
+> **If the demo needs to show a quiz, you need step 5.** A fresh database holds the three
+> seed courses and nothing else — no guides, no quizzes, because those are generated
+> rather than shipped. Everything above works without a key; anything that produces new
+> study material does not exist until something generates it.
 
 ### The OTP, without email
 
@@ -201,8 +206,10 @@ gradlew.bat :androidApp:installDebug
 
 Or press Run in Android Studio.
 
-**Check it:** the first log line from the app is `API base URL: http://10.0.2.2:8080`.
-If it says `onrender.com`, `local.properties` was not picked up — sync Gradle and rebuild.
+**Check it:** logcat carries one line at startup — `API base URL: http://10.0.2.2:8080`.
+That line is printed *only* when the setting was picked up, so no such line means
+`local.properties` was not read and the app is still pointed at the deployed server. Sync
+Gradle and rebuild.
 
 **A good demo path with zero keys:**
 1. "Browse the library without an account" → the seed catalogue, in French, with sources
