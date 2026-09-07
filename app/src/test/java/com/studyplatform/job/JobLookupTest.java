@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * {@code GET /api/jobs/{jobId}} â€” what the mobile client polls while it waits for
+ * {@code GET /api/jobs/{jobId}} — what the mobile client polls while it waits for
  * generation, since it has no WebSocket to follow the job on.
  */
 class JobLookupTest extends AbstractIntegrationTest {

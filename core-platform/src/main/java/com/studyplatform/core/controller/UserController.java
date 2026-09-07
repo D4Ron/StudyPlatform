@@ -1,12 +1,18 @@
 package com.studyplatform.core.controller;
 
 import com.studyplatform.core.entity.User;
+import java.util.Arrays;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
+import com.studyplatform.core.service.UserProfileService;
+import jakarta.validation.Valid;
 import lombok.Builder;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,13 +23,18 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
+
+    private final UserProfileService userProfileService;
 
     @GetMapping("/me")
     public ResponseEntity<UserProfile> getCurrentUser(@CurrentUser UserPrincipal principal) {
-        User user = principal.getUser();
+        return ResponseEntity.ok(profileOf(principal.getUser()));
+    }
 
-        return ResponseEntity.ok(UserProfile.builder()
+    private static UserProfile profileOf(User user) {
+        return UserProfile.builder()
                 .id(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
@@ -38,7 +49,47 @@ public class UserController {
                         : List.of())
                 .objectives(user.getObjectives())
                 .createdAt(user.getCreatedAt())
-                .build());
+                .build();
+    }
+
+    /**
+     * Fills in what registration did not ask for.
+     *
+     * <p>Needed because three of the four ways into this platform skip the long form
+     * entirely — Google sign-in, demo mode, and a mobile registration that only collects
+     * a name and password. Without this, those accounts would carry defaults forever and
+     * recommendations would have nothing to work from.
+     *
+     * <p>A patch, not a put: every field is optional and a null one is left alone, so a
+     * client that only knows about some of them cannot blank the rest.
+     */
+    @PatchMapping("/me")
+    public ResponseEntity<UserProfile> updateCurrentUser(
+            @CurrentUser UserPrincipal principal,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        User updated = userProfileService.update(
+                principal.getUser(),
+                new UserProfileService.ProfileUpdate(
+                        request.getFirstName(),
+                        request.getLastName(),
+                        request.getEducationLevel(),
+                        request.getRegistrationMode(),
+                        request.getPreferenceDomains(),
+                        request.getObjectives()));
+
+        return ResponseEntity.ok(profileOf(updated));
+    }
+
+    @Data
+    public static class UpdateProfileRequest {
+        private String firstName;
+        private String lastName;
+        /** Must name an {@code EducationLevel}. */
+        private String educationLevel;
+        /** Must name a {@code RegistrationMode}. */
+        private String registrationMode;
+        private List<String> preferenceDomains;
+        private String objectives;
     }
 
     @Data
