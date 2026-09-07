@@ -3,6 +3,7 @@ package com.studyplatform.core.controller;
 import com.studyplatform.core.dto.auth.*;
 import com.studyplatform.core.security.GoogleTokenVerifier;
 import com.studyplatform.core.service.AuthService;
+import com.studyplatform.core.service.DemoAuthService;
 import com.studyplatform.core.service.GoogleAuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class AuthController {
     private final AuthService authService;
     private final GoogleAuthService googleAuthService;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final DemoAuthService demoAuthService;
 
     /**
      * Creates an unverified account and emails a code. Returns no tokens — the session
@@ -68,15 +70,31 @@ public class AuthController {
     }
 
     /**
-     * Whether this deployment can offer Google sign-in.
+     * Signs the caller in as the shared demo account, with no credentials at all.
      *
-     * <p>The clients ask before drawing the button. Showing one that cannot work — on a
-     * server with no client id configured — is worse than not showing it, because the
-     * failure only appears after the person has already picked a Google account.
+     * <p>404s unless {@code DEMO_MODE} is set on this server — see
+     * {@link com.studyplatform.core.service.DemoAuthService} for why it is a 404 and not
+     * a 403. The clients hide the button based on {@link #providers()}, but that is a
+     * courtesy: the gate is here, not in the UI.
+     */
+    @PostMapping("/demo")
+    public ResponseEntity<AuthResponse> demo() {
+        return ResponseEntity.ok(demoAuthService.signIn());
+    }
+
+    /**
+     * What this deployment can offer at sign-in.
+     *
+     * <p>The clients ask before drawing each button. Showing one that cannot work — a
+     * Google button on a server with no client id, a demo button on a server with demo
+     * mode off — is worse than not showing it, because the failure only appears after
+     * the person has already committed to the action.
      */
     @GetMapping("/providers")
     public ResponseEntity<Map<String, Boolean>> providers() {
-        return ResponseEntity.ok(Map.of("google", googleTokenVerifier.isConfigured()));
+        return ResponseEntity.ok(Map.of(
+                "google", googleTokenVerifier.isConfigured(),
+                "demo", demoAuthService.isEnabled()));
     }
 
     @PostMapping("/refresh")

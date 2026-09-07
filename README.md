@@ -93,3 +93,4 @@ com.studyplatform
 | `AWS_S3_BUCKET` | studyplatform-documents | S3 bucket name |
 | `AWS_REGION` | eu-west-1 | AWS region |
 | `CLAUDE_API_KEY` | — | Anthropic API key |
+| `DEMO_MODE` | `false` | Set to `true` to expose `POST /api/auth/demo`, which issues a session with no credentials, and to show a "try it" button in both clients. **For showcases only** — leave unset everywhere else. Warns at startup when on; the endpoint 404s when off. |
