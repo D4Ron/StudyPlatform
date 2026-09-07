@@ -245,7 +245,7 @@ Stop the API, then start it with the key in the environment:
 
 ```bash
 set CLAUDE_API_KEY=sk-ant-your-key-here
-mvnw.cmd -pl app -am spring-boot:run
+mvnw.cmd -pl app spring-boot:run
 ```
 
 To avoid retyping it every time, set it permanently for your user:
