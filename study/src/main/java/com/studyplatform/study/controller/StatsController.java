@@ -1,10 +1,12 @@
 package com.studyplatform.study.controller;
 
 import com.studyplatform.study.dto.stats.DashboardStatsResponse;
+import com.studyplatform.study.dto.stats.StreakResponse;
 import com.studyplatform.study.dto.stats.StudySessionRequest;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
 import com.studyplatform.study.service.StatsService;
+import com.studyplatform.study.service.StreakService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,11 +21,18 @@ import java.util.Map;
 public class StatsController {
 
     private final StatsService statsService;
+    private final StreakService streakService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardStatsResponse> getDashboard(
             @CurrentUser UserPrincipal principal) {
         return ResponseEntity.ok(statsService.getDashboardStats(principal.getId()));
+    }
+
+    /** Consecutive days studied. See {@link StreakService} for what "a day" means here. */
+    @GetMapping("/streak")
+    public ResponseEntity<StreakResponse> getStreak(@CurrentUser UserPrincipal principal) {
+        return ResponseEntity.ok(streakService.forUser(principal.getId()));
     }
 
     @PostMapping("/sessions")
