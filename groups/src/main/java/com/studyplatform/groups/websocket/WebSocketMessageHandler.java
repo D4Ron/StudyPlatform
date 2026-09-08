@@ -48,8 +48,7 @@ public class WebSocketMessageHandler {
      * reload.
      */
     @MessageMapping("/chat/{groupId}")
-    @SendTo("/topic/chat/{groupId}")
-    public ChatMessageResponse handleChatMessage(
+    public void handleChatMessage(
             @DestinationVariable String groupId,
             WsChatMessage message,
             Principal principal) {
@@ -60,9 +59,11 @@ public class WebSocketMessageHandler {
         request.setGroupId(UUID.fromString(groupId));
         request.setContent(message.getContent());
 
-        ChatMessageResponse saved = chatService.send(sender, request);
+        // Returns void, and no @SendTo. ChatService broadcasts, because a message sent
+        // over REST has to reach the group too — and it is the same broadcast either
+        // way, so doing it here as well would deliver socket messages twice.
+        chatService.send(sender, request);
         log.debug("WS chat persisted in group {} from {}", groupId, sender.getEmail());
-        return saved;
     }
 
     private User requireUser(Principal principal) {
