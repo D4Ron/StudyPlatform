@@ -43,6 +43,23 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
                                @Param("domain") String domain,
                                Pageable pageable);
 
+    /**
+     * Published courses matching {@code term}, for global search.
+     *
+     * <p>Deliberately not scoped to an author: the catalogue is the one searchable thing
+     * that is public by design, so every signed-in user may find every published course.
+     * The status filter is what keeps drafts out, and it is the only thing that does —
+     * so it must not be relaxed.
+     */
+    @Query("SELECT c FROM Course c JOIN FETCH c.author "
+            + "WHERE c.status = :status AND c.deleted = false "
+            + "AND (LOWER(c.title) LIKE :term ESCAPE '!' "
+            + "OR LOWER(c.summary) LIKE :term ESCAPE '!') "
+            + "ORDER BY c.publishedAt DESC")
+    List<Course> search(@Param("status") CourseStatus status,
+                        @Param("term") String term,
+                        Pageable pageable);
+
     boolean existsBySlug(String slug);
 
     /**

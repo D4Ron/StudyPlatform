@@ -33,4 +33,20 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
     /** The same, restricted to what changed after a cursor. */
     List<Note> findByAuthorIdAndUpdatedAtAfterOrderByUpdatedAtAsc(
             UUID authorId, Instant since, Pageable pageable);
+
+    /**
+     * The author's own notes matching {@code term}, tombstones excluded.
+     *
+     * <p>Only the author's own: a note shared with a group is readable through that
+     * group, and surfacing it here would need the group membership check that lives in
+     * groups — which study cannot reach without breaking the module boundary. Searching
+     * shared notes belongs in a groups-side provider, not this one.
+     */
+    @Query("SELECT n FROM Note n WHERE n.author.id = :authorId AND n.deleted = false "
+            + "AND (LOWER(n.title) LIKE :term ESCAPE '!' "
+            + "OR LOWER(n.content) LIKE :term ESCAPE '!') "
+            + "ORDER BY n.updatedAt DESC")
+    List<Note> search(@Param("authorId") UUID authorId,
+                      @Param("term") String term,
+                      Pageable pageable);
 }
