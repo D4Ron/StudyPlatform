@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.SortedSet;
@@ -29,24 +28,15 @@ import java.util.UUID;
  *       once a full day has passed with nothing in it.</li>
  *   <li><b>Days, not sessions.</b> Five sessions in one evening is one day. Counting
  *       sessions would reward fragmenting your study rather than doing it.</li>
- *   <li><b>The student's own day boundary.</b> Dates are derived in a fixed zone rather
+ *   <li><b>The student's own day boundary.</b> Dates come from {@link StudyDay} rather
  *       than UTC — a session at 22:00 in Lomé is that day's work, and UTC would
- *       sometimes file it under tomorrow.</li>
+ *       sometimes file it under tomorrow. The activity chart uses the same zone, so the
+ *       two can never disagree about which day a session belongs to.</li>
  * </ul>
  */
 @Service
 @RequiredArgsConstructor
 public class StreakService {
-
-    /**
-     * The zone days are counted in.
-     *
-     * <p>Africa/Lome is UTC+0 year round, with no daylight saving, which makes "the
-     * student's day" unambiguous for the audience this is built for. A per-user timezone
-     * is the right answer once the app has users outside it; this is a deliberate
-     * placeholder and not an assumption that everyone lives here.
-     */
-    private static final ZoneId ZONE = ZoneId.of("Africa/Lome");
 
     private final StudySessionRepository sessionRepository;
 
@@ -59,11 +49,11 @@ public class StreakService {
         for (StudySession session : sessions) {
             Instant start = session.getStartTime();
             if (start != null) {
-                days.add(LocalDate.ofInstant(start, ZONE));
+                days.add(StudyDay.of(start));
             }
         }
 
-        LocalDate today = LocalDate.now(ZONE);
+        LocalDate today = StudyDay.today();
 
         return StreakResponse.builder()
                 .currentStreak(currentStreak(days, today))
