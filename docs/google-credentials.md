@@ -100,12 +100,13 @@ Creating it gives you a **Client ID** and a **Client secret**. Both go to the ba
 
 - **Application type**: Android
 - **Name**: `EduNova Android`
-- **Package name**: `com.example.studyplatform`
+- **Package name**: `tg.edunova.app`
 
-  > Worth changing before you publish. `com.example.*` is Google's reserved example
-  > namespace and the Play Store rejects it, and the package name is permanent once an app
-  > is listed. Something like `tg.edunova.app` would be the time to switch — and it must
-  > then match here, in `androidApp/build.gradle.kts`, and in the manifest.
+  > This must match `applicationId` in `androidApp/build.gradle.kts` exactly. It was
+  > `com.example.studyplatform` when this document was first written and has since been
+  > renamed — `com.example.*` is Google's reserved example namespace, the Play Store
+  > rejects it, and `applicationId` is permanent once an app is listed. Registering the
+  > old name here produces a client that can never authenticate the app.
 
 - **SHA-1 certificate fingerprint** — Google ties the client to your signing key so that
   another app cannot impersonate yours. Get the debug one with:
