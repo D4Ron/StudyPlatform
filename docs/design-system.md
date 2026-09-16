@@ -9,10 +9,15 @@ holds them together is this document plus two token files that mirror it:
 | Client | Token file |
 |---|---|
 | Web | `studyplatform-web/src/styles.scss` — the `:root` block |
-| Mobile | `androidApp/.../theme/Color.kt`, `Type.kt`, `Theme.kt` |
+| Android **and** iOS | `shared/src/commonMain/.../ui/theme/Color.kt`, `Type.kt`, `Theme.kt` |
 
-Changing a token means changing it in both. That is the cost of three repositories, and
-it is worth naming rather than pretending a shared package exists.
+Changing a token means changing it in both. That is the cost of separate repositories,
+and it is worth naming rather than pretending a shared package exists.
+
+The mobile half stopped being a mirror when the UI moved into `commonMain`: Android and
+iOS now read the same Kotlin, and the Kotlin compiler will not let common code touch a
+platform API, so those values are provably shared rather than kept in step by hand. Only
+the web/mobile boundary still needs the discipline this document describes.
 
 ---
 
