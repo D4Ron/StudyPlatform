@@ -1,27 +1,14 @@
 {
-  "_comment": [
-    "Seed library for a fresh deployment, so a visitor who has not registered sees",
-    "real material rather than an empty catalogue.",
-    "",
-    "Every entry must be openly licensed and attributed. Only CC BY and public-domain",
-    "sources belong here: CC BY-NC material (Khan Academy, MIT OpenCourseWare, most of",
-    "LibreTexts) is fine to link to but must not be ingested by a commercial platform,",
-    "and CC BY-SA (Wikibooks) would force its licence onto derivatives.",
-    "",
-    "These entries are original summaries written to introduce each subject and to",
-    "point readers at the source, not copies of the source text. That keeps",
-    "attribution honest and avoids reproducing material wholesale."
-  ],
-
+  "_comment": "Bibliothèque publique EduNova+. Texte original, publié sous CC BY 4.0 — voir docs/seed-library.md. Généré par scratchpad/lib/build.py ; modifier les sources plutôt que ce fichier.",
   "courses": [
     {
       "slug": "algebre-de-base",
       "title": "Algèbre de base",
-      "summary": "Les fondations de l'algèbre : variables, équations linéaires et mise en équation de problèmes concrets.",
+      "summary": "Variables, équations linéaires et mise en équation de problèmes concrets : passer d'un énoncé en français à une équation qu'on sait résoudre.",
       "domain": "Mathématiques",
       "level": "HIGH_SCHOOL",
-      "sourceName": "Siyavula Education",
-      "sourceUrl": "https://www.siyavula.com/read/za/mathematics",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
       "licence": "CC BY 4.0",
       "content": {
         "chapters": [
@@ -30,18 +17,23 @@
             "title": "Pourquoi l'algèbre",
             "blocks": [
               {
-                "id": "b1",
                 "type": "paragraph",
-                "text": "L'algèbre remplace des nombres inconnus par des symboles, ce qui permet de décrire une situation avant de connaître toutes ses valeurs. C'est l'outil qui transforme un énoncé en équation."
+                "text": "L'algèbre remplace des nombres inconnus par des symboles, ce qui permet de décrire une situation **avant** de connaître toutes ses valeurs. C'est l'outil qui transforme un énoncé en équation.",
+                "id": "intro-b1"
               },
               {
-                "id": "b2",
+                "type": "paragraph",
+                "text": "Un exemple : un taxi-moto demande 500 F de prise en charge plus 150 F par kilomètre. Vous ne savez pas encore combien de kilomètres vous ferez. En appelant `k` ce nombre, le prix s'écrit `500 + 150k` — une seule expression qui décrit tous les trajets possibles d'un coup.",
+                "id": "intro-b2"
+              },
+              {
                 "type": "list",
                 "items": [
-                  "Une variable est un nom donné à une valeur qu'on cherche",
-                  "Une équation affirme que deux expressions sont égales",
-                  "Résoudre, c'est trouver les valeurs qui rendent l'égalité vraie"
-                ]
+                  "Une **variable** est un nom donné à une valeur qu'on cherche",
+                  "Une **équation** affirme que deux expressions sont égales",
+                  "**Résoudre**, c'est trouver les valeurs qui rendent l'égalité vraie"
+                ],
+                "id": "intro-b3"
               }
             ]
           },
@@ -50,32 +42,1531 @@
             "title": "Équations linéaires",
             "blocks": [
               {
-                "id": "b3",
                 "type": "paragraph",
-                "text": "Une équation linéaire relie une variable à des constantes par des additions et des multiplications. On la résout en appliquant la même opération des deux côtés jusqu'à isoler la variable."
+                "text": "Une équation linéaire relie une variable à des constantes par des additions et des multiplications. On la résout en appliquant la même opération des deux côtés jusqu'à isoler la variable.",
+                "id": "equations-b1"
               },
               {
-                "id": "b4",
-                "type": "link",
-                "text": "Manuel complet de mathématiques (Siyavula, CC BY)",
-                "url": "https://www.siyavula.com/read/za/mathematics",
-                "linkKind": "resource",
-                "caption": "Chapitres détaillés et exercices corrigés"
+                "type": "paragraph",
+                "text": "Reprenons le taxi-moto. Vous avez 2 000 F en poche : jusqu'où pouvez-vous aller ? Il faut résoudre `500 + 150k = 2000`.",
+                "id": "equations-b2"
+              },
+              {
+                "type": "code",
+                "text": "500 + 150k = 2000\n      150k = 2000 - 500      (on retire 500 des deux côtés)\n      150k = 1500\n         k = 1500 / 150      (on divise des deux côtés par 150)\n         k = 10",
+                "id": "equations-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Dix kilomètres. La règle unique derrière tout le calcul : *ce qu'on fait d'un côté, on le fait de l'autre*. L'égalité est une balance, et elle reste en équilibre tant qu'on traite les deux plateaux pareil.",
+                "id": "equations-b4"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Vérifiez toujours en réinjectant : 500 + 150 × 10 = 2 000 ✓",
+                  "Une solution qui ne vérifie pas l'équation de départ signale une erreur de signe, presque à coup sûr"
+                ],
+                "id": "equations-b5"
+              }
+            ]
+          },
+          {
+            "id": "mise-en-equation",
+            "title": "Mettre un problème en équation",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "C'est l'étape que les élèves ratent le plus souvent, et ce n'est pas du calcul : c'est de la lecture. La méthode tient en quatre gestes.",
+                "id": "mise-en-equation-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Nommer** l'inconnue, avec son unité : « soit `n` le nombre de sacs »",
+                  "**Traduire** chaque phrase de l'énoncé en expression algébrique",
+                  "**Écrire** l'égalité que l'énoncé affirme",
+                  "**Résoudre**, puis relire l'énoncé pour vérifier que la réponse a du sens"
+                ],
+                "id": "mise-en-equation-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Exemple. Une revendeuse achète des sacs de riz à 18 000 F l'unité et les revend 21 500 F. Ses frais de transport sont de 25 000 F pour le lot entier. Combien de sacs doit-elle vendre pour rentrer dans ses frais ?",
+                "id": "mise-en-equation-b3"
+              },
+              {
+                "type": "code",
+                "text": "Bénéfice par sac : 21500 - 18000 = 3500 F\nBénéfice total   : 3500n - 25000\nRentrer dans ses frais : 3500n - 25000 = 0\n                              n = 25000 / 3500 ≈ 7,14",
+                "id": "mise-en-equation-b4"
+              },
+              {
+                "type": "paragraph",
+                "text": "On ne vend pas 0,14 sac : il en faut **8**. C'est le genre de détail que seule la relecture de l'énoncé rattrape — la mathématique donne 7,14, la situation impose d'arrondir vers le haut.",
+                "id": "mise-en-equation-b5"
+              }
+            ]
+          },
+          {
+            "id": "inequations",
+            "title": "Inéquations et intervalles",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une inéquation dit « au moins », « au plus », « pas plus de ». Elle se résout comme une équation, avec **une** exception qui coûte des points à chaque examen : multiplier ou diviser par un nombre négatif inverse le sens du signe.",
+                "id": "inequations-b1"
+              },
+              {
+                "type": "code",
+                "text": "-3x > 12\n   x < -4        (÷ par -3 : le > devient <)",
+                "id": "inequations-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La raison est visible sur une droite graduée : multiplier par un négatif retourne l'axe. Ce qui était à droite passe à gauche.",
+                "id": "inequations-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "`x ≥ 5` se lit « x vaut 5 ou plus » et se note `[5 ; +∞[`",
+                  "Le crochet tourné vers l'intérieur inclut la borne, vers l'extérieur l'exclut",
+                  "L'infini n'est jamais inclus — on n'atteint pas l'infini"
+                ],
+                "id": "inequations-b4"
               }
             ]
           }
         ]
       }
     },
-
+    {
+      "slug": "fractions-et-proportions",
+      "title": "Fractions, pourcentages et proportions",
+      "summary": "Une seule idée sous trois habits : comparer deux quantités. De quoi lire un prix, une remise ou une recette sans se tromper.",
+      "domain": "Mathématiques",
+      "level": "MIDDLE_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "fractions",
+            "title": "Ce qu'est vraiment une fraction",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une fraction n'est pas deux nombres empilés : c'est **une division qu'on n'a pas encore faite**. `3/4` est le résultat de 3 partagé en 4, soit 0,75.",
+                "id": "fractions-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Cette façon de la voir règle la plupart des blocages. Pourquoi `3/4` est-il plus grand que `2/3` ? Parce que 0,75 > 0,666… Il suffit de faire la division quand l'intuition manque.",
+                "id": "fractions-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **numérateur** (en haut) compte les parts qu'on prend",
+                  "Le **dénominateur** (en bas) dit en combien de parts on a coupé",
+                  "Plus le dénominateur est grand, plus chaque part est petite"
+                ],
+                "id": "fractions-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Additionner exige un dénominateur commun, pour une raison très concrète : on ne peut pas additionner des quarts et des tiers, pas plus que des litres et des kilos. Il faut d'abord les exprimer dans la même unité.",
+                "id": "fractions-b4"
+              },
+              {
+                "type": "code",
+                "text": "1/4 + 1/3 = 3/12 + 4/12 = 7/12",
+                "id": "fractions-b5"
+              }
+            ]
+          },
+          {
+            "id": "pourcentages",
+            "title": "Pourcentages",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un pourcentage est une fraction dont le dénominateur est 100, et rien d'autre. `15 %` c'est `15/100`, c'est-à-dire 0,15. Tout le reste en découle.",
+                "id": "pourcentages-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Prendre 15 % d'une somme : **multiplier par 0,15**",
+                  "Augmenter de 15 % : multiplier par **1,15**",
+                  "Diminuer de 15 % : multiplier par **0,85**"
+                ],
+                "id": "pourcentages-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le piège classique : une hausse de 20 % suivie d'une baisse de 20 % ne ramène **pas** au prix de départ. 10 000 × 1,20 = 12 000, puis 12 000 × 0,80 = 9 600. On a perdu 400 F. La raison : les deux pourcentages ne portent pas sur la même base.",
+                "id": "pourcentages-b3"
+              },
+              {
+                "type": "quote",
+                "text": "Un pourcentage sans la base sur laquelle il porte ne veut rien dire. « 30 % d'augmentation » — de quoi ?",
+                "id": "pourcentages-b4"
+              }
+            ]
+          },
+          {
+            "id": "proportionnalite",
+            "title": "Proportionnalité",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux grandeurs sont proportionnelles quand le rapport entre elles reste constant. Si 3 mètres de tissu coûtent 4 500 F, alors 1 mètre coûte 1 500 F, et ce nombre — le **coefficient de proportionnalité** — répond à toutes les questions suivantes.",
+                "id": "proportionnalite-b1"
+              },
+              {
+                "type": "code",
+                "text": "3 m  -> 4 500 F\n1 m  -> 1 500 F     (on divise par 3)\n7 m  -> 10 500 F    (on multiplie par 7)",
+                "id": "proportionnalite-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "C'est ce qu'on appelle le passage par l'unité, et c'est plus sûr que le produit en croix appris par cœur : on sait à chaque ligne *ce qu'on est en train de calculer*.",
+                "id": "proportionnalite-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Attention : tout n'est pas proportionnel. Le prix d'un taxi avec prise en charge ne l'est pas — doubler la distance ne double pas le prix, parce qu'il y a un montant fixe au départ. Un tableau de proportionnalité doit passer par zéro.",
+                "id": "proportionnalite-b4"
+              }
+            ]
+          },
+          {
+            "id": "echelles",
+            "title": "Échelles et conversions",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une échelle est une proportion entre un plan et le terrain. `1/25 000` signifie qu'un centimètre sur la carte vaut 25 000 centimètres sur le sol, soit 250 mètres.",
+                "id": "echelles-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Convertir des cm en m : diviser par 100",
+                  "Des m en km : diviser par 1 000",
+                  "Faire la conversion **avant** de répondre, jamais après — c'est là que les erreurs se glissent"
+                ],
+                "id": "echelles-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Exercice : sur une carte au 1/50 000, deux villages sont distants de 6 cm. Quelle distance réelle ? 6 × 50 000 = 300 000 cm = 3 000 m = **3 km**.",
+                "id": "echelles-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "geometrie-du-plan",
+      "title": "Géométrie du plan",
+      "summary": "Angles, triangles, Thalès et Pythagore : les outils qui permettent de mesurer ce qu'on ne peut pas atteindre.",
+      "domain": "Mathématiques",
+      "level": "MIDDLE_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "angles",
+            "title": "Angles et droites",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La géométrie sert à établir des certitudes à partir de très peu d'informations. Deux droites parallèles coupées par une sécante suffisent à connaître huit angles en n'en mesurant qu'un seul.",
+                "id": "angles-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les angles **opposés par le sommet** sont égaux",
+                  "Les angles **correspondants** formés par deux parallèles sont égaux",
+                  "Les angles **alternes-internes** sont égaux",
+                  "Deux angles **supplémentaires** font 180°, deux angles **complémentaires** font 90°"
+                ],
+                "id": "angles-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La somme des angles d'un triangle vaut toujours 180°. Ce n'est pas une convention : ça se démontre en traçant, par un sommet, la parallèle au côté opposé — les angles alternes-internes reconstituent l'angle plat.",
+                "id": "angles-b3"
+              }
+            ]
+          },
+          {
+            "id": "pythagore",
+            "title": "Le théorème de Pythagore",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Dans un triangle **rectangle**, le carré de l'hypoténuse égale la somme des carrés des deux autres côtés. L'hypoténuse est toujours le côté opposé à l'angle droit, et c'est toujours le plus long.",
+                "id": "pythagore-b1"
+              },
+              {
+                "type": "code",
+                "text": "a² + b² = c²      (c = hypoténuse)\n\nExemple : a = 3, b = 4\n9 + 16 = 25  ->  c = 5",
+                "id": "pythagore-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Son usage le plus utile est la **réciproque** : si les trois longueurs vérifient l'égalité, alors le triangle est rectangle. C'est ainsi qu'un maçon vérifie qu'un mur part bien à angle droit, avec une corde marquée à 3, 4 et 5 unités — la règle dite « du 3-4-5 », qui ne demande aucun instrument.",
+                "id": "pythagore-b3"
+              }
+            ]
+          },
+          {
+            "id": "thales",
+            "title": "Le théorème de Thalès",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Thalès dit que des parallèles découpent deux droites sécantes en segments proportionnels. Concrètement : il permet de mesurer une hauteur inaccessible à partir d'une ombre.",
+                "id": "thales-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un bâton d'un mètre planté droit projette une ombre de 40 cm. Au même instant, un cocotier projette une ombre de 6 m. Les rayons du soleil étant parallèles, les deux triangles sont semblables :",
+                "id": "thales-b2"
+              },
+              {
+                "type": "code",
+                "text": "hauteur du bâton   1 m        hauteur du cocotier\n---------------- = ------  =  -------------------\nombre du bâton     0,40 m           6 m\n\nhauteur = 6 × (1 / 0,40) = 15 m",
+                "id": "thales-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "On vient de mesurer un arbre de quinze mètres avec un bâton et un mètre ruban. C'est exactement ce pour quoi la géométrie a été inventée.",
+                "id": "thales-b4"
+              }
+            ]
+          },
+          {
+            "id": "aires",
+            "title": "Périmètres, aires et volumes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une confusion coûte cher aux examens : le périmètre est une **longueur** (en m), l'aire une **surface** (en m²), le volume un **espace** (en m³). Les unités sont le meilleur garde-fou — si votre résultat est en m² alors qu'on demandait une longueur, la formule est fausse.",
+                "id": "aires-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Rectangle : périmètre `2(L + l)`, aire `L × l`",
+                  "Triangle : aire `(base × hauteur) / 2`",
+                  "Cercle : périmètre `2πr`, aire `πr²`",
+                  "Pavé droit : volume `L × l × h`",
+                  "Cylindre : volume `πr²h`"
+                ],
+                "id": "aires-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un réflexe utile : doubler toutes les longueurs d'une figure multiplie son aire par 4 et son volume par 8. C'est pourquoi un sac deux fois plus haut, large et profond contient huit fois plus, pas deux fois.",
+                "id": "aires-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "statistiques-et-probabilites",
+      "title": "Statistiques et probabilités",
+      "summary": "Lire un tableau de données sans se faire avoir, et calculer une probabilité sans confondre chance et certitude.",
+      "domain": "Mathématiques",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "moyenne",
+            "title": "Moyenne, médiane, étendue",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Trois indicateurs répondent à trois questions différentes, et les confondre conduit à des conclusions fausses.",
+                "id": "moyenne-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "La **moyenne** : le total partagé également entre tous",
+                  "La **médiane** : la valeur qui coupe l'effectif en deux moitiés",
+                  "L'**étendue** : l'écart entre la plus grande et la plus petite valeur"
+                ],
+                "id": "moyenne-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Pourquoi les deux premières diffèrent-elles ? Prenons les revenus mensuels de cinq personnes : 40 000, 45 000, 50 000, 55 000 et 2 000 000 F. La moyenne vaut 438 000 F — un chiffre que **personne** ne gagne. La médiane vaut 50 000 F, et décrit bien mieux le groupe.",
+                "id": "moyenne-b3"
+              },
+              {
+                "type": "quote",
+                "text": "La moyenne est sensible aux valeurs extrêmes, la médiane ne l'est pas. Quand une distribution est déséquilibrée, la médiane est plus honnête.",
+                "id": "moyenne-b4"
+              }
+            ]
+          },
+          {
+            "id": "representations",
+            "title": "Représenter des données",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un graphique est un argument, pas une simple illustration. Les mêmes chiffres peuvent convaincre du contraire selon la façon dont on les dessine.",
+                "id": "representations-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Un axe vertical qui ne part pas de zéro **exagère** les écarts",
+                  "Un diagramme circulaire n'a de sens que si les parts forment un tout",
+                  "Des barres de largeurs inégales trompent l'œil, qui compare des surfaces"
+                ],
+                "id": "representations-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Quand vous lisez un graphique dans un journal, regardez d'abord l'axe et l'échelle, avant la courbe. C'est la première compétence statistique utile dans la vie courante.",
+                "id": "representations-b3"
+              }
+            ]
+          },
+          {
+            "id": "probabilites",
+            "title": "Probabilités",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une probabilité est un nombre entre 0 et 1 : 0 signifie impossible, 1 signifie certain. Pour des issues **équiprobables**, elle se calcule comme le nombre de cas favorables divisé par le nombre de cas possibles.",
+                "id": "probabilites-b1"
+              },
+              {
+                "type": "code",
+                "text": "Un dé à 6 faces, probabilité d'obtenir un nombre pair :\ncas favorables = {2, 4, 6} -> 3\ncas possibles  = 6\nP = 3/6 = 0,5",
+                "id": "probabilites-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'erreur la plus répandue s'appelle l'illusion du joueur : croire qu'après cinq « pile » d'affilée, « face » devient plus probable. La pièce n'a pas de mémoire. La probabilité reste 0,5 au sixième lancer, exactement comme au premier.",
+                "id": "probabilites-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Deux événements sont **incompatibles** s'ils ne peuvent pas se produire ensemble : `P(A ou B) = P(A) + P(B)`",
+                  "Ils sont **indépendants** si l'un n'influence pas l'autre : `P(A et B) = P(A) × P(B)`",
+                  "La probabilité de l'événement contraire : `P(non A) = 1 - P(A)` — souvent le chemin le plus court"
+                ],
+                "id": "probabilites-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fonctions-et-derivees",
+      "title": "Fonctions et dérivées",
+      "summary": "Ce qu'une fonction décrit, ce que sa dérivée mesure, et pourquoi la dérivée répond aux questions de maximum et de vitesse.",
+      "domain": "Mathématiques",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "fonctions",
+            "title": "La notion de fonction",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une fonction est une machine : on lui donne un nombre, elle en rend un autre, et elle rend **toujours le même** pour une entrée donnée. C'est cette unicité qui distingue une fonction d'une relation quelconque.",
+                "id": "fonctions-b1"
+              },
+              {
+                "type": "code",
+                "text": "f(x) = 2x + 3\nf(0) = 3      f(1) = 5      f(4) = 11",
+                "id": "fonctions-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "L'**ensemble de définition** liste les entrées autorisées",
+                  "L'**image** d'un nombre est ce que la fonction lui associe",
+                  "Un **antécédent** de y est un x tel que f(x) = y — il peut y en avoir plusieurs, ou aucun"
+                ],
+                "id": "fonctions-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Sur un graphique, la règle d'unicité se lit directement : toute droite verticale coupe la courbe d'une fonction en un point au plus.",
+                "id": "fonctions-b4"
+              }
+            ]
+          },
+          {
+            "id": "affines",
+            "title": "Fonctions affines et second degré",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une fonction **affine** `f(x) = ax + b` a pour représentation une droite. Le coefficient `a` est la pente : il dit de combien y monte quand x augmente de 1. Le nombre `b` est l'ordonnée à l'origine, la valeur en zéro.",
+                "id": "affines-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "C'est la fonction du tarif de taxi vu en algèbre : `b` est la prise en charge, `a` le prix du kilomètre.",
+                "id": "affines-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une fonction du **second degré** `f(x) = ax² + bx + c` dessine une parabole. Son signe dépend du discriminant `Δ = b² - 4ac` :",
+                "id": "affines-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "`Δ > 0` : deux racines, la parabole coupe l'axe des abscisses en deux points",
+                  "`Δ = 0` : une racine double, elle le touche sans le traverser",
+                  "`Δ < 0` : aucune racine réelle, elle reste entièrement d'un côté"
+                ],
+                "id": "affines-b4"
+              }
+            ]
+          },
+          {
+            "id": "derivees",
+            "title": "La dérivée",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La dérivée mesure la **vitesse de variation** d'une fonction. Si `f(t)` donne la position d'un véhicule à l'instant `t`, alors `f'(t)` donne sa vitesse à cet instant précis — pas sa vitesse moyenne, sa vitesse instantanée.",
+                "id": "derivees-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Géométriquement, `f'(x)` est la pente de la tangente à la courbe au point d'abscisse x. Une pente positive signale une fonction croissante, une pente négative une fonction décroissante.",
+                "id": "derivees-b2"
+              },
+              {
+                "type": "code",
+                "text": "(x^n)'   = n·x^(n-1)\n(kx)'    = k\n(k)'     = 0\n(u + v)' = u' + v'\n(uv)'    = u'v + uv'",
+                "id": "derivees-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "D'où l'usage le plus courant : là où une fonction atteint un maximum ou un minimum, sa tangente est horizontale, donc **sa dérivée s'annule**. Chercher le bénéfice maximal d'une entreprise, c'est résoudre `f'(x) = 0` puis vérifier le signe de la dérivée de part et d'autre.",
+                "id": "derivees-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bases-de-la-programmation",
+      "title": "Bases de la programmation",
+      "summary": "Variables, conditions et boucles : les trois constructions qui suffisent à écrire presque n'importe quel programme.",
+      "domain": "Informatique",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "intro",
+            "title": "Ce qu'un programme est",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un programme est une suite d'instructions exécutées dans l'ordre par une machine qui ne devine rien. Toute la difficulté de l'apprentissage vient de là : l'ordinateur fait exactement ce qu'on a écrit, pas ce qu'on voulait écrire.",
+                "id": "intro-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Trois constructions suffisent à exprimer n'importe quel algorithme : la **séquence** (faire ceci puis cela), la **condition** (faire ceci ou cela selon le cas) et la **répétition** (refaire tant que). Ce résultat porte le nom de théorème de Böhm-Jacopini, et il explique pourquoi tous les langages se ressemblent malgré leurs syntaxes différentes.",
+                "id": "intro-b2"
+              }
+            ]
+          },
+          {
+            "id": "variables",
+            "title": "Variables et types",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une variable est un nom donné à un emplacement de mémoire. On y range une valeur, on la relit, on la remplace.",
+                "id": "variables-b1"
+              },
+              {
+                "type": "code",
+                "text": "age = 20\nnom = \"Kossi\"\nmoyenne = 14.5\ninscrit = True",
+                "id": "variables-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Un **entier** (`int`) compte : 0, 42, -7",
+                  "Un **flottant** (`float`) mesure : 14.5, 3.14",
+                  "Une **chaîne** (`str`) contient du texte, entre guillemets",
+                  "Un **booléen** (`bool`) ne vaut que `True` ou `False`"
+                ],
+                "id": "variables-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le signe `=` en programmation n'est **pas** l'égalité mathématique : c'est une affectation, une flèche vers la gauche. `x = x + 1` n'a aucun sens en algèbre et se lit très bien en programmation : « prends la valeur de x, ajoute 1, range le résultat dans x ».",
+                "id": "variables-b4"
+              }
+            ]
+          },
+          {
+            "id": "conditions",
+            "title": "Conditions",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une condition fait bifurquer l'exécution. Le programme évalue une expression booléenne et choisit une branche.",
+                "id": "conditions-b1"
+              },
+              {
+                "type": "code",
+                "text": "if moyenne >= 10:\n    print(\"Admis\")\nelif moyenne >= 8:\n    print(\"Rattrapage\")\nelse:\n    print(\"Ajourné\")",
+                "id": "conditions-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'ordre compte. Si le test `>= 8` venait en premier, un étudiant à 15 de moyenne serait envoyé au rattrapage : la première condition vraie l'emporte et les suivantes ne sont jamais évaluées. Placez toujours les cas les plus restrictifs en premier.",
+                "id": "conditions-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "`==` compare, `=` affecte — une confusion qui produit des bugs silencieux",
+                  "`and` exige les deux conditions, `or` en suffit d'une",
+                  "`not` inverse un booléen"
+                ],
+                "id": "conditions-b4"
+              }
+            ]
+          },
+          {
+            "id": "boucles",
+            "title": "Boucles",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une boucle répète un bloc. On en distingue deux formes, selon qu'on connaît ou non le nombre de répétitions à l'avance.",
+                "id": "boucles-b1"
+              },
+              {
+                "type": "code",
+                "text": "# On sait combien de fois : boucle for\nfor i in range(5):\n    print(i)          # 0 1 2 3 4\n\n# On ne sait pas : boucle while\ntotal = 0\nwhile total < 100:\n    total = total + 7",
+                "id": "boucles-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le danger de la boucle `while` est la boucle infinie : si la condition ne devient jamais fausse, le programme tourne indéfiniment. Vérifiez à l'écriture que **quelque chose dans le corps de la boucle rapproche de la sortie**.",
+                "id": "boucles-b3"
+              }
+            ]
+          },
+          {
+            "id": "fonctions",
+            "title": "Fonctions",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une fonction nomme un bloc d'instructions pour le réutiliser. C'est le premier outil contre la duplication, et la duplication est la première cause de bugs : corriger un calcul copié à cinq endroits, c'est en oublier un.",
+                "id": "fonctions-b1"
+              },
+              {
+                "type": "code",
+                "text": "def moyenne(notes):\n    if len(notes) == 0:\n        return 0\n    return sum(notes) / len(notes)\n\nprint(moyenne([12, 15, 8]))   # 11.666...",
+                "id": "fonctions-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Remarquez le test sur la liste vide. Sans lui, la fonction plante par division par zéro le jour où on l'appelle sur un étudiant sans note. **Penser aux cas limites fait partie de l'écriture d'une fonction**, pas d'une phase ultérieure.",
+                "id": "fonctions-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "algorithmique-et-structures",
+      "title": "Algorithmique et structures de données",
+      "summary": "Choisir la bonne structure et savoir estimer le coût d'un algorithme avant de l'écrire — la différence entre un programme qui passe à l'échelle et un qui s'effondre.",
+      "domain": "Informatique",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "complexite",
+            "title": "Le coût des algorithmes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux programmes qui donnent le même résultat peuvent différer par un facteur mille sur un gros volume de données. La notation **grand O** décrit comment le temps d'exécution croît avec la taille de l'entrée, en ignorant les constantes.",
+                "id": "complexite-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "`O(1)` — constant : accéder à un élément d'un tableau par son indice",
+                  "`O(log n)` — logarithmique : la recherche dichotomique",
+                  "`O(n)` — linéaire : parcourir une liste une fois",
+                  "`O(n log n)` — le coût des bons tris",
+                  "`O(n²)` — quadratique : deux boucles imbriquées sur les mêmes données"
+                ],
+                "id": "complexite-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Pourquoi ignorer les constantes ? Parce qu'à grande échelle elles cessent de compter. Un `O(n²)` deux fois plus rapide reste battu par un `O(n log n)` dès que n devient grand — et n devient toujours grand.",
+                "id": "complexite-b3"
+              }
+            ]
+          },
+          {
+            "id": "recherche",
+            "title": "Recherche et tri",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Chercher un nom dans une liste non triée impose de la parcourir entièrement dans le pire cas : `O(n)`. Si la liste est **triée**, la recherche dichotomique coupe l'intervalle en deux à chaque étape et descend à `O(log n)`.",
+                "id": "recherche-b1"
+              },
+              {
+                "type": "code",
+                "text": "def recherche_dicho(liste, cible):\n    bas, haut = 0, len(liste) - 1\n    while bas <= haut:\n        milieu = (bas + haut) // 2\n        if liste[milieu] == cible:\n            return milieu\n        if liste[milieu] < cible:\n            bas = milieu + 1\n        else:\n            haut = milieu - 1\n    return -1",
+                "id": "recherche-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Sur un annuaire d'un million d'entrées, la recherche linéaire fait jusqu'à un million de comparaisons, la dichotomique **vingt**. C'est le meilleur argument possible en faveur du tri : on trie une fois pour chercher vite ensuite.",
+                "id": "recherche-b3"
+              }
+            ]
+          },
+          {
+            "id": "structures",
+            "title": "Structures de données",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le choix de la structure décide de ce qui sera rapide et de ce qui sera lent. Il n'existe pas de structure universellement meilleure, seulement des structures adaptées à un usage.",
+                "id": "structures-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Tableau / liste** : accès instantané par indice, insertion au milieu coûteuse",
+                  "**Pile** (LIFO) : dernier entré, premier sorti — l'historique d'un navigateur",
+                  "**File** (FIFO) : premier entré, premier sorti — une file d'attente",
+                  "**Dictionnaire / table de hachage** : accès par clé en `O(1)` en moyenne",
+                  "**Arbre** : hiérarchie, recherche en `O(log n)` s'il est équilibré",
+                  "**Graphe** : des entités et leurs relations — un réseau de routes, des amitiés"
+                ],
+                "id": "structures-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Exemple concret. Pour vérifier si un étudiant est inscrit, une liste impose un parcours ; un dictionnaire répond immédiatement. Le même programme peut passer de plusieurs secondes à quelques millisecondes par ce seul changement.",
+                "id": "structures-b3"
+              }
+            ]
+          },
+          {
+            "id": "recursivite",
+            "title": "Récursivité",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une fonction récursive s'appelle elle-même sur un problème plus petit. Elle exige deux choses, et l'oubli de la première est la cause de la quasi-totalité des plantages : un **cas de base** qui arrête la descente, et un appel qui **réduit** effectivement le problème.",
+                "id": "recursivite-b1"
+              },
+              {
+                "type": "code",
+                "text": "def factorielle(n):\n    if n <= 1:        # cas de base\n        return 1\n    return n * factorielle(n - 1)",
+                "id": "recursivite-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La récursivité exprime naturellement ce qui est défini de façon récursive : parcourir un arbre, explorer des dossiers imbriqués, résoudre les tours de Hanoï. Pour un simple compteur, une boucle reste plus claire et plus économe en mémoire.",
+                "id": "recursivite-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bases-de-donnees-sql",
+      "title": "Bases de données et SQL",
+      "summary": "Modéliser des données sans les dupliquer, puis les interroger en SQL — le langage qui n'a pas bougé depuis quarante ans parce qu'il marche.",
+      "domain": "Informatique",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "modele",
+            "title": "Le modèle relationnel",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une base relationnelle range les données en **tables** : des lignes (les enregistrements) et des colonnes (les attributs). Chaque table décrit un seul type de chose — les étudiants dans l'une, les cours dans l'autre.",
+                "id": "modele-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Deux règles tiennent l'ensemble. La **clé primaire** identifie une ligne de façon unique. La **clé étrangère** est une colonne qui pointe vers la clé primaire d'une autre table, et c'est elle qui relie les tables entre elles.",
+                "id": "modele-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Ne jamais répéter une information dans deux tables : elle finira par diverger",
+                  "Une donnée calculable ne se stocke pas, elle se recalcule",
+                  "Une colonne contient une seule valeur, jamais une liste séparée par des virgules"
+                ],
+                "id": "modele-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Cette troisième règle a un nom, la première forme normale, et elle se justifie très simplement : le jour où vous devrez chercher un élément dans la liste, aucune requête ne vous aidera.",
+                "id": "modele-b4"
+              }
+            ]
+          },
+          {
+            "id": "select",
+            "title": "Interroger avec SELECT",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "SQL est déclaratif : on décrit **ce qu'on veut**, pas comment l'obtenir. Le moteur choisit lui-même le chemin d'exécution.",
+                "id": "select-b1"
+              },
+              {
+                "type": "code",
+                "text": "SELECT nom, moyenne\nFROM etudiants\nWHERE moyenne >= 10\nORDER BY moyenne DESC\nLIMIT 10;",
+                "id": "select-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les clauses s'écrivent dans un ordre imposé — SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT — mais le moteur ne les exécute pas dans cet ordre. Il commence par FROM, filtre avec WHERE, puis regroupe, et ne choisit les colonnes qu'ensuite. Ce décalage explique pourquoi un alias défini dans le SELECT n'est pas utilisable dans le WHERE.",
+                "id": "select-b3"
+              }
+            ]
+          },
+          {
+            "id": "jointures",
+            "title": "Jointures et agrégats",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une jointure rassemble des lignes de plusieurs tables selon une correspondance de clés. C'est l'opération qui rend le modèle relationnel utile.",
+                "id": "jointures-b1"
+              },
+              {
+                "type": "code",
+                "text": "SELECT e.nom, c.titre, i.note\nFROM inscriptions i\nJOIN etudiants e ON e.id = i.etudiant_id\nJOIN cours     c ON c.id = i.cours_id\nWHERE i.note IS NOT NULL;",
+                "id": "jointures-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "`JOIN` ne garde que les lignes ayant une correspondance des deux côtés. `LEFT JOIN` garde toutes les lignes de gauche et met `NULL` à droite quand rien ne correspond — c'est ce qu'il faut pour lister *tous* les étudiants, y compris ceux qui ne sont inscrits à rien.",
+                "id": "jointures-b3"
+              },
+              {
+                "type": "code",
+                "text": "SELECT c.titre, COUNT(*) AS inscrits, AVG(i.note) AS moyenne\nFROM cours c\nLEFT JOIN inscriptions i ON i.cours_id = c.id\nGROUP BY c.titre\nHAVING COUNT(*) > 5;",
+                "id": "jointures-b4"
+              },
+              {
+                "type": "paragraph",
+                "text": "`WHERE` filtre les lignes **avant** le regroupement, `HAVING` filtre les groupes **après**. Confondre les deux donne soit une erreur, soit un résultat faux et silencieux, ce qui est pire.",
+                "id": "jointures-b5"
+              }
+            ]
+          },
+          {
+            "id": "integrite",
+            "title": "Intégrité et transactions",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une transaction regroupe plusieurs opérations en un tout indivisible : soit toutes réussissent, soit aucune. Sans cela, un virement interrompu au mauvais moment débiterait un compte sans créditer l'autre.",
+                "id": "integrite-b1"
+              },
+              {
+                "type": "code",
+                "text": "BEGIN;\nUPDATE comptes SET solde = solde - 50000 WHERE id = 1;\nUPDATE comptes SET solde = solde + 50000 WHERE id = 2;\nCOMMIT;",
+                "id": "integrite-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Atomicité** : tout ou rien",
+                  "**Cohérence** : les contraintes restent vérifiées",
+                  "**Isolation** : les transactions concurrentes ne se marchent pas dessus",
+                  "**Durabilité** : une fois validé, c'est écrit pour de bon"
+                ],
+                "id": "integrite-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ces quatre propriétés forment l'acronyme ACID, et elles sont la raison pour laquelle on confie de l'argent à une base de données.",
+                "id": "integrite-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "culture-numerique-et-securite",
+      "title": "Culture numérique et sécurité en ligne",
+      "summary": "Comment fonctionnent vraiment Internet, les mots de passe et les arnaques — et ce qu'on peut faire concrètement pour se protéger.",
+      "domain": "Informatique",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "internet",
+            "title": "Comment Internet fonctionne",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Internet n'est pas un lieu, c'est un accord : des millions de machines qui acceptent de parler le même protocole. Un message y voyage découpé en **paquets** qui peuvent emprunter des chemins différents et sont réassemblés à l'arrivée.",
+                "id": "internet-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Une **adresse IP** identifie une machine sur le réseau",
+                  "Le **DNS** traduit un nom lisible (`edunova.tg`) en adresse IP",
+                  "**HTTP** transporte les pages web ; **HTTPS** est le même protocole chiffré",
+                  "Un **serveur** répond, un **client** demande — votre téléphone est un client"
+                ],
+                "id": "internet-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le cadenas de la barre d'adresse signifie que la conversation est chiffrée entre votre appareil et le site. Il ne dit **rien** sur l'honnêteté du site lui-même : un site d'arnaque peut parfaitement avoir un cadenas.",
+                "id": "internet-b3"
+              }
+            ]
+          },
+          {
+            "id": "mots-de-passe",
+            "title": "Mots de passe et comptes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La longueur d'un mot de passe compte plus que sa complexité. Une phrase de quatre mots ordinaires est plus difficile à casser qu'un mot court truffé de symboles, et infiniment plus facile à retenir.",
+                "id": "mots-de-passe-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Un mot de passe **différent par site** : la fuite de l'un ne compromet pas les autres",
+                  "L'**authentification à deux facteurs** partout où elle existe — c'est la seule protection qui survit à une fuite",
+                  "Un **gestionnaire de mots de passe** vaut mieux qu'un carnet, et bien mieux qu'une mémoire"
+                ],
+                "id": "mots-de-passe-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Pourquoi un mot de passe réutilisé est-il si dangereux ? Parce que les attaquants ne devinent pas : ils prennent les millions d'identifiants fuités d'un site quelconque et les essaient ailleurs, automatiquement. Cela s'appelle le *credential stuffing*, et ça ne demande aucune compétence.",
+                "id": "mots-de-passe-b3"
+              }
+            ]
+          },
+          {
+            "id": "arnaques",
+            "title": "Reconnaître une arnaque",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'hameçonnage ne s'attaque pas à la technique mais à l'attention. Un message crée l'urgence, et l'urgence fait sauter la vérification.",
+                "id": "arnaques-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Une **urgence** artificielle : « votre compte sera fermé aujourd'hui »",
+                  "Une **adresse** presque juste : `orange-tg.net` au lieu de `orange.tg`",
+                  "Une demande de **code reçu par SMS** — aucun service légitime ne le demande",
+                  "Une offre **trop avantageuse** pour être vraie",
+                  "Un lien qui n'affiche pas la même adresse que celle vers laquelle il pointe"
+                ],
+                "id": "arnaques-b2"
+              },
+              {
+                "type": "quote",
+                "text": "Règle générale : ne cliquez pas le lien du message, ouvrez vous-même le site ou l'application. L'arnaque a besoin de son propre lien pour fonctionner.",
+                "id": "arnaques-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Pour le mobile money en particulier : un code de confirmation est une **signature**. Le communiquer revient à signer un retrait. Personne du service client n'en a besoin.",
+                "id": "arnaques-b4"
+              }
+            ]
+          },
+          {
+            "id": "donnees",
+            "title": "Données personnelles et empreinte",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Tout service gratuit se paie d'une façon ou d'une autre, et le plus souvent en données. Ce n'est pas nécessairement un piège, mais c'est une transaction dont il vaut mieux connaître les termes.",
+                "id": "donnees-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Vérifiez quelles **permissions** une application demande, et si elles ont un rapport avec sa fonction",
+                  "Ce qui est publié en ligne est difficile à retirer : copies, captures, archives",
+                  "Les paramètres de confidentialité par défaut sont rarement les plus protecteurs"
+                ],
+                "id": "donnees-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une question utile avant chaque publication : est-ce que cela me poserait un problème si un recruteur, un professeur ou ma famille le lisait dans cinq ans ?",
+                "id": "donnees-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mecanique-mouvement-et-forces",
+      "title": "Mécanique : mouvement et forces",
+      "summary": "Décrire un mouvement, puis expliquer ce qui le provoque. Les trois lois de Newton et ce qu'elles disent d'une moto qui freine.",
+      "domain": "Physique",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "cinematique",
+            "title": "Décrire un mouvement",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La cinématique décrit **comment** un objet bouge, sans se demander pourquoi. Trois grandeurs suffisent : la position, la vitesse et l'accélération, chacune étant la variation de la précédente.",
+                "id": "cinematique-b1"
+              },
+              {
+                "type": "code",
+                "text": "vitesse moyenne     v = distance / durée          (m/s)\naccélération        a = variation de vitesse / durée  (m/s²)\n\nMouvement uniformément accéléré, départ à l'arrêt :\nv = a·t            d = ½·a·t²",
+                "id": "cinematique-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un point de vocabulaire qui compte : la vitesse est une **grandeur vectorielle**. Une voiture qui prend un virage à 40 km/h constante change de vitesse, parce qu'elle change de direction — donc elle accélère, au sens physique du terme. C'est ce qui vous pousse vers l'extérieur du virage.",
+                "id": "cinematique-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Tout mouvement se décrit **par rapport à un référentiel** : assis dans un car, vous êtes immobile pour votre voisin et rapide pour un piéton",
+                  "1 m/s = 3,6 km/h — le facteur à ne jamais oublier dans un exercice"
+                ],
+                "id": "cinematique-b4"
+              }
+            ]
+          },
+          {
+            "id": "newton",
+            "title": "Les lois de Newton",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Newton relie le mouvement à ses causes en trois énoncés qui tiennent en quelques lignes et décrivent l'essentiel du monde à notre échelle.",
+                "id": "newton-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Première loi (inertie)** : sans force résultante, un corps garde sa vitesse — immobile il reste immobile, en mouvement il continue tout droit",
+                  "**Deuxième loi** : `F = m·a`. Une force imprime une accélération d'autant plus faible que la masse est grande",
+                  "**Troisième loi (actions réciproques)** : toute force exercée s'accompagne d'une force égale et opposée"
+                ],
+                "id": "newton-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La première loi heurte l'intuition, parce que sur Terre tout finit par s'arrêter. Ce n'est pas une propriété du mouvement, c'est le frottement — une force, qu'on avait simplement oublié de compter.",
+                "id": "newton-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "La troisième explique la marche : votre pied pousse le sol vers l'arrière, le sol vous pousse vers l'avant. Sur un sol trop glissant, la force de réaction manque et vous n'avancez pas.",
+                "id": "newton-b4"
+              }
+            ]
+          },
+          {
+            "id": "applications",
+            "title": "Poids, frottement, distance de freinage",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le **poids** est une force, la **masse** une quantité de matière. Un sac de 10 kg a la même masse partout dans l'univers, mais son poids change avec la gravité : `P = m·g`, avec g ≈ 9,8 N/kg sur Terre.",
+                "id": "applications-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Application qui sauve des vies : la distance de freinage. L'énergie cinétique vaut `½mv²` — elle croît avec le **carré** de la vitesse.",
+                "id": "applications-b2"
+              },
+              {
+                "type": "code",
+                "text": "Distance de freinage à 40 km/h  : d\nDistance de freinage à 80 km/h  : 4 × d\n(vitesse doublée -> énergie quadruplée)",
+                "id": "applications-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Doubler la vitesse ne double pas la distance d'arrêt, elle la **quadruple**. Et cela s'ajoute au temps de réaction, pendant lequel le véhicule ne ralentit pas du tout. C'est le raisonnement physique derrière chaque limitation de vitesse.",
+                "id": "applications-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "electricite-de-base",
+      "title": "Électricité de base",
+      "summary": "Tension, intensité, résistance et puissance : lire un circuit, calculer une consommation, comprendre pourquoi un fusible saute.",
+      "domain": "Physique",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "grandeurs",
+            "title": "Les grandeurs électriques",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Trois grandeurs décrivent un circuit, et l'analogie hydraulique aide à ne pas les confondre : imaginez un tuyau d'eau.",
+                "id": "grandeurs-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "La **tension** U (volts) est la pression qui pousse — la hauteur du château d'eau",
+                  "L'**intensité** I (ampères) est le débit qui passe — les litres par seconde",
+                  "La **résistance** R (ohms) est l'étroitesse du tuyau — ce qui freine le passage"
+                ],
+                "id": "grandeurs-b2"
+              },
+              {
+                "type": "code",
+                "text": "Loi d'Ohm :   U = R × I\n\nUn appareil de 12 V traversé par 0,5 A :\nR = U / I = 12 / 0,5 = 24 Ω",
+                "id": "grandeurs-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une conséquence directe : à tension fixée, plus la résistance est faible, plus l'intensité est grande. Un court-circuit est une résistance quasi nulle, donc une intensité énorme — et c'est exactement ce qui fait fondre un fil ou déclenche un incendie.",
+                "id": "grandeurs-b4"
+              }
+            ]
+          },
+          {
+            "id": "circuits",
+            "title": "Série et parallèle",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux façons de brancher, deux comportements opposés.",
+                "id": "circuits-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "En **série**, le courant n'a qu'un chemin : la même intensité traverse tout, les tensions s'additionnent, les résistances s'additionnent",
+                  "En **parallèle**, le courant se partage : la tension est la même partout, les intensités s'additionnent"
+                ],
+                "id": "circuits-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "C'est pourquoi l'installation d'une maison est en parallèle. En série, éteindre une lampe couperait tout le circuit — et chaque appareil ajouté réduirait la tension disponible pour les autres. C'est aussi pourquoi une vieille guirlande en série s'éteint entièrement quand une seule ampoule grille.",
+                "id": "circuits-b3"
+              },
+              {
+                "type": "code",
+                "text": "Série     : R = R1 + R2 + R3\nParallèle : 1/R = 1/R1 + 1/R2 + 1/R3",
+                "id": "circuits-b4"
+              }
+            ]
+          },
+          {
+            "id": "puissance",
+            "title": "Puissance et consommation",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La puissance mesure l'énergie consommée par seconde : `P = U × I`, en watts. L'énergie facturée, elle, est une puissance multipliée par une durée, comptée en kilowattheures.",
+                "id": "puissance-b1"
+              },
+              {
+                "type": "code",
+                "text": "Un fer à repasser de 1 000 W utilisé 2 h par jour :\nE = 1 kW × 2 h = 2 kWh par jour\n  = 60 kWh par mois",
+                "id": "puissance-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce calcul explique une chose contre-intuitive : ce sont les appareils qui **chauffent** qui coûtent cher, pas ceux qui restent allumés longtemps. Un fer, un chauffe-eau ou une plaque consomment en une heure ce qu'une ampoule LED consomme en une semaine.",
+                "id": "puissance-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Un **fusible** ou un disjoncteur coupe quand l'intensité dépasse un seuil — c'est une protection, pas une panne",
+                  "Un **groupe électrogène** a une puissance maximale : additionnez les watts avant de tout brancher",
+                  "Une **rallonge** sous-dimensionnée chauffe, parce qu'elle a une résistance non nulle"
+                ],
+                "id": "puissance-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "energie-et-puissance",
+      "title": "Énergie, chaleur et lumière",
+      "summary": "Les formes d'énergie, leurs conversions, et pourquoi on ne peut jamais tout récupérer. Avec un détour par le solaire.",
+      "domain": "Physique",
+      "level": "MIDDLE_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "formes",
+            "title": "Les formes d'énergie",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'énergie ne se crée pas et ne disparaît pas : elle **change de forme**. C'est le principe de conservation, et c'est l'une des lois les plus solides de la physique.",
+                "id": "formes-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Cinétique** : celle d'un objet en mouvement",
+                  "**Potentielle** : celle d'un objet en hauteur, ou d'un ressort comprimé",
+                  "**Thermique** : l'agitation des particules — ce qu'on appelle la chaleur",
+                  "**Chimique** : stockée dans les liaisons — un aliment, du carburant, une pile",
+                  "**Électrique**, **lumineuse**, **sonore**"
+                ],
+                "id": "formes-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une chaîne typique : le soleil (lumineuse) fait pousser une plante (chimique), que l'on mange (chimique), ce qui permet de pédaler (cinétique), ce qui allume une dynamo (électrique), qui éclaire une lampe (lumineuse). L'énergie a fait cinq conversions sans jamais augmenter.",
+                "id": "formes-b3"
+              }
+            ]
+          },
+          {
+            "id": "rendement",
+            "title": "Rendement et pertes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "À chaque conversion, une partie de l'énergie part en chaleur. Le **rendement** est la fraction utile : `rendement = énergie utile / énergie fournie`.",
+                "id": "rendement-b1"
+              },
+              {
+                "type": "code",
+                "text": "Ampoule à incandescence : ~5 % de lumière, 95 % de chaleur\nAmpoule LED             : ~40 % de lumière\nMoteur thermique        : ~30 %\nMoteur électrique       : ~90 %",
+                "id": "rendement-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une ampoule à filament est donc, littéralement, un petit chauffage qui éclaire un peu au passage. Remplacer l'éclairage d'une maison par des LED divise la consommation d'éclairage par huit environ, pour la même lumière.",
+                "id": "rendement-b3"
+              },
+              {
+                "type": "quote",
+                "text": "Aucune machine n'atteint 100 %. Une partie de l'énergie se dégrade inévitablement en chaleur diffuse, inutilisable : c'est le deuxième principe de la thermodynamique.",
+                "id": "rendement-b4"
+              }
+            ]
+          },
+          {
+            "id": "solaire",
+            "title": "L'énergie solaire",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le rayonnement solaire apporte environ 1 000 W par mètre carré au sol par temps clair. En Afrique de l'Ouest, l'ensoleillement représente l'équivalent de cinq à six heures de plein soleil par jour en moyenne annuelle.",
+                "id": "solaire-b1"
+              },
+              {
+                "type": "code",
+                "text": "Panneau de 300 W, rendement système ~75 %, 5 h équivalentes :\nE = 300 × 5 × 0,75 ≈ 1 125 Wh ≈ 1,1 kWh par jour",
+                "id": "solaire-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Soit de quoi alimenter quelques lampes LED, un ventilateur et la recharge de téléphones — mais pas un fer à repasser. Dimensionner une installation commence toujours par lister les appareils et leurs heures d'usage, jamais par choisir un panneau.",
+                "id": "solaire-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Un panneau produit moins s'il est chaud, poussiéreux ou partiellement ombragé",
+                  "Une batterie stocke pour la nuit et double souvent le coût de l'installation",
+                  "L'orientation et l'inclinaison changent le rendement de plusieurs dizaines de pour cent"
+                ],
+                "id": "solaire-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "atomes-et-molecules",
+      "title": "Atomes, molécules et classification",
+      "summary": "De quoi la matière est faite, comment lire le tableau périodique, et pourquoi les atomes se lient entre eux.",
+      "domain": "Chimie",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "atome",
+            "title": "L'atome",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un atome est constitué d'un noyau — **protons** (charge +) et **neutrons** (neutres) — entouré d'**électrons** (charge −). L'atome entier est neutre : autant de protons que d'électrons.",
+                "id": "atome-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **numéro atomique** Z est le nombre de protons, et il définit l'élément",
+                  "Le **nombre de masse** A compte protons + neutrons",
+                  "Deux **isotopes** ont le même Z mais des A différents"
+                ],
+                "id": "atome-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une image aide à saisir les échelles : si le noyau avait la taille d'une bille posée au centre d'un stade, les électrons circuleraient dans les gradins. La matière est donc essentiellement du **vide** — ce qui la rend solide, ce sont les forces électriques, pas la matière elle-même.",
+                "id": "atome-b3"
+              }
+            ]
+          },
+          {
+            "id": "classification",
+            "title": "Le tableau périodique",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Mendeleïev a rangé les éléments par masse croissante et a remarqué que leurs propriétés revenaient périodiquement. Il a laissé des cases vides en prédisant des éléments inconnus — qu'on a trouvés ensuite, avec les propriétés annoncées. C'est l'une des plus belles réussites prédictives de la science.",
+                "id": "classification-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Une **colonne** (famille) rassemble des éléments de propriétés voisines, parce qu'ils ont le même nombre d'électrons sur leur couche externe",
+                  "Une **ligne** (période) correspond à une couche électronique",
+                  "Les **gaz nobles**, à droite, ont leur couche externe pleine — d'où leur inertie chimique"
+                ],
+                "id": "classification-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Toute la chimie tient dans cette dernière ligne : les atomes réagissent pour **compléter leur couche externe**. La règle de l'octet — huit électrons sur la couche externe — explique la quasi-totalité des liaisons courantes.",
+                "id": "classification-b3"
+              }
+            ]
+          },
+          {
+            "id": "liaisons",
+            "title": "Les liaisons chimiques",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux grandes façons de compléter sa couche externe, donc deux grands types de liaison.",
+                "id": "liaisons-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Liaison ionique** : un atome cède un ou plusieurs électrons, l'autre les capte ; les ions de charges opposées s'attirent. Le sel, `NaCl`, en est l'exemple",
+                  "**Liaison covalente** : deux atomes **partagent** une paire d'électrons. L'eau, `H₂O`, et presque toute la chimie du vivant"
+                ],
+                "id": "liaisons-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les propriétés suivent le type de liaison. Les composés ioniques sont solides, à point de fusion élevé, et conduisent le courant une fois dissous — parce que les ions deviennent libres de circuler. Les composés covalents sont souvent volatils et isolants.",
+                "id": "liaisons-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'eau mérite un mot à part : sa molécule est **coudée** et ses charges mal réparties, ce qui en fait un solvant remarquable. C'est la raison pour laquelle elle dissout le sel, le sucre — et pourquoi elle est le milieu de toute vie connue.",
+                "id": "liaisons-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "reactions-chimiques-et-equilibres",
+      "title": "Réactions chimiques",
+      "summary": "Équilibrer une équation, suivre une transformation, comprendre les acides et les bases — et ce qui se passe vraiment quand quelque chose brûle ou rouille.",
+      "domain": "Chimie",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "equations",
+            "title": "Écrire et équilibrer",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une réaction chimique réarrange des atomes ; elle n'en crée ni n'en détruit aucun. Cette conservation, énoncée par Lavoisier, est la raison pour laquelle on **équilibre** les équations.",
+                "id": "equations-b1"
+              },
+              {
+                "type": "code",
+                "text": "Combustion du méthane :\nCH₄ + 2 O₂  ->  CO₂ + 2 H₂O\n\nVérification :\nC : 1 à gauche, 1 à droite\nH : 4 à gauche, 4 à droite\nO : 4 à gauche, 4 à droite  ✓",
+                "id": "equations-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "On ajuste uniquement les **coefficients** devant les formules, jamais les indices à l'intérieur. Écrire `CO` au lieu de `CO₂` pour équilibrer plus vite ne rééquilibre pas l'équation : cela change la substance, et le monoxyde de carbone est un gaz mortel là où le dioxyde ne l'est pas.",
+                "id": "equations-b3"
+              }
+            ]
+          },
+          {
+            "id": "transformations",
+            "title": "Reconnaître une transformation",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une transformation chimique produit une substance **nouvelle** ; une transformation physique change seulement l'état ou la forme.",
+                "id": "transformations-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Faire fondre de la glace : physique — c'est toujours de l'eau",
+                  "Faire brûler du bois : chimique — on obtient du gaz et des cendres, irréversiblement",
+                  "Dissoudre du sucre : physique — il est récupérable par évaporation",
+                  "Faire rouiller du fer : chimique — le fer se combine à l'oxygène"
+                ],
+                "id": "transformations-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les signes qui trahissent une réaction chimique : dégagement de gaz, changement de couleur durable, formation d'un solide dans un liquide clair, dégagement ou absorption notable de chaleur.",
+                "id": "transformations-b3"
+              }
+            ]
+          },
+          {
+            "id": "acides-bases",
+            "title": "Acides, bases et pH",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le **pH** mesure l'acidité sur une échelle de 0 à 14 : en dessous de 7 acide, 7 neutre, au-dessus basique. L'échelle est **logarithmique**, ce qu'on oublie souvent : chaque unité représente un facteur dix.",
+                "id": "acides-bases-b1"
+              },
+              {
+                "type": "code",
+                "text": "pH 3 est 10 fois plus acide que pH 4\n        et 1 000 fois plus acide que pH 6",
+                "id": "acides-bases-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Acides courants : jus de citron (≈2), vinaigre (≈3), suc gastrique (≈1,5)",
+                  "Neutre : eau pure (7)",
+                  "Bases courantes : bicarbonate (≈8,3), savon (≈10), soude caustique (≈14)"
+                ],
+                "id": "acides-bases-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un acide et une base se neutralisent en donnant un sel et de l'eau — la raison pour laquelle le bicarbonate calme une remontée acide. Et une raison de prudence : **ne jamais mélanger des produits ménagers**. Eau de Javel et détartrant produisent du chlore gazeux, toxique, dans une cuisine fermée.",
+                "id": "acides-bases-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "slug": "introduction-a-la-biologie",
       "title": "Introduction à la biologie",
       "summary": "La cellule, l'énergie du vivant et l'hérédité : les trois idées sur lesquelles repose la biologie moderne.",
       "domain": "Biologie",
       "level": "UNIVERSITY",
-      "sourceName": "OpenStax",
-      "sourceUrl": "https://openstax.org/details/books/biology-2e",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
       "licence": "CC BY 4.0",
       "content": {
         "chapters": [
@@ -84,9 +1575,50 @@
             "title": "La cellule",
             "blocks": [
               {
-                "id": "b1",
                 "type": "paragraph",
-                "text": "Tout organisme vivant est constitué de cellules, et toute cellule provient d'une cellule existante. Cette idée unifie l'étude du vivant, de la bactérie à l'être humain."
+                "text": "Tout être vivant est fait de cellules, et toute cellule provient d'une cellule préexistante. Cette **théorie cellulaire** est le socle de la discipline : elle a mis fin à l'idée de génération spontanée.",
+                "id": "cellule-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les **procaryotes** (bactéries) n'ont pas de noyau : leur ADN flotte dans le cytoplasme",
+                  "Les **eucaryotes** (nous, les plantes, les champignons) enferment leur ADN dans un noyau",
+                  "La **membrane** contrôle les échanges — elle choisit ce qui entre et ce qui sort",
+                  "Les **mitochondries** produisent l'énergie ; les **chloroplastes**, chez les plantes, captent la lumière"
+                ],
+                "id": "cellule-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un détail qui n'en est pas un : les mitochondries possèdent leur propre ADN, distinct de celui du noyau. Elles descendent probablement de bactéries absorbées par une cellule ancestrale il y a près de deux milliards d'années, et jamais digérées. C'est la théorie endosymbiotique.",
+                "id": "cellule-b3"
+              }
+            ]
+          },
+          {
+            "id": "energie",
+            "title": "L'énergie du vivant",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux réactions complémentaires font circuler l'énergie dans la biosphère, et l'une est presque l'inverse de l'autre.",
+                "id": "energie-b1"
+              },
+              {
+                "type": "code",
+                "text": "Photosynthèse :\n6 CO₂ + 6 H₂O + lumière  ->  C₆H₁₂O₆ + 6 O₂\n\nRespiration cellulaire :\nC₆H₁₂O₆ + 6 O₂  ->  6 CO₂ + 6 H₂O + énergie (ATP)",
+                "id": "energie-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les plantes captent l'énergie lumineuse et la stockent sous forme chimique ; tous les êtres vivants, plantes comprises, la libèrent par respiration. L'oxygène que nous respirons est un **déchet** de la photosynthèse — un déchet qui a transformé l'atmosphère terrestre et rendu possible la vie complexe.",
+                "id": "energie-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'**ATP** est la monnaie énergétique de la cellule : une molécule que l'on fabrique et dépense en permanence. Un adulte en recycle chaque jour une masse comparable à son propre poids.",
+                "id": "energie-b4"
               }
             ]
           },
@@ -95,62 +1627,1599 @@
             "title": "L'hérédité",
             "blocks": [
               {
-                "id": "b2",
                 "type": "paragraph",
-                "text": "L'ADN transmet l'information d'une génération à la suivante. Comprendre sa structure explique à la fois la ressemblance familiale et la diversité des espèces."
+                "text": "L'**ADN** est une molécule en double hélice dont la séquence code les protéines. Un **gène** est un segment porteur d'une instruction ; l'ensemble forme le **génome**.",
+                "id": "heredite-b1"
               },
               {
-                "id": "b3",
-                "type": "link",
-                "text": "Biology 2e (OpenStax, CC BY)",
-                "url": "https://openstax.org/details/books/biology-2e",
-                "linkKind": "resource",
-                "caption": "Manuel universitaire complet, téléchargeable gratuitement"
+                "type": "list",
+                "items": [
+                  "Quatre bases seulement : A, T, G, C — A s'apparie toujours avec T, G avec C",
+                  "Cet appariement strict permet la **réplication** : chaque brin sert de modèle à l'autre",
+                  "**Transcription** puis **traduction** mènent du gène à la protéine"
+                ],
+                "id": "heredite-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les lois de Mendel décrivent la transmission bien avant qu'on sache ce qu'était un gène. Un caractère **dominant** s'exprime avec une seule copie ; un caractère **récessif** exige les deux. C'est pourquoi deux parents porteurs sains peuvent avoir un enfant atteint — chacun transmet la copie récessive.",
+                "id": "heredite-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Cas concret en Afrique de l'Ouest : la **drépanocytose**. Deux copies du gène donnent la maladie ; une seule copie protège partiellement du paludisme. C'est cet avantage qui explique la fréquence élevée du gène dans les régions où le paludisme est endémique.",
+                "id": "heredite-b4"
               }
             ]
           }
         ]
       }
     },
-
     {
-      "slug": "bases-de-la-programmation",
-      "title": "Bases de la programmation",
-      "summary": "Variables, conditions et boucles : les trois constructions qui suffisent à écrire presque n'importe quel programme.",
-      "domain": "Informatique",
-      "level": "UNIVERSITY",
-      "sourceName": "African Virtual University",
-      "sourceUrl": "https://oer.avu.org/",
-      "licence": "CC BY 2.5",
+      "slug": "corps-humain-et-sante",
+      "title": "Le corps humain et la santé",
+      "summary": "Digestion, circulation, respiration, immunité : comment le corps fonctionne et ce que les gestes quotidiens y changent.",
+      "domain": "Biologie",
+      "level": "MIDDLE_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
       "content": {
         "chapters": [
           {
-            "id": "fondamentaux",
-            "title": "Trois constructions",
+            "id": "digestion",
+            "title": "Digestion et nutrition",
             "blocks": [
               {
-                "id": "b1",
                 "type": "paragraph",
-                "text": "Un programme stocke des valeurs, choisit entre plusieurs chemins, et répète des actions. Presque tout le reste est une commodité construite sur ces trois idées."
+                "text": "Digérer, c'est découper les aliments en molécules assez petites pour traverser la paroi de l'intestin et rejoindre le sang. Le travail commence dans la bouche et se termine dans l'intestin grêle.",
+                "id": "digestion-b1"
               },
               {
-                "id": "b2",
+                "type": "list",
+                "items": [
+                  "Les **glucides** fournissent l'énergie immédiate : céréales, tubercules, fruits",
+                  "Les **protéines** construisent et réparent : poisson, viande, œufs, haricots, arachide",
+                  "Les **lipides** stockent l'énergie et composent les membranes",
+                  "Les **vitamines** et **minéraux** n'apportent pas d'énergie mais rendent les réactions possibles"
+                ],
+                "id": "digestion-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un repas équilibré associe les trois familles. Les protéines végétales — niébé, arachide, soja — complètent très bien les céréales : associées, elles fournissent l'ensemble des acides aminés essentiels, ce qu'aucune des deux ne fait seule.",
+                "id": "digestion-b3"
+              }
+            ]
+          },
+          {
+            "id": "circulation",
+            "title": "Cœur, sang et respiration",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le cœur est une pompe double. Le côté droit envoie le sang aux poumons pour qu'il se charge en oxygène ; le côté gauche le renvoie dans tout le corps.",
+                "id": "circulation-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les **artères** partent du cœur, les **veines** y reviennent",
+                  "Les **capillaires** sont si fins que les échanges se font à travers leur paroi",
+                  "Les **globules rouges** transportent l'oxygène grâce à l'hémoglobine",
+                  "Les **globules blancs** défendent l'organisme"
+                ],
+                "id": "circulation-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Dans les poumons, l'air atteint les **alvéoles**, minuscules sacs dont la surface totale dépasse celle d'un terrain de badminton. C'est cette surface énorme, repliée dans la cage thoracique, qui rend les échanges gazeux assez rapides pour soutenir un effort.",
+                "id": "circulation-b3"
+              }
+            ]
+          },
+          {
+            "id": "immunite",
+            "title": "Immunité et vaccination",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Face à un microbe, le corps réagit en deux temps. L'immunité **innée** intervient immédiatement et sans distinction. L'immunité **adaptative** met quelques jours, vise précisément l'intrus — et **garde la mémoire**.",
+                "id": "immunite-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "C'est cette mémoire que la vaccination utilise. Un vaccin présente à l'organisme une forme inoffensive de l'agent : le corps apprend à le reconnaître sans subir la maladie. Lors d'une vraie rencontre, la réponse est immédiate.",
+                "id": "immunite-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les **antibiotiques** agissent sur les bactéries, jamais sur les virus — un antibiotique contre une grippe ne sert à rien",
+                  "Un traitement interrompu trop tôt sélectionne les bactéries les plus résistantes : c'est ainsi que naît l'antibiorésistance",
+                  "Se laver les mains reste le geste le plus efficace contre la transmission, avant tout médicament"
+                ],
+                "id": "immunite-b3"
+              }
+            ]
+          },
+          {
+            "id": "hygiene",
+            "title": "Eau, hygiène et maladies courantes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Beaucoup de maladies très répandues se transmettent par l'eau ou par les moustiques, et se préviennent par des gestes simples plutôt que par des soins coûteux.",
+                "id": "hygiene-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Paludisme** : transmis par l'anophèle, qui pique surtout la nuit — la moustiquaire imprégnée est la protection la plus efficace",
+                  "**Diarrhées et choléra** : eau contaminée — faire bouillir ou traiter l'eau, se laver les mains avant de cuisiner",
+                  "**Bilharziose** : parasite des eaux douces stagnantes — éviter de se baigner dans les mares et canaux",
+                  "**Typhoïde** : aliments ou eau souillés — laver les fruits à l'eau propre"
+                ],
+                "id": "hygiene-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Éliminer les eaux stagnantes autour de la maison — vieux pneus, bidons, soucoupes de pots — supprime les gîtes larvaires des moustiques. C'est une mesure gratuite et collective : elle ne fonctionne bien que si tout le quartier la pratique.",
+                "id": "hygiene-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ecologie-et-environnement",
+      "title": "Écologie et environnement",
+      "summary": "Écosystèmes, cycles naturels et pression humaine — lus depuis l'Afrique de l'Ouest.",
+      "domain": "Biologie",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "ecosystemes",
+            "title": "Écosystèmes et chaînes alimentaires",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un écosystème rassemble des êtres vivants et leur milieu, reliés par des échanges de matière et d'énergie. L'énergie y circule dans un seul sens ; la matière, elle, tourne en boucle.",
+                "id": "ecosystemes-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les **producteurs** (plantes) captent l'énergie solaire",
+                  "Les **consommateurs** mangent d'autres êtres vivants",
+                  "Les **décomposeurs** (bactéries, champignons) rendent la matière minérale au sol"
+                ],
+                "id": "ecosystemes-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "À chaque niveau d'une chaîne alimentaire, environ **90 % de l'énergie est perdue** en chaleur. C'est pourquoi les chaînes dépassent rarement quatre ou cinq maillons, et pourquoi il faut beaucoup plus de surface cultivée pour nourrir quelqu'un de viande que de céréales.",
+                "id": "ecosystemes-b3"
+              }
+            ]
+          },
+          {
+            "id": "cycles",
+            "title": "Les grands cycles",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'eau, le carbone et l'azote circulent en permanence entre l'atmosphère, les sols et les êtres vivants. Ces cycles sont anciens et stables — mais pas insensibles.",
+                "id": "cycles-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le **cycle du carbone** est celui que l'activité humaine perturbe le plus. Brûler charbon, pétrole et gaz libère en quelques décennies du carbone que la photosynthèse avait mis des millions d'années à enfouir. Le surplus s'accumule dans l'atmosphère et retient la chaleur.",
+                "id": "cycles-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **cycle de l'eau** : évaporation, condensation, précipitations, ruissellement",
+                  "Le **cycle de l'azote** dépend de bactéries fixatrices, souvent logées dans les racines des légumineuses",
+                  "D'où une pratique agricole ancienne et efficace : alterner céréales et légumineuses pour restaurer le sol sans engrais"
+                ],
+                "id": "cycles-b3"
+              }
+            ]
+          },
+          {
+            "id": "pressions",
+            "title": "Pressions et réponses",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "En Afrique de l'Ouest, quatre pressions dominent, et elles se renforcent mutuellement plutôt que de s'additionner simplement.",
+                "id": "pressions-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Déforestation** — bois de chauffe, agriculture, urbanisation : le sol nu s'érode et perd sa fertilité",
+                  "**Érosion côtière** — le littoral togolais recule de plusieurs mètres par an par endroits",
+                  "**Désertification** — au nord, la dégradation des sols réduit les surfaces cultivables",
+                  "**Déchets plastiques** — ils bouchent les caniveaux, ce qui aggrave les inondations en saison des pluies"
+                ],
+                "id": "pressions-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les réponses existantes ne sont pas seulement technologiques : reboisement avec des essences locales, foyers améliorés qui divisent par deux la consommation de bois, agroforesterie, gestion communautaire des ordures. Leur efficacité tient moins au dispositif qu'à l'implication de ceux qui vivent sur place.",
+                "id": "pressions-b3"
+              },
+              {
+                "type": "quote",
+                "text": "Un problème environnemental est presque toujours aussi un problème d'organisation collective. La technique seule ne suffit jamais.",
+                "id": "pressions-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "introduction-a-l-economie",
+      "title": "Introduction à l'économie",
+      "summary": "Rareté, choix, marché, monnaie : le vocabulaire minimum pour comprendre une décision économique et lire l'actualité sans se faire raconter n'importe quoi.",
+      "domain": "Économie",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "rarete",
+            "title": "Rareté et coût d'opportunité",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'économie part d'un constat simple : les ressources sont limitées et les besoins ne le sont pas. Il faut donc **choisir**, et tout choix a un prix.",
+                "id": "rarete-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le **coût d'opportunité** est la valeur de ce à quoi on renonce. Une année d'études ne coûte pas seulement les frais d'inscription : elle coûte aussi le salaire qu'on n'a pas gagné pendant ce temps. C'est souvent la part la plus lourde, et celle qu'on oublie le plus.",
+                "id": "rarete-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Toute ressource employée quelque part n'est plus disponible ailleurs",
+                  "Un choix « gratuit » n'existe pas : il existe des choix dont le coût est invisible",
+                  "Raisonner **à la marge** : la bonne question est « une unité de plus vaut-elle son coût ? », pas « est-ce bien en général ? »"
+                ],
+                "id": "rarete-b3"
+              }
+            ]
+          },
+          {
+            "id": "marche",
+            "title": "Offre, demande et prix",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Sur un marché, le prix résulte de la rencontre entre ce que les vendeurs acceptent de céder et ce que les acheteurs acceptent de payer.",
+                "id": "marche-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Quand le prix monte, la **demande** baisse et l'**offre** augmente",
+                  "Le **prix d'équilibre** est celui où les deux quantités coïncident",
+                  "Une pénurie fait monter le prix ; un surplus le fait baisser"
+                ],
+                "id": "marche-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un exemple local : le prix de la tomate à Lomé chute en pleine saison et grimpe en période sèche. Rien n'a changé du côté de la demande — c'est l'offre qui varie, et le prix est le signal qui répartit une quantité insuffisante.",
+                "id": "marche-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "C'est aussi pourquoi bloquer un prix par décret ne crée pas d'abondance : si le prix plafond est sous l'équilibre, la quantité offerte diminue et la pénurie s'installe — souvent accompagnée d'un marché parallèle.",
+                "id": "marche-b4"
+              }
+            ]
+          },
+          {
+            "id": "monnaie",
+            "title": "Monnaie et inflation",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La monnaie remplit trois fonctions : unité de compte, intermédiaire d'échange, réserve de valeur. Sans elle, il faudrait trouver quelqu'un qui veut exactement ce que vous avez **et** possède exactement ce que vous voulez.",
+                "id": "monnaie-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'**inflation** est la hausse générale et durable des prix. Son effet le plus important est invisible au quotidien : elle réduit le pouvoir d'achat de l'argent épargné. À 5 % d'inflation, 100 000 F gardés sous le matelas n'achètent plus que l'équivalent de 95 000 F un an plus tard.",
+                "id": "monnaie-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **franc CFA** est arrimé à l'euro par une parité fixe, ce qui stabilise les prix à l'importation",
+                  "Un **taux d'intérêt réel** est le taux affiché moins l'inflation — c'est le seul qui compte",
+                  "Une hausse isolée de prix n'est pas de l'inflation : il faut une hausse générale et durable"
+                ],
+                "id": "monnaie-b3"
+              }
+            ]
+          },
+          {
+            "id": "indicateurs",
+            "title": "Lire les indicateurs",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le **PIB** mesure la valeur des biens et services produits dans un pays sur une année. C'est un indicateur utile et très incomplet, et il vaut mieux savoir pourquoi avant de s'en servir.",
+                "id": "indicateurs-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Il ignore le **travail non rémunéré** — l'agriculture vivrière, le travail domestique",
+                  "Il ignore l'**économie informelle**, majoritaire dans beaucoup de pays",
+                  "Il compte comme positif ce qui répare un dégât : une catastrophe augmente le PIB",
+                  "Il ne dit rien de la **répartition** : une hausse peut ne concerner qu'une minorité"
+                ],
+                "id": "indicateurs-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "D'où les indicateurs complémentaires : l'**IDH** ajoute santé et éducation, le **coefficient de Gini** mesure les inégalités. Un bon diagnostic en regarde toujours plusieurs.",
+                "id": "indicateurs-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "micro-economie-offre-et-demande",
+      "title": "Microéconomie : décisions et marchés",
+      "summary": "Comment un consommateur, une entreprise et un marché prennent leurs décisions — et pourquoi les marchés réels s'écartent du modèle.",
+      "domain": "Économie",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "consommateur",
+            "title": "Le choix du consommateur",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le modèle de base suppose un consommateur qui maximise sa satisfaction sous contrainte de budget. Ce n'est pas une description de la réalité, c'est un point de départ dont on mesure ensuite les écarts.",
+                "id": "consommateur-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'**utilité marginale décroissante** est son ressort principal : la deuxième part de riz apporte moins de satisfaction que la première, la cinquième encore moins. D'où la diversification des dépenses — l'argent va là où l'unité suivante rapporte le plus.",
+                "id": "consommateur-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'**élasticité-prix** mesure la sensibilité de la demande au prix. Elle est faible pour les produits de première nécessité, forte pour les biens substituables — ce qui explique qu'une taxe sur un produit sans substitut rapporte beaucoup et décourage peu.",
+                "id": "consommateur-b3"
+              }
+            ]
+          },
+          {
+            "id": "entreprise",
+            "title": "Coûts et production",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une entreprise distingue ce qui varie avec la production et ce qui n'en dépend pas.",
+                "id": "entreprise-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Coûts fixes** : loyer, licences, amortissement — ils tombent même à production nulle",
+                  "**Coûts variables** : matières premières, énergie, main-d'œuvre à la tâche",
+                  "**Coût marginal** : ce que coûte l'unité supplémentaire"
+                ],
+                "id": "entreprise-b2"
+              },
+              {
                 "type": "code",
-                "language": "python",
-                "text": "total = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        total += n\nprint(total)"
+                "text": "Seuil de rentabilité :\nquantité = coûts fixes / (prix de vente - coût variable unitaire)\n\nFixes 600 000 F, prix 2 500 F, variable 1 500 F :\n600 000 / 1 000 = 600 unités par mois",
+                "id": "entreprise-b3"
               },
               {
-                "id": "b3",
                 "type": "paragraph",
-                "text": "Ce programme réunit les trois : une variable, une boucle, une condition. Il additionne les nombres pairs de 1 à 10."
+                "text": "La règle de décision est marginale, pas moyenne : on produit une unité de plus tant que la recette qu'elle rapporte dépasse ce qu'elle coûte. Les coûts fixes déjà engagés — les *coûts irrécupérables* — ne doivent pas entrer dans la décision, même s'ils pèsent psychologiquement.",
+                "id": "entreprise-b4"
+              }
+            ]
+          },
+          {
+            "id": "marches",
+            "title": "Structures de marché et défaillances",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La concurrence parfaite suppose de nombreux acteurs, un produit homogène et une information complète. Presque aucun marché réel ne remplit ces conditions.",
+                "id": "marches-b1"
               },
               {
-                "id": "b4",
-                "type": "link",
-                "text": "Ressources éducatives libres (AVU, CC BY)",
-                "url": "https://oer.avu.org/",
-                "linkKind": "resource",
-                "caption": "Modules universitaires en français et en anglais"
+                "type": "list",
+                "items": [
+                  "**Monopole** : un seul offreur, qui fixe son prix au-dessus du coût marginal",
+                  "**Oligopole** : quelques acteurs, dont les décisions dépendent les unes des autres",
+                  "**Concurrence monopolistique** : beaucoup d'offreurs, mais des produits différenciés"
+                ],
+                "id": "marches-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les **défaillances de marché** justifient l'intervention publique. Une **externalité** est un effet subi par un tiers sans compensation : l'atelier qui pollue la rivière ne paie pas le coût qu'il impose aux riverains, donc il pollue trop du point de vue collectif.",
+                "id": "marches-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Autre cas : l'**asymétrie d'information**. Quand le vendeur d'une moto d'occasion en sait plus que l'acheteur, les bons produits se retirent du marché faute d'obtenir leur prix — le mécanisme décrit par Akerlof, qui explique l'utilité des garanties et des certifications.",
+                "id": "marches-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "finances-personnelles",
+      "title": "Finances personnelles",
+      "summary": "Budget, épargne, crédit et mobile money : décider de son argent avec méthode plutôt qu'au fil des besoins.",
+      "domain": "Économie",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "budget",
+            "title": "Tenir un budget",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un budget n'est pas une restriction, c'est une information. Sans lui, l'argent disparaît sans qu'on sache où — et ce sont presque toujours les petites dépenses répétées, pas les grandes, qui pèsent le plus.",
+                "id": "budget-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Notez **toutes** les dépenses pendant un mois, sans rien corriger",
+                  "Classez en fixes (loyer, transport, scolarité) et variables (nourriture, loisirs)",
+                  "Une règle de départ simple : 50 % besoins, 30 % envies, 20 % épargne — à ajuster, pas à appliquer aveuglément"
+                ],
+                "id": "budget-b2"
+              },
+              {
+                "type": "code",
+                "text": "Exemple mensuel (F CFA)\nRevenus                      120 000\n  Loyer                       35 000\n  Transport                   15 000\n  Nourriture                  40 000\n  Téléphone / données          5 000\n  Divers                      10 000\nReste                         15 000",
+                "id": "budget-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce « reste » est la seule marge de manœuvre réelle. Tant qu'il n'est pas identifié, aucun projet d'épargne ne tient.",
+                "id": "budget-b4"
+              }
+            ]
+          },
+          {
+            "id": "epargne",
+            "title": "Épargne et intérêts composés",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Épargner régulièrement une petite somme bat épargner beaucoup de temps en temps, pour une raison mathématique : les intérêts produisent eux-mêmes des intérêts.",
+                "id": "epargne-b1"
+              },
+              {
+                "type": "code",
+                "text": "10 000 F par mois à 5 % l'an :\n 5 ans  ->  ~680 000 F   (versé : 600 000)\n10 ans  -> ~1 550 000 F  (versé : 1 200 000)\n20 ans  -> ~4 100 000 F  (versé : 2 400 000)",
+                "id": "epargne-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Sur vingt ans, plus de 40 % du capital final vient des intérêts, pas des versements. Le facteur décisif est le **temps**, ce qui rend le fait de commencer tôt plus important que le montant de départ.",
+                "id": "epargne-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Avant tout projet, constituez un **fonds d'urgence** de trois mois de dépenses. Il ne rapporte rien, et c'est précisément ce qui évite de recourir à un crédit coûteux au premier imprévu.",
+                "id": "epargne-b4"
+              }
+            ]
+          },
+          {
+            "id": "credit",
+            "title": "Crédit, tontine et mobile money",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un crédit avance du temps contre de l'argent. Ce qu'il coûte réellement se lit dans le **TEG** — le taux effectif global, qui inclut frais de dossier et assurance — et non dans la mensualité affichée.",
+                "id": "credit-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Comparez toujours des TEG, jamais des mensualités : allonger la durée réduit la mensualité et augmente le coût total",
+                  "Un crédit à la consommation à 20 % l'an coûte plus que ce que rapporte presque n'importe quel placement",
+                  "Un crédit qui finance un outil de travail se rembourse par ce qu'il produit ; un crédit de consommation, non"
+                ],
+                "id": "credit-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La **tontine** reste très répandue et fonctionne bien : chacun verse, chacun reçoit la cagnotte à son tour. Sa force est sociale — l'engagement devant le groupe — et c'est aussi sa fragilité : tout repose sur la confiance, sans recours en cas de défaut.",
+                "id": "credit-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le **mobile money** a rendu les transferts accessibles, avec deux règles de prudence non négociables : ne jamais communiquer son code PIN, et vérifier le numéro du destinataire **avant** de valider, car un transfert envoyé au mauvais numéro est en pratique irrécupérable.",
+                "id": "credit-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "comptabilite-generale",
+      "title": "Comptabilité générale",
+      "summary": "Bilan, compte de résultat et partie double — lire les comptes d'une entreprise et comprendre ce qu'ils disent vraiment.",
+      "domain": "Commerce",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "principes",
+            "title": "À quoi sert la comptabilité",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La comptabilité traduit l'activité d'une entreprise en chiffres comparables d'une période à l'autre et d'une entreprise à l'autre. Elle répond à deux questions distinctes : **que possède-t-on et que doit-on ?** (le bilan) et **a-t-on gagné de l'argent ?** (le compte de résultat).",
+                "id": "principes-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **bilan** est une photographie à une date donnée",
+                  "Le **compte de résultat** est un film sur une période",
+                  "Une entreprise peut être bénéficiaire et manquer de trésorerie — ce sont deux choses différentes"
+                ],
+                "id": "principes-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce dernier point tue plus d'entreprises que les pertes. Vendre à crédit enregistre un produit sans encaisser : le résultat est bon, la caisse est vide, et les salaires tombent quand même.",
+                "id": "principes-b3"
+              }
+            ]
+          },
+          {
+            "id": "partie-double",
+            "title": "La partie double",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Chaque opération est enregistrée deux fois, au **débit** d'un compte et au **crédit** d'un autre, pour un même montant. Ce n'est pas une complication administrative : c'est un mécanisme de détection d'erreur.",
+                "id": "partie-double-b1"
+              },
+              {
+                "type": "code",
+                "text": "Achat de marchandises 500 000 F payé par banque :\n\n  Débit  : Achats de marchandises   500 000\n  Crédit : Banque                   500 000",
+                "id": "partie-double-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Puisque tout mouvement a une origine et une destination, la somme des débits doit toujours égaler celle des crédits. Un déséquilibre signale une erreur avec certitude — c'est la propriété qui a fait survivre ce système depuis le XVe siècle.",
+                "id": "partie-double-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les comptes d'**actif** augmentent au débit",
+                  "Les comptes de **passif** augmentent au crédit",
+                  "Les **charges** au débit, les **produits** au crédit"
+                ],
+                "id": "partie-double-b4"
+              }
+            ]
+          },
+          {
+            "id": "etats",
+            "title": "Lire un bilan et un résultat",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'actif décrit ce que l'entreprise possède et **comment l'argent est employé** ; le passif décrit d'où il vient. Les deux s'équilibrent nécessairement.",
+                "id": "etats-b1"
+              },
+              {
+                "type": "code",
+                "text": "ACTIF                        PASSIF\nImmobilisations              Capital\nStocks                       Réserves / résultat\nCréances clients             Emprunts\nTrésorerie                   Dettes fournisseurs",
+                "id": "etats-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Quelques ratios racontent l'essentiel :",
+                "id": "etats-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Marge commerciale** = ventes − coût d'achat des marchandises vendues",
+                  "**Fonds de roulement** = ressources durables − emplois durables : le matelas pour financer le cycle d'exploitation",
+                  "**Besoin en fonds de roulement** = stocks + créances − dettes fournisseurs",
+                  "**Rentabilité** = résultat / capitaux investis"
+                ],
+                "id": "etats-b4"
+              },
+              {
+                "type": "paragraph",
+                "text": "Dans l'espace OHADA, le plan comptable **SYSCOHADA** fixe la nomenclature des comptes et la présentation des états. Deux entreprises de deux pays membres produisent ainsi des états directement comparables.",
+                "id": "etats-b5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "creer-son-entreprise",
+      "title": "Créer et gérer une petite entreprise",
+      "summary": "De l'idée au premier client : valider un besoin, calculer un prix, choisir un statut et tenir la trésorerie.",
+      "domain": "Commerce",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "idee",
+            "title": "Valider l'idée avant d'investir",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La plupart des projets échouent non pas sur l'exécution mais parce que le besoin n'existait pas au prix proposé. La validation coûte peu et se fait **avant** la dépense, pas après.",
+                "id": "idee-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Décrivez le problème que vous résolvez, pour **qui** précisément",
+                  "Parlez à vingt clients potentiels — pas à vos amis, qui vous encourageront",
+                  "Demandez ce qu'ils font **aujourd'hui** pour résoudre ce problème : leur solution actuelle est votre vrai concurrent",
+                  "Cherchez un premier client payant avant de construire quoi que ce soit"
+                ],
+                "id": "idee-b2"
+              },
+              {
+                "type": "quote",
+                "text": "Un compliment n'est pas une vente. La seule validation qui compte est quelqu'un qui sort son argent.",
+                "id": "idee-b3"
+              }
+            ]
+          },
+          {
+            "id": "prix",
+            "title": "Fixer un prix et calculer son seuil",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Trois méthodes, à croiser plutôt qu'à choisir : le prix par les coûts (majorer le coût de revient), par le marché (ce que pratiquent les concurrents), par la valeur (ce que le client économise ou gagne grâce à vous).",
+                "id": "prix-b1"
+              },
+              {
+                "type": "code",
+                "text": "Coût de revient unitaire\n  matières                 1 200\n  main-d'œuvre               800\n  part des frais fixes       400\n                        --------\n                           2 400 F\n\nPrix de vente 3 500 F  ->  marge 1 100 F (31 %)",
+                "id": "prix-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'erreur la plus fréquente chez les débutants est d'oublier sa **propre rémunération** dans les coûts. Une activité qui ne paie pas celui qui la fait n'est pas rentable, elle est subventionnée par lui.",
+                "id": "prix-b3"
+              }
+            ]
+          },
+          {
+            "id": "gestion",
+            "title": "Statut, trésorerie et clients",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Au Togo, le **Centre de formalités des entreprises** permet une immatriculation en quelques jours. Le statut d'**entreprenant**, prévu par l'Acte uniforme OHADA, offre des formalités allégées aux très petites activités.",
+                "id": "gestion-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Séparez dès le premier jour le compte de l'entreprise et l'argent personnel",
+                  "Facturez avec un numéro, une date et des mentions claires — c'est ce qui rend une créance recouvrable",
+                  "Suivez la trésorerie **par semaine**, pas par mois : une entreprise meurt de manquer de liquidités, pas de faire des pertes",
+                  "Relancez les impayés tôt et poliment ; plus une créance vieillit, moins elle rentre"
+                ],
+                "id": "gestion-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un tableau de trésorerie prévisionnel sur douze semaines, tenu honnêtement, prévient la quasi-totalité des crises de liquidité. Il ne demande qu'une feuille de calcul et une demi-heure par semaine.",
+                "id": "gestion-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "introduction-au-droit",
+      "title": "Introduction au droit",
+      "summary": "Ce qu'est une règle de droit, d'où elle vient, comment elle s'applique — et comment lire un texte juridique sans se perdre.",
+      "domain": "Droit",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "regle",
+            "title": "La règle de droit",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Une règle de droit est générale, impersonnelle et **obligatoire** : son non-respect expose à une sanction organisée par l'État. C'est ce dernier trait qui la distingue d'une règle morale ou religieuse, qui peut être tout aussi contraignante socialement mais dont la sanction n'est pas étatique.",
+                "id": "regle-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Générale** : elle vise des situations, pas des personnes nommées",
+                  "**Impersonnelle** : elle s'applique à quiconque se trouve dans la situation visée",
+                  "**Obligatoire** : sa violation est sanctionnée"
+                ],
+                "id": "regle-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La grande division héritée du droit romain sépare le **droit public** — qui régit l'État et ses rapports avec les particuliers — du **droit privé**, qui régit les rapports entre particuliers. Elle détermine notamment quel juge est compétent.",
+                "id": "regle-b3"
+              }
+            ]
+          },
+          {
+            "id": "sources",
+            "title": "Les sources du droit",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Les sources sont hiérarchisées : une norme inférieure ne peut contredire une norme supérieure, et c'est cette hiérarchie qui donne sa cohérence à l'ensemble.",
+                "id": "sources-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "La **Constitution**, au sommet",
+                  "Les **traités et actes internationaux** régulièrement ratifiés",
+                  "La **loi**, votée par le Parlement",
+                  "Les **règlements** — décrets, arrêtés — qui exécutent la loi",
+                  "La **coutume**, la **jurisprudence** et la **doctrine**, à titre complémentaire"
+                ],
+                "id": "sources-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Dans l'espace OHADA, les **Actes uniformes** occupent une place particulière : ils s'appliquent directement dans les dix-sept États membres et **priment** sur le droit national contraire. Une société commerciale togolaise est donc régie par le même texte qu'une société sénégalaise ou ivoirienne.",
+                "id": "sources-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "La **coutume** garde une place réelle en droit de la famille et en matière foncière dans plusieurs États d'Afrique de l'Ouest, dans les limites fixées par la loi et par les droits fondamentaux.",
+                "id": "sources-b4"
+              }
+            ]
+          },
+          {
+            "id": "raisonnement",
+            "title": "Lire un texte et raisonner",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le raisonnement juridique classique est un **syllogisme** : une règle (majeure), des faits (mineure), une conclusion. L'essentiel du travail consiste à qualifier correctement les faits — c'est-à-dire à décider de quelle catégorie juridique ils relèvent.",
+                "id": "raisonnement-b1"
+              },
+              {
+                "type": "code",
+                "text": "Majeure   : tout dommage causé par une faute oblige à réparation\nMineure   : X a causé un dommage à Y par sa négligence\nConclusion: X doit réparer le dommage subi par Y",
+                "id": "raisonnement-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Qualifier** les faits est l'opération décisive : vol ou abus de confiance ? rupture abusive ou fin normale de contrat ?",
+                  "Identifier la **charge de la preuve** : en principe, c'est à celui qui allègue de prouver",
+                  "Vérifier les **délais** : une action prescrite est perdue quel que soit son bien-fondé"
+                ],
+                "id": "raisonnement-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "droit-du-travail-ohada",
+      "title": "Droit du travail et OHADA",
+      "summary": "Contrat de travail, obligations réciproques, rupture et règlement des litiges, dans le cadre ouest-africain.",
+      "domain": "Droit",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "contrat",
+            "title": "Le contrat de travail",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Trois éléments caractérisent un contrat de travail : une **prestation**, une **rémunération** et un **lien de subordination**. C'est le troisième qui fait la différence — l'employeur donne des instructions, contrôle l'exécution et peut sanctionner.",
+                "id": "contrat-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce critère prime sur l'intitulé. Un contrat appelé « prestation de services » mais exécuté sous subordination peut être requalifié par le juge en contrat de travail, avec les conséquences qui s'attachent à cette qualification.",
+                "id": "contrat-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Le **CDI** est la forme de droit commun, sans terme fixé",
+                  "Le **CDD** doit être écrit, motivé et limité dans le temps — à défaut il risque la requalification",
+                  "La **période d'essai** permet à chacun de rompre plus librement, dans les limites légales"
+                ],
+                "id": "contrat-b3"
+              }
+            ]
+          },
+          {
+            "id": "obligations",
+            "title": "Obligations réciproques",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le contrat crée des obligations des deux côtés, et leur inexécution ouvre des recours symétriques.",
+                "id": "obligations-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Employeur** : fournir le travail convenu, payer le salaire aux échéances, assurer la sécurité, déclarer le salarié à la sécurité sociale",
+                  "**Salarié** : exécuter le travail avec loyauté, respecter les instructions et les horaires, préserver la confidentialité"
+                ],
+                "id": "obligations-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La **déclaration à la sécurité sociale** n'est pas une formalité négociable. Un salarié non déclaré perd sa couverture en cas d'accident du travail et ses droits à retraite, alors même qu'il a travaillé — et l'employeur engage sa responsabilité.",
+                "id": "obligations-b3"
+              }
+            ]
+          },
+          {
+            "id": "rupture",
+            "title": "Rupture et litiges",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La rupture obéit à des règles de fond et de forme, et les deux comptent : un licenciement justifié au fond peut être jugé abusif pour vice de procédure.",
+                "id": "rupture-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Démission** : à l'initiative du salarié, avec préavis",
+                  "**Licenciement** : il faut un motif réel et sérieux — économique ou personnel",
+                  "**Faute lourde ou grave** : elle prive des indemnités, mais doit être établie",
+                  "**Rupture d'un commun accord** : elle doit être libre et non déguiser un licenciement"
+                ],
+                "id": "rupture-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La procédure impose en général une convocation, un entretien au cours duquel le salarié s'explique, puis une notification écrite et motivée. Le motif énoncé dans la lettre fixe les limites du débat ultérieur : on ne peut pas en invoquer un autre devant le juge.",
+                "id": "rupture-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Les litiges relèvent de l'inspection du travail, qui tente d'abord une conciliation, puis du tribunal du travail. En matière commerciale, la **CCJA** — Cour commune de justice et d'arbitrage de l'OHADA — assure une interprétation uniforme des Actes uniformes dans tous les États membres.",
+                "id": "rupture-b4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "anglais-debutant",
+      "title": "Anglais : les bases",
+      "summary": "Les structures de phrase, les temps essentiels et le vocabulaire du quotidien — de quoi tenir une conversation simple.",
+      "domain": "Langues",
+      "level": "MIDDLE_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "structure",
+            "title": "La phrase anglaise",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'anglais suit un ordre strict : **sujet – verbe – complément**. Là où le français tolère des déplacements, l'anglais les refuse souvent, et l'ordre porte à lui seul une partie du sens.",
+                "id": "structure-b1"
+              },
+              {
+                "type": "code",
+                "text": "I     eat    rice.        Je mange du riz.\nShe   reads  a book.      Elle lit un livre.\nThey  play   football.    Ils jouent au football.",
+                "id": "structure-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Trois différences qui reviennent constamment dans les copies :",
+                "id": "structure-b3"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "L'adjectif se place **avant** le nom : *a red car*, jamais *a car red*",
+                  "Le sujet ne s'omet jamais : on dit *It is raining*, pas *Is raining*",
+                  "La négation et la question passent par l'auxiliaire **do** : *I do not know*, *Do you know?*"
+                ],
+                "id": "structure-b4"
+              }
+            ]
+          },
+          {
+            "id": "temps",
+            "title": "Les temps essentiels",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Quatre temps couvrent l'essentiel de la conversation courante.",
+                "id": "temps-b1"
+              },
+              {
+                "type": "code",
+                "text": "Present simple      I work every day.      (habitude)\nPresent continuous  I am working now.      (en cours)\nPast simple         I worked yesterday.    (fini, daté)\nFuture (will/going) I will work tomorrow.  (à venir)",
+                "id": "temps-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le **present simple** prend un `-s` à la troisième personne du singulier : *he works*, *she goes*, *it rains*. C'est la faute la plus fréquente chez les francophones, parce que le français n'a pas d'équivalent audible.",
+                "id": "temps-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "La distinction simple / continu n'existe pas en français et demande un peu d'habitude : *I eat rice* signifie « j'ai l'habitude de manger du riz », *I am eating rice* signifie « je suis en train d'en manger, maintenant ».",
+                "id": "temps-b4"
+              }
+            ]
+          },
+          {
+            "id": "quotidien",
+            "title": "Se présenter et demander",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Quelques structures apprises par cœur permettent de démarrer une conversation et d'en sortir sans blocage.",
+                "id": "quotidien-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "*My name is… / I'm from Lomé, Togo. / I'm a student.*",
+                  "*How are you? — I'm fine, thank you. And you?*",
+                  "*Could you repeat, please? / Could you speak more slowly?*",
+                  "*I don't understand. / How do you say … in English?*",
+                  "*Excuse me, where is…? / How much is it?*"
+                ],
+                "id": "quotidien-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Retenez surtout les deux phrases de secours — *Could you repeat, please?* et *I don't understand* — car elles permettent de rester dans la conversation au lieu de l'interrompre. Progresser en langue tient beaucoup à cela : rester engagé malgré l'incompréhension.",
+                "id": "quotidien-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "anglais-academique",
+      "title": "Anglais académique",
+      "summary": "Lire un article scientifique, prendre des notes et écrire un résumé en anglais — les compétences qui ouvrent l'accès à la documentation.",
+      "domain": "Langues",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "lire",
+            "title": "Lire efficacement",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "On ne lit pas un article scientifique du début à la fin. Sa structure — souvent **IMRaD** : Introduction, Methods, Results, and Discussion — permet une lecture sélective, et c'est ainsi que les chercheurs eux-mêmes procèdent.",
+                "id": "lire-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Lisez le **résumé** (*abstract*) pour décider si l'article vous concerne",
+                  "Puis l'**introduction** et la **conclusion**, qui posent la question et la réponse",
+                  "Les **méthodes** seulement si vous devez évaluer la fiabilité ou reproduire",
+                  "Les **résultats** en regardant d'abord figures et tableaux"
+                ],
+                "id": "lire-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ne cherchez pas chaque mot inconnu dans le dictionnaire : essayez d'abord le sens par le contexte, et ne vérifiez que les termes qui bloquent la compréhension générale. Le vocabulaire technique d'un domaine est en réalité assez restreint et se fixe vite par répétition.",
+                "id": "lire-b3"
+              }
+            ]
+          },
+          {
+            "id": "vocabulaire",
+            "title": "Le vocabulaire de la recherche",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Certaines formulations reviennent dans tous les articles, quel que soit le domaine. Les reconnaître accélère considérablement la lecture.",
+                "id": "vocabulaire-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "*This paper argues that…* — l'auteur annonce sa thèse",
+                  "*Previous studies have shown…* — état de l'art",
+                  "*However / Nevertheless* — attention, un renversement arrive",
+                  "*These findings suggest…* — une conclusion prudente, pas une certitude",
+                  "*Further research is needed* — les limites reconnues par l'auteur"
+                ],
+                "id": "vocabulaire-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Notez la prudence systématique du ton : *suggest*, *may*, *appear to*. Ce n'est pas de la timidité, c'est une norme du discours scientifique — affirmer plus que ce que les données soutiennent est considéré comme une faute.",
+                "id": "vocabulaire-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Faux amis fréquents : *actually* signifie « en fait » et non « actuellement » ; *eventually* signifie « finalement » et non « éventuellement » ; *to control* signifie « maîtriser » plus souvent que « vérifier ».",
+                "id": "vocabulaire-b4"
+              }
+            ]
+          },
+          {
+            "id": "ecrire",
+            "title": "Écrire un résumé",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un bon résumé en anglais est court, factuel et structuré. Quatre phrases suffisent souvent, une par fonction.",
+                "id": "ecrire-b1"
+              },
+              {
+                "type": "code",
+                "text": "1. Context   : Malaria remains a leading cause of death in West Africa.\n2. Question  : This study examines whether … improves …\n3. Method    : Data were collected from 400 households in Lomé.\n4. Result    : The results show a 25 % reduction in …",
+                "id": "ecrire-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Préférez la **voix active** quand elle est naturelle : *We collected data* est plus clair que *Data were collected*",
+                  "Des phrases courtes : une idée par phrase",
+                  "Pas de mot dont vous ne maîtrisez pas l'usage — la clarté vaut mieux que l'effet",
+                  "Relisez en cherchant spécifiquement les `-s` de la troisième personne et les articles"
+                ],
+                "id": "ecrire-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "methodologie-de-la-dissertation",
+      "title": "Méthodologie : dissertation et commentaire",
+      "summary": "Analyser un sujet, construire un plan et rédiger une copie qui tient debout — la méthode plutôt que la recette.",
+      "domain": "Littérature",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "sujet",
+            "title": "Analyser le sujet",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La plus grande part des mauvaises notes vient du hors-sujet, pas du manque de connaissances. Consacrer un quart d'heure à l'analyse du sujet est le meilleur investissement possible.",
+                "id": "sujet-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Repérez les **mots-clés** et définissez-les — un mot mal défini fait dévier toute la copie",
+                  "Identifiez le **verbe de consigne** : *analyser*, *discuter*, *commenter* n'appellent pas le même travail",
+                  "Cherchez la **tension** du sujet : ce qui fait qu'on peut en débattre",
+                  "Formulez la **problématique** sous forme de question précise"
+                ],
+                "id": "sujet-b2"
+              },
+              {
+                "type": "quote",
+                "text": "Un sujet sans tension n'est pas un sujet de dissertation. S'il n'y a rien à discuter, c'est que vous l'avez mal lu.",
+                "id": "sujet-b3"
+              }
+            ]
+          },
+          {
+            "id": "plan",
+            "title": "Construire un plan",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le plan est un raisonnement, pas un rangement thématique. Chaque partie doit faire **avancer** la réponse, de sorte que l'ordre des parties ne soit pas interchangeable.",
+                "id": "plan-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Dialectique** : thèse / antithèse / synthèse — pour un sujet qui invite à discuter",
+                  "**Analytique** : constat / causes / conséquences — pour un sujet explicatif",
+                  "**Thématique** : plusieurs angles sur une même question — le plus risqué, car il glisse facilement vers le catalogue"
+                ],
+                "id": "plan-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Un test simple : si vous pouvez intervertir deux parties sans que le texte perde son sens, votre plan est une liste, pas un raisonnement.",
+                "id": "plan-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Chaque sous-partie suit le même trajet : une **idée** annoncée, un **exemple** précis, une **analyse** qui relie l'exemple à l'idée. L'exemple sans analyse ne prouve rien ; l'idée sans exemple n'est qu'une affirmation.",
+                "id": "plan-b4"
+              }
+            ]
+          },
+          {
+            "id": "rediger",
+            "title": "Rédiger",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "L'introduction se rédige en quatre temps — amorce, présentation du sujet, problématique, annonce du plan — et il vaut mieux l'écrire **après** avoir construit le plan, même si elle se lit en premier.",
+                "id": "rediger-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "La conclusion répond à la problématique, puis ouvre sur une perspective plus large. Elle n'introduit aucun argument nouveau : ce qui arrive en conclusion arrive trop tard.",
+                "id": "rediger-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Des transitions explicites entre les parties : le correcteur doit voir l'articulation",
+                  "Une idée par paragraphe, annoncée dès la première phrase",
+                  "Citations exactes et entre guillemets ; une citation approximative se remarque",
+                  "Gardez cinq minutes pour la relecture orthographique — c'est la correction la plus rentable"
+                ],
+                "id": "rediger-b3"
+              }
+            ]
+          },
+          {
+            "id": "commentaire",
+            "title": "Le commentaire de texte",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Le commentaire diffère de la dissertation : il part du texte et n'en sort pas. Il s'agit de montrer **comment** un texte produit son effet, pas de résumer ce qu'il raconte.",
+                "id": "commentaire-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Repérez le **genre**, la **situation d'énonciation**, le **registre**",
+                  "Relevez les procédés : figures de style, rythme, choix du lexique, temps verbaux",
+                  "Reliez systématiquement le procédé à son **effet** : « l'anaphore crée un martèlement qui… »",
+                  "Ne paraphrasez jamais : redire le texte en moins bien n'est pas l'analyser"
+                ],
+                "id": "commentaire-b2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "litterature-africaine-francophone",
+      "title": "Littérature africaine francophone",
+      "summary": "Des premiers textes de la négritude aux écritures contemporaines : les œuvres, les débats et ce qu'ils disent de leur époque.",
+      "domain": "Littérature",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "oralite",
+            "title": "De l'oralité à l'écrit",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Avant l'écrit colonial, la transmission littéraire passait par la parole : contes, épopées, proverbes, généalogies. Le **griot** n'était pas un amuseur mais un dépositaire — mémoire d'une lignée et d'une communauté.",
+                "id": "oralite-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'épopée de Soundiata, qui raconte la fondation de l'empire du Mali au XIIIe siècle, a été transmise oralement pendant des siècles avant d'être fixée par écrit. Sa forme porte encore les marques de l'oralité : répétitions, formules, rythme fait pour être dit.",
+                "id": "oralite-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "La **répétition** n'est pas une maladresse : elle est une technique de mémorisation",
+                  "Le **proverbe** condense un raisonnement dans une image",
+                  "Le conte assume une fonction éducative explicite"
+                ],
+                "id": "oralite-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Cette matrice orale ne disparaît pas avec l'écrit : elle passe dans le roman. Les structures narratives, les interventions du conteur et le rythme de nombreux textes africains contemporains en viennent directement.",
+                "id": "oralite-b4"
+              }
+            ]
+          },
+          {
+            "id": "negritude",
+            "title": "La négritude et ses débats",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Dans les années 1930 à Paris, Aimé Césaire, Léopold Sédar Senghor et Léon-Gontran Damas formulent la **négritude** : revendication d'une identité et d'une dignité noires contre l'assimilation coloniale.",
+                "id": "negritude-b1"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le mouvement fut immédiatement discuté, y compris — et surtout — par des auteurs africains. Le reproche principal : en affirmant une essence noire, il reprenait la catégorie même que le colonisateur avait forgée. Wole Soyinka l'a résumé d'une formule restée célèbre, selon laquelle le tigre ne proclame pas sa « tigritude ».",
+                "id": "negritude-b2"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "*Cahier d'un retour au pays natal* (1939), Aimé Césaire",
+                  "*Chants d'ombre* (1945), Léopold Sédar Senghor",
+                  "*Pigments* (1937), Léon-Gontran Damas"
+                ],
+                "id": "negritude-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce débat n'est pas clos, et c'est ce qui le rend intéressant à étudier : il pose une question toujours actuelle sur ce qu'une identité revendiquée doit à ce contre quoi elle se construit.",
+                "id": "negritude-b4"
+              }
+            ]
+          },
+          {
+            "id": "romans",
+            "title": "Le roman des indépendances",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Les années 1950-1970 voient naître un roman critique, d'abord tourné contre la colonisation, puis — et c'est le tournant — contre les pouvoirs issus des indépendances eux-mêmes.",
+                "id": "romans-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "*L'Enfant noir* (1953), Camara Laye — l'enfance guinéenne et la séparation d'avec le monde des pères",
+                  "*Une si longue lettre* (1979), Mariama Bâ — la condition des femmes, la polygamie, sous forme épistolaire",
+                  "*Les Soleils des indépendances* (1968), Ahmadou Kourouma — la désillusion politique, dans une langue française travaillée par le malinké",
+                  "*Le Devoir de violence* (1968), Yambo Ouologuem — une relecture violente et controversée de l'histoire précoloniale"
+                ],
+                "id": "romans-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Kourouma mérite une attention particulière pour la **langue**. Il ne traduit pas le malinké en français : il fait subir au français la syntaxe et les images du malinké. La langue de l'ancien colonisateur devient un matériau qu'on reforme, ce qui est une réponse littéraire au débat de la négritude.",
+                "id": "romans-b3"
+              }
+            ]
+          },
+          {
+            "id": "contemporain",
+            "title": "Écritures contemporaines",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La littérature africaine francophone actuelle est écrite depuis le continent et depuis les diasporas, et déplace ses sujets : migration, ville, mémoire, genre, rapport à la langue.",
+                "id": "contemporain-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Ken Bugul (Sénégal) — l'exil et le retour, l'écriture de soi",
+                  "Alain Mabanckou (Congo) — l'oralité, l'humour, le regard décalé",
+                  "Léonora Miano (Cameroun) — les identités afro-descendantes",
+                  "Fatou Diome (Sénégal) — la migration et ses illusions",
+                  "Sami Tchak (Togo) — le désir, la marge, le déplacement"
+                ],
+                "id": "contemporain-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une question traverse ces œuvres : pour qui écrit-on, et dans quelle langue ? Publier à Paris, écrire en français, être lu d'abord en Europe — ces conditions matérielles pèsent sur les textes, et beaucoup d'auteurs contemporains en font ouvertement un sujet plutôt qu'un impensé.",
+                "id": "contemporain-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sante-publique-et-prevention",
+      "title": "Santé publique et prévention",
+      "summary": "Raisonner à l'échelle d'une population : mesurer, prévenir, vacciner — et comprendre pourquoi la prévention est presque toujours plus efficace que le soin.",
+      "domain": "Médecine",
+      "level": "UNIVERSITY",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "mesurer",
+            "title": "Mesurer la santé d'une population",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La santé publique ne raisonne pas sur des cas mais sur des taux. Deux indicateurs qu'on confond souvent portent des informations différentes.",
+                "id": "mesurer-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "La **prévalence** : proportion de personnes atteintes à un instant donné",
+                  "L'**incidence** : nombre de nouveaux cas sur une période",
+                  "Le **taux de mortalité** : décès rapportés à la population",
+                  "La **létalité** : décès rapportés aux **malades** — pas à la population"
+                ],
+                "id": "mesurer-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Une maladie chronique bien traitée voit sa prévalence augmenter alors que la situation s'améliore : les malades vivent plus longtemps. Lire une prévalence en hausse comme une aggravation est une erreur d'interprétation classique.",
+                "id": "mesurer-b3"
+              },
+              {
+                "type": "quote",
+                "text": "Une corrélation n'est pas une causalité. Deux variables peuvent évoluer ensemble parce qu'une troisième les influence toutes les deux.",
+                "id": "mesurer-b4"
+              }
+            ]
+          },
+          {
+            "id": "prevention",
+            "title": "Les trois niveaux de prévention",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "La prévention intervient à trois moments, et son coût comme son efficacité diminuent à mesure qu'on avance dans la maladie.",
+                "id": "prevention-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Primaire** : empêcher l'apparition — vaccination, eau potable, moustiquaires, éducation",
+                  "**Secondaire** : dépister tôt, quand le traitement est encore simple",
+                  "**Tertiaire** : limiter les complications et les séquelles chez le malade"
+                ],
+                "id": "prevention-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "L'histoire la plus parlante est celle de John Snow à Londres en 1854 : en cartographiant les cas de choléra, il identifie une pompe à eau comme source de l'épidémie et la fait fermer. Il ignorait tout du vibrion cholérique — la bactérie ne serait identifiée que trente ans plus tard. L'épidémiologie a permis d'agir efficacement **avant** de comprendre le mécanisme.",
+                "id": "prevention-b3"
+              }
+            ]
+          },
+          {
+            "id": "vaccination",
+            "title": "Vaccination et immunité collective",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un vaccin protège la personne vaccinée, et au-delà d'un certain seuil de couverture il protège aussi les autres : la chaîne de transmission se rompt faute de personnes réceptives. C'est l'**immunité collective**.",
+                "id": "vaccination-b1"
+              },
+              {
+                "type": "code",
+                "text": "Seuil approximatif = 1 - 1/R₀\n\nRougeole, R₀ ≈ 15  ->  seuil ≈ 93 %\nGrippe,   R₀ ≈ 2   ->  seuil ≈ 50 %",
+                "id": "vaccination-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Le seuil dépend donc de la contagiosité. C'est pourquoi la rougeole exige une couverture très élevée et réapparaît dès qu'elle fléchit un peu — elle est l'une des maladies les plus contagieuses connues.",
+                "id": "vaccination-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "Ce mécanisme protège ceux qui **ne peuvent pas** être vaccinés : nourrissons trop jeunes, personnes immunodéprimées. La vaccination est à la fois une décision individuelle et une contribution collective, et c'est ce qui rend le débat public difficile.",
+                "id": "vaccination-b4"
+              }
+            ]
+          },
+          {
+            "id": "systemes",
+            "title": "Systèmes de santé et accès aux soins",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Un système de santé se juge sur trois dimensions à la fois : la **couverture** (qui est atteint), la **qualité** (les soins sont-ils efficaces) et la **protection financière** (se soigner ruine-t-il ?).",
+                "id": "systemes-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Les **soins de santé primaires** — centres de proximité, agents communautaires — traitent l'essentiel à faible coût",
+                  "Les **dépenses catastrophiques** de santé font basculer des ménages dans la pauvreté",
+                  "La **pénurie de personnel** est le premier facteur limitant dans de nombreux pays",
+                  "La disponibilité des **médicaments essentiels** compte plus que la technologie de pointe"
+                ],
+                "id": "systemes-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "La déclaration d'Alma-Ata (1978) a posé les soins de santé primaires comme axe central des politiques de santé. Son constat reste vérifié : un centre de santé qui fonctionne, avec du personnel formé et des médicaments disponibles, sauve plus de vies par franc dépensé qu'un équipement hospitalier coûteux.",
+                "id": "systemes-b3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "premiers-secours",
+      "title": "Premiers secours",
+      "summary": "Les gestes qui comptent dans les premières minutes : protéger, alerter, secourir. Un cours écrit ne remplace pas une formation pratique.",
+      "domain": "Médecine",
+      "level": "HIGH_SCHOOL",
+      "sourceName": "EduNova+",
+      "sourceUrl": "https://github.com/D4Ron/StudyPlatform",
+      "licence": "CC BY 4.0",
+      "content": {
+        "chapters": [
+          {
+            "id": "principes",
+            "title": "Protéger, alerter, secourir",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Trois gestes dans cet ordre, toujours. L'inversion est la cause la plus fréquente de sur-accident.",
+                "id": "principes-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Protéger** : sécuriser les lieux avant d'approcher — un secouriste blessé devient une victime de plus",
+                  "**Alerter** : appeler les secours en donnant lieu précis, nature de l'accident, nombre de victimes, état apparent",
+                  "**Secourir** : agir dans la limite de ce que l'on sait faire"
+                ],
+                "id": "principes-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Au Togo : **117** pour la police, **118** pour les pompiers, **8200** pour le SAMU. Ne raccrochez pas le premier — l'opérateur guide et pose des questions utiles.",
+                "id": "principes-b3"
+              },
+              {
+                "type": "quote",
+                "text": "Ce cours est une introduction. Les gestes de réanimation s'apprennent en présentiel, sur mannequin, auprès de la Croix-Rouge ou de la protection civile. Lire ne suffit pas à savoir faire.",
+                "id": "principes-b4"
+              }
+            ]
+          },
+          {
+            "id": "inconscience",
+            "title": "Victime inconsciente",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Deux questions dans l'ordre : la personne **répond-elle** ? **respire-t-elle** ? La réponse détermine tout le reste.",
+                "id": "inconscience-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "Parlez fort, secouez doucement l'épaule : pas de réaction, la victime est inconsciente",
+                  "Libérez les voies aériennes : basculez doucement la tête en arrière, menton relevé",
+                  "Regardez, écoutez, sentez pendant dix secondes"
+                ],
+                "id": "inconscience-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "**Elle respire** : placez-la en position latérale de sécurité, sur le côté, bouche ouverte vers le sol. Cela empêche la langue d'obstruer et les vomissements d'être inhalés. Surveillez la respiration en attendant les secours.",
+                "id": "inconscience-b3"
+              },
+              {
+                "type": "paragraph",
+                "text": "**Elle ne respire pas** : alertez immédiatement et commencez les compressions thoraciques — au centre de la poitrine, environ cent compressions par minute, en laissant la poitrine remonter entre chaque. Continuez jusqu'à l'arrivée des secours ou la reprise d'une respiration normale.",
+                "id": "inconscience-b4"
+              }
+            ]
+          },
+          {
+            "id": "urgences",
+            "title": "Situations courantes",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Quelques situations fréquentes, et le geste juste pour chacune.",
+                "id": "urgences-b1"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "**Hémorragie** : compression directe sur la plaie avec un tissu propre, sans relâcher, et allonger la victime",
+                  "**Étouffement** : cinq claques dans le dos, puis compressions abdominales si l'obstruction persiste",
+                  "**Brûlure** : arroser à l'eau tempérée pendant au moins quinze minutes, retirer bagues et vêtements non collés",
+                  "**Fracture suspectée** : immobiliser sans tenter de remettre en place, ne pas déplacer sauf danger immédiat",
+                  "**Convulsions** : écarter les objets dangereux, protéger la tête, **ne rien mettre dans la bouche**"
+                ],
+                "id": "urgences-b2"
+              },
+              {
+                "type": "paragraph",
+                "text": "Trois erreurs répandues et dangereuses : mettre de la glace directement sur une brûlure, faire boire une personne inconsciente, et déplacer un blessé du dos ou de la nuque hors d'un danger immédiat.",
+                "id": "urgences-b3"
               }
             ]
           }
