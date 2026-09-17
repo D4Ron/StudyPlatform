@@ -65,14 +65,37 @@ mobile use — a touch target has no hover, and Compose draws focus differently.
 | 4xl | `--text-4xl` | 32 | `displayMedium` |
 | 5xl | `--text-5xl` | 40 | `displayLarge` |
 
-The web had no scale before this. Twenty-three ad-hoc `rem` values — `0.72`, `0.78`,
-`0.8`, `0.82`, `0.875`, `0.9`, `0.95`, `1.1`, `1.2` — were spread across the global
-stylesheet, no two components agreeing on a size and no way to reason about the result.
-They now map onto the steps above.
+The web had no scale before this. Forty distinct ad-hoc `rem` values — `0.65`, `0.66`,
+`0.68`, `0.7`, `0.72`, `0.74`, `0.75`, `0.76`, `0.78`, `0.8`, `0.82`, `0.84`, `0.85`,
+`0.86`, `0.875`, `0.88`, `0.9`, `0.92`, `0.95` and on up — were spread across the global
+stylesheet and all fifty component stylesheets, no two components agreeing on a size and
+no way to reason about the result. All 406 declarations now name a step above.
 
-The per-component `.scss` files still carry their own literals. Converting those is the
-obvious follow-up and was left out of the first pass deliberately: it touches every
-screen at once, and there is no visual regression test to catch what it breaks.
+Most of them barely moved: 104 were already exactly on a step, 394 of 406 land within
+1px of where they were, and the largest single change is 2.4px. The twelve that moved
+more than 1px are the ones worth knowing about, because they are the ones where the
+scale made a decision rather than just renamed a number:
+
+| Was | Now | Where |
+|---|---|---|
+| 25.6px | `3xl` (28) | page and section titles — seven of them, now the same size as `headlineLarge` on mobile |
+| 24px | `2xl` (22) | the auth tagline, a KPI value, the reader title's mobile override |
+| 20.8px | `xl` (19) | two sub-headings that sat between steps |
+| 38.4px | `5xl` (40) | the catalogue hero |
+
+Two literals that were within 1px of each other — `1.25rem` and `1.3rem` — would have
+landed on different steps under a nearest-neighbour rule, and would then have rendered
+3px apart having started 0.8px apart. Clusters like that are mapped together, by what
+the elements are rather than by arithmetic.
+
+**Glyph sizing is deliberately not on the scale.** Thirty-one declarations still carry
+literals, and should: an emoji crown, a medal, the initial in an avatar circle, the big
+letter on a course cover, a wordmark. Those are artwork that happens to be a character,
+sized against the box around them. The type scale has nothing to say about how big a
+crown should be, and snapping them to it would be a regression dressed as consistency.
+
+Leading is not tokenised in the component stylesheets — 77 literal `line-height` values
+remain. Lower stakes than size, but the same job.
 
 ## Radius
 
