@@ -4,9 +4,15 @@
 `CORRIGE_5.docx` (5 August 2026) — the newest editable source, one revision ahead of
 the PDF the [review](thesis-review.md) was written against.
 
-**43 edits: 32 paragraphs changed, 11 added, none removed.** All 84 figures, every
-table, the page layout and the institutional formatting are untouched — this is the
-same document with corrections applied, not a rebuilt one.
+**43 content edits — 38 paragraphs changed, 11 added — and a layout repair pass on
+top.** All 84 figures survive. One paragraph was deleted: a duplicated cover title.
+Nothing else was lost, checked paragraph by paragraph.
+
+The document is 121 pages rendered, down from 122, having reclaimed two pages of
+blank space while gaining one of new content.
+
+`MEMOIRE_DE_SOUTENANCE_-_TCHODIE_MAGLA_CORRIGE_6_apercu.pdf` is the LibreOffice
+render used to check the work — a preview, not a deliverable.
 
 > **Refresh the table of contents in Word** (select it → F9 → *Update entire table*).
 > Two sub-headings were added and one was renamed; the TOC is a field and will not
@@ -122,6 +128,64 @@ Also fixed there: **two consecutive sub-headings both read « Authentification &
 Sécurité »**, and the body of the first was about WebSocket. It is now
 « Communication en temps réel ».
 
+## 7. Layout damage across the whole document
+
+A separate pass, once LibreOffice was available to render the document and look at
+it. None of this shows in a text diff.
+
+### A data row printing as a column heading on four pages
+
+Several tables exist as more than one `<w:tbl>` element — split at some point during
+editing. Each fragment carries its own repeating-header flag, so the fragment's first
+row, which is ordinary data, reprints at the top of every page it crosses. **"Spring
+Boot — Backend REST API — 3.2.5" appeared on four consecutive pages** as though it
+were a heading, and six other tables did the same.
+
+Seven fragments fixed, identified by what separates them from the table above:
+nothing. The rows stay where they are; only the instruction to reprint them is gone.
+The software table is now one page instead of four.
+
+### Blank paragraphs used as spacing
+
+**169 removed.** The worst was a run of **eighteen** between the supervision bullets
+and the chapter conclusion — a full page of nothing, which the page audit measured at
+372pt. Runs of three or more were collapsed to one.
+
+A further 52 were padding inside table cells. Because every cell in a row shares that
+row's height, one padded cell stretches the whole row: in the use-case table a single
+row ran half a page deep in empty colour.
+
+### Revision marks that were never accepted
+
+Four `<w:pPrChange>` records survived from earlier sessions, two attributed to
+"Utilisateur invité". They are why the first two paragraphs of the introduction
+rendered blue, bold and fenced by a change bar.
+
+Worth recording how this was nearly got wrong: those paragraphs looked like pasted
+text carrying foreign formatting, and the first attempt stripped their colour and
+weight — which changed them from blue to orange and fixed nothing, because the colour
+was never in the paragraph. Checking Word's own export of the same page settled it:
+Word renders it as ordinary black text. The formatting was never wrong; the leftover
+markup was. Removing a property-change record keeps the current formatting, which is
+what accepting the change would have done anyway.
+
+### Two version cells the text pass could not reach
+
+In the software table the product and its version are in different cells, so
+"Angular" and "19" are never adjacent in the text and no string replacement can join
+them. Found by position instead — with the complication that the figure caption used
+as the anchor also appears in the list of figures at the front, where an earlier
+attempt looked and found nothing. **Angular 19 → 20.3, Kotlin 2.0 → 2.3.21.**
+
+### Left alone, on purpose
+
+One gap remains: p. 54, where a row of the use-case table runs about 300pt deep for
+two lines of text. **It is in Word's own export of the original too**, so it predates
+this work. The cause is a vertical merge spanning a page break, and repairing it means
+restructuring the merges in a table that can only be checked here in LibreOffice — where
+Word may lay it out differently anyway. In Word: select the table, then *Layout →
+AutoFit → AutoFit to Contents*, or clear the fixed row height.
+
 ---
 
 ## Still to do, and deliberately not done
@@ -143,7 +207,18 @@ Sécurité »**, and the body of the first was about WebSocket. It is now
 ## How it was built
 
 `scratchpad/thesis/`: `unpack.py` → `merge_runs.py` → `edits.py` → `structure.py` →
-`structure2.py` → `pack.py`, checked with `diff.py`.
+`structure2.py` → `fix_layout.py` → `fix_headers.py` → `fix_cells.py` →
+`fix_versions.py` → `fix_revisions.py` → `pack.py`.
+
+Checked with `diff.py` (paragraph-level text diff), `audit_layout.py` (page gaps,
+short pages, colour and size distribution), `audit_odd.py` (blank runs, repeats),
+`audit_tables2.py` (which row of each table repeats), and by rendering to PDF and
+looking at the pages.
+
+Looking at it mattered. The text diff said the introduction was correct, and it was —
+the fault there was markup the diff cannot see. Rendering the *original* mattered
+too: it is what distinguished a defect in the document from a LibreOffice rendering
+artefact, twice.
 
 Every edit in `edits.py` declares how many times it expects to match, and nothing is
 written unless every count is exact — an anchor that has moved would otherwise miss
