@@ -141,6 +141,14 @@ public class QuizService {
         Quiz quiz = quizRepository.findById(request.getQuizId())
                 .orElseThrow(() -> ApiException.notFound("Quiz not found"));
 
+        // Quizzes are private to the student who generated them — reading one is
+        // already refused to anyone else. Submitting was not. The score that comes back
+        // is an oracle — answer one question at a time and watch it move — and the
+        // attempt was written into the owner's quiz history as if they had taken it.
+        if (!quiz.getUser().getId().equals(user.getId())) {
+            throw ApiException.forbidden("You do not have access to this quiz");
+        }
+
         JsonNode questionsNode;
         try {
             JsonNode root = objectMapper.readTree(quiz.getQuestions());

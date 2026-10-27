@@ -12,7 +12,6 @@ import com.studyplatform.study.entity.Topic;
 import com.studyplatform.core.event.LearningActivityEvent;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.exception.ApiException;
-import com.studyplatform.study.repository.DocumentRepository;
 import com.studyplatform.study.repository.StudyGuideRepository;
 import com.studyplatform.study.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,26 +30,51 @@ public class GuideService {
 
     private final StudyGuideRepository guideRepository;
     private final TopicRepository topicRepository;
-    private final DocumentRepository documentRepository;
+    private final DocumentService documentService;
     private final AiService aiService;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher eventPublisher;
 
-    @Transactional
-    public GuideResponse generate(User user, GenerateGuideRequest request) {
+    /** What a generation request is allowed to draw on, once both have been checked. */
+    public record Sources(Topic topic, Document document) {}
+
+    /**
+     * Resolves the topic and document a generation request names, refusing either one
+     * the caller could not open directly.
+     *
+     * <p>Generation reads a document in order to summarise it, so it is held to the
+     * same rule as a download. It used to look both up by id alone: anyone holding the
+     * id of another student's private upload could have it read into a guide of their
+     * own, and could attach someone else's topic to it while they were at it.
+     *
+     * <p>Public so the controller can call it before queueing the job. Checked inside
+     * the job too, but a refusal that arrives as a failed background task, seconds
+     * later, is a worse answer than a 403 on the request that caused it.
+     */
+    public Sources authorizeSources(User user, GenerateGuideRequest request) {
         Topic topic = null;
         if (request.getTopicId() != null) {
             topic = topicRepository.findById(request.getTopicId())
+                    .filter(t -> !t.isDeleted())
                     .orElseThrow(() -> ApiException.notFound("Topic not found"));
+            if (!topic.getUser().getId().equals(user.getId())) {
+                throw ApiException.forbidden("You do not own this topic");
+            }
         }
 
-        Document document = null;
-        String storageKey = null;
-        if (request.getDocumentId() != null) {
-            document = documentRepository.findById(request.getDocumentId())
-                    .orElseThrow(() -> ApiException.notFound("Document not found"));
-            storageKey = document.getStorageKey();
-        }
+        Document document = request.getDocumentId() == null
+                ? null
+                : documentService.authorizedEntity(request.getDocumentId(), user.getId());
+
+        return new Sources(topic, document);
+    }
+
+    @Transactional
+    public GuideResponse generate(User user, GenerateGuideRequest request) {
+        Sources sources = authorizeSources(user, request);
+        Topic topic = sources.topic();
+        Document document = sources.document();
+        String storageKey = document != null ? document.getStorageKey() : null;
 
         boolean broad = request.getSpecificConcept() == null || request.getSpecificConcept().isBlank();
 

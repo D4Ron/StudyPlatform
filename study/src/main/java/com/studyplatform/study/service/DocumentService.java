@@ -113,9 +113,17 @@ public class DocumentService {
         return storageService.loadAsResource(doc.getStorageKey());
     }
 
-    public Document getDocumentEntity(UUID documentId) {
-        return documentRepository.findById(documentId)
-                .orElseThrow(() -> ApiException.notFound("Document not found"));
+    /**
+     * The document itself, for another service that is about to read its contents.
+     *
+     * <p>Applies exactly the rule a download does — the uploader for a personal
+     * document, any member for a group one — because handing a document to the AI is
+     * a way of reading it. The method this replaced looked the document up by id and
+     * nothing else, so anyone holding an id could have another student's private file
+     * read and summarised into a guide of their own.
+     */
+    public Document authorizedEntity(UUID documentId, UUID userId) {
+        return findAndAuthorize(documentId, userId);
     }
 
     // ── Delete ────────────────────────────────────────────────

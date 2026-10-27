@@ -71,7 +71,12 @@ public class StatsService {
     public void logSession(User user, StudySessionRequest request) {
         Topic topic = null;
         if (request.getTopicId() != null) {
-            topic = topicRepository.findById(request.getTopicId()).orElse(null);
+            // Only the student's own, live topic. A session is still worth logging if
+            // the topic is not, so an unusable one is dropped rather than refused.
+            topic = topicRepository.findById(request.getTopicId())
+                    .filter(t -> !t.isDeleted())
+                    .filter(t -> t.getUser().getId().equals(user.getId()))
+                    .orElse(null);
         }
 
         StudySession session = StudySession.builder()

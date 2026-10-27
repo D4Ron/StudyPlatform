@@ -40,6 +40,11 @@ public class GuideController {
             @Valid @RequestBody GenerateGuideRequest request) {
 
         User user = principal.getUser();
+
+        // Refuse a document or topic the caller cannot open now, on this request,
+        // rather than as a background job that fails a few seconds later.
+        guideService.authorizeSources(user, request);
+
         JobResponse job = jobService.submit(
                 user, JobType.GUIDE_GENERATION, "Guide : " + request.getTopic(),
                 () -> {
