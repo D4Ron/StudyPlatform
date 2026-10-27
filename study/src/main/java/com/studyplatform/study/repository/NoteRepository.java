@@ -49,4 +49,8 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
     List<Note> search(@Param("authorId") UUID authorId,
                       @Param("term") String term,
                       Pageable pageable);
+
+    /** Notes shared with a group, most recently edited first, for the activity feed. */
+    List<Note> findByGroupIdAndSharedWithGroupTrueAndDeletedFalseOrderByUpdatedAtDesc(
+            UUID groupId, Pageable pageable);
 }

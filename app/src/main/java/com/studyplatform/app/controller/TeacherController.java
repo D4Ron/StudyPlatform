@@ -2,6 +2,7 @@ package com.studyplatform.app.controller;
 
 import com.studyplatform.app.dto.teacher.GroupOverview;
 import com.studyplatform.app.dto.teacher.StudentOverview;
+import com.studyplatform.app.dto.teacher.TeacherDashboard;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
 import com.studyplatform.app.service.TeacherService;
@@ -18,6 +19,12 @@ import java.util.UUID;
 public class TeacherController {
 
     private final TeacherService teacherService;
+
+    /** Every group and every student across them — what the dashboard page renders. */
+    @GetMapping("/overview")
+    public ResponseEntity<TeacherDashboard> overview(@CurrentUser UserPrincipal principal) {
+        return ResponseEntity.ok(teacherService.overview(principal.getUser()));
+    }
 
     @GetMapping("/groups")
     public ResponseEntity<List<GroupOverview>> getMyGroups(@CurrentUser UserPrincipal principal) {

@@ -78,6 +78,74 @@ public class GroupService {
         return toResponse(group, user.getId());
     }
 
+    // ── Preview by invite code ────────────────────────────────
+
+    /**
+     * The group an invite code belongs to, without joining it.
+     *
+     * <p>The web join dialog enables its button only once a preview has come back, and
+     * this endpoint did not exist — so the button never enabled and no web user could
+     * join a group by code at all. Mobile joins directly and was unaffected, which is
+     * how it went unnoticed.
+     *
+     * <p>Reveals only what joining would: the code is the credential, and anyone who
+     * holds it can become a member and see far more than this.
+     */
+    public GroupPreviewResponse preview(String inviteCode, UUID userId) {
+        StudyGroup group = groupRepository.findByInviteCode(inviteCode.trim().toUpperCase())
+                .orElseThrow(() -> ApiException.notFound("Invalid invite code"));
+
+        return GroupPreviewResponse.builder()
+                .id(group.getId())
+                .name(group.getName())
+                .description(group.getDescription())
+                .memberCount(memberRepository.countByGroupId(group.getId()))
+                .alreadyMember(memberRepository.existsByUserIdAndGroupId(userId, group.getId()))
+                .build();
+    }
+
+    // ── Add a member by e-mail (admin only) ───────────────────
+
+    /**
+     * Adds an existing, verified account to the group.
+     *
+     * <p>Verified only, for the reason invite codes are honoured at verification rather
+     * than registration: an unconfirmed address may not belong to the person who typed
+     * it, and must not appear in somebody else's group.
+     *
+     * <p>Messages are French because the web client shows them as-is.
+     */
+    @Transactional
+    public GroupMemberResponse addMemberByEmail(UUID groupId, String email, UUID requesterId) {
+        GroupMember requester = requireMembership(requesterId, groupId);
+        if (requester.getRole() != GroupRole.ADMIN) {
+            throw ApiException.forbidden(
+                    "Seuls les administrateurs du groupe peuvent ajouter des membres.");
+        }
+
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
+                .filter(User::isEmailVerified)
+                .orElseThrow(() -> ApiException.notFound(
+                        "Aucun compte EduNova+ vérifié n'utilise cette adresse. "
+                                + "Partagez plutôt le code d'invitation du groupe."));
+
+        if (memberRepository.existsByUserIdAndGroupId(user.getId(), groupId)) {
+            throw ApiException.conflict("Cette personne fait déjà partie du groupe.");
+        }
+
+        StudyGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> ApiException.notFound("Group not found"));
+
+        GroupMember membership = memberRepository.save(GroupMember.builder()
+                .user(user)
+                .group(group)
+                .role(GroupRole.MEMBER)
+                .build());
+
+        log.info("User {} added to group {} by admin {}", user.getId(), groupId, requesterId);
+        return toMemberResponse(membership);
+    }
+
     // ── Leave group ───────────────────────────────────────────
 
     @Transactional

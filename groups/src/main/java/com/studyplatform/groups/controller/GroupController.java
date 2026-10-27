@@ -3,6 +3,8 @@ package com.studyplatform.groups.controller;
 import com.studyplatform.groups.dto.group.*;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
+import com.studyplatform.core.service.GroupActivityService;
+import com.studyplatform.core.spi.GroupActivitySource;
 import com.studyplatform.groups.service.GroupService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.util.UUID;
 public class GroupController {
 
     private final GroupService groupService;
+    private final GroupActivityService groupActivityService;
 
     @PostMapping
     public ResponseEntity<GroupResponse> create(
@@ -34,6 +37,14 @@ public class GroupController {
             @CurrentUser UserPrincipal principal,
             @Valid @RequestBody JoinGroupRequest request) {
         return ResponseEntity.ok(groupService.join(principal.getUser(), request));
+    }
+
+    /** The group an invite code opens, so the student can confirm before joining. */
+    @PostMapping("/preview")
+    public ResponseEntity<GroupPreviewResponse> preview(
+            @CurrentUser UserPrincipal principal,
+            @Valid @RequestBody JoinGroupRequest request) {
+        return ResponseEntity.ok(groupService.preview(request.getInviteCode(), principal.getId()));
     }
 
     @GetMapping
@@ -56,7 +67,25 @@ public class GroupController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Sessions, chat, arrivals, shared notes and documents — newest first. */
+    @GetMapping("/{groupId}/activity")
+    public ResponseEntity<List<GroupActivitySource.GroupActivity>> activity(
+            @CurrentUser UserPrincipal principal,
+            @PathVariable UUID groupId,
+            @RequestParam(defaultValue = "30") int limit) {
+        return ResponseEntity.ok(groupActivityService.forGroup(principal.getId(), groupId, limit));
+    }
+
     // ── Member management ─────────────────────────────────────
+
+    @PostMapping("/{groupId}/members")
+    public ResponseEntity<GroupMemberResponse> addMember(
+            @CurrentUser UserPrincipal principal,
+            @PathVariable UUID groupId,
+            @Valid @RequestBody AddMemberRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(groupService.addMemberByEmail(groupId, request.getEmail(), principal.getId()));
+    }
 
     @GetMapping("/{groupId}/members")
     public ResponseEntity<List<GroupMemberResponse>> listMembers(
