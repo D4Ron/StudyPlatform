@@ -2,12 +2,12 @@ package com.studyplatform.ai;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.studyplatform.core.exception.ApiException;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -51,8 +51,8 @@ public class ClaudeClient {
      */
     public String chat(String systemPrompt, String userMessage, int tokens) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw ApiException.badRequest(
-                    "Claude API key is not configured. Set app.claude.api-key in application.properties");
+            log.warn("Claude called without app.claude.api-key set");
+            throw new AiUnavailableException(AiUnavailableException.Reason.NOT_CONFIGURED);
         }
 
         HttpHeaders headers = new HttpHeaders();
@@ -77,16 +77,27 @@ public class ClaudeClient {
 
             if (response.getBody() == null || response.getBody().getContent() == null
                     || response.getBody().getContent().isEmpty()) {
-                throw ApiException.badRequest("Empty response from Claude API");
+                log.warn("Claude returned an empty response");
+                throw new AiUnavailableException(AiUnavailableException.Reason.BUSY);
             }
 
             String text = response.getBody().getContent().get(0).getText();
             log.info("Claude response received — {} chars", text.length());
             return text;
 
+        } catch (HttpStatusCodeException e) {
+            // The provider answered. What it said decides whether retrying can help.
+            var reason = AiUnavailableException.classify(e.getStatusCode(), e.getResponseBodyAsString());
+            log.error("Claude API call failed ({}): {} {}", reason, e.getStatusCode(),
+                    e.getResponseBodyAsString());
+            throw new AiUnavailableException(reason);
+
         } catch (RestClientException e) {
-            log.error("Claude API call failed: {}", e.getMessage());
-            throw ApiException.badRequest("AI service unavailable. Please try again later.");
+            // No answer at all: DNS, refused connection, timeout. That is this server's
+            // link to the provider, not the student's — which is why nothing here may
+            // tell them to check their own connection.
+            log.error("Claude API unreachable: {}", e.getMessage());
+            throw new AiUnavailableException(AiUnavailableException.Reason.UNREACHABLE);
         }
     }
 

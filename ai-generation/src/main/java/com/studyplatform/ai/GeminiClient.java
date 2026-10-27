@@ -3,12 +3,12 @@ package com.studyplatform.ai;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.studyplatform.core.exception.ApiException;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -50,8 +50,8 @@ public class GeminiClient {
 
     public String chat(String systemPrompt, String userMessage, int maxTokens) {
         if (!isConfigured()) {
-            throw ApiException.badRequest(
-                    "Gemini is not configured. Set app.gemini.api-key to use it.");
+            log.warn("Gemini called without app.gemini.api-key set");
+            throw new AiUnavailableException(AiUnavailableException.Reason.NOT_CONFIGURED);
         }
 
         HttpHeaders headers = new HttpHeaders();
@@ -74,23 +74,37 @@ public class GeminiClient {
 
             GeminiResponse body = response.getBody();
             if (body == null || body.getCandidates() == null || body.getCandidates().isEmpty()) {
-                throw ApiException.badRequest("Empty response from Gemini");
+                log.warn("Gemini returned no candidates");
+                throw new AiUnavailableException(AiUnavailableException.Reason.BUSY);
             }
 
             Content content = body.getCandidates().get(0).getContent();
             if (content == null || content.getParts() == null || content.getParts().isEmpty()) {
-                // A candidate with no parts usually means the safety filter blocked it.
-                throw ApiException.badRequest("Gemini returned no usable content");
+                // A candidate with no parts usually means the safety filter blocked it —
+                // a property of this request, so rewording it is what helps.
+                log.warn("Gemini returned a candidate with no content");
+                throw new AiUnavailableException(AiUnavailableException.Reason.REJECTED);
             }
 
             String text = content.getParts().get(0).getText();
             log.info("Gemini response received — {} chars", text == null ? 0 : text.length());
             return text;
 
+        } catch (HttpStatusCodeException e) {
+            // Status and body only. The URL carries the API key, so it must never reach
+            // a log or a client — and an HTTP error's message does not include it.
+            var reason = AiUnavailableException.classify(e.getStatusCode(), e.getResponseBodyAsString());
+            log.error("Gemini call failed ({}): {} {}", reason, e.getStatusCode(),
+                    e.getResponseBodyAsString());
+            throw new AiUnavailableException(reason);
+
         } catch (RestClientException e) {
-            // The URL carries the API key, so it must never reach a log or a client.
-            log.error("Gemini call failed: {}", e.getMessage());
-            throw ApiException.badRequest("AI service unavailable. Please try again later.");
+            // Not e.getMessage(): for an I/O failure Spring writes the request URL into
+            // it — "I/O error on POST request for https://…?key=…" — which is exactly the
+            // key this method promises never to log. The exception type is enough to
+            // tell a timeout from a refused connection.
+            log.error("Gemini unreachable: {}", e.getClass().getSimpleName());
+            throw new AiUnavailableException(AiUnavailableException.Reason.UNREACHABLE);
         }
     }
 

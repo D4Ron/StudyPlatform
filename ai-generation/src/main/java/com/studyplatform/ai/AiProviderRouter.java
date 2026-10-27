@@ -96,17 +96,21 @@ public class AiProviderRouter implements AiProvider {
         List<AiProvider> candidates = order();
 
         if (candidates.isEmpty()) {
-            throw ApiException.badRequest(
-                    "AI generation is unavailable — no provider is configured.");
+            log.warn("AI generation requested with no provider configured");
+            throw new AiUnavailableException(AiUnavailableException.Reason.NOT_CONFIGURED);
         }
 
         ApiException lastFailure = null;
+        ApiException transientFailure = null;
 
         for (AiProvider provider : candidates) {
             try {
                 return provider.complete(systemPrompt, userMessage, maxTokens);
             } catch (ApiException e) {
                 lastFailure = e;
+                if (e instanceof AiUnavailableException ai && ai.getReason().isTransient()) {
+                    transientFailure = e;
+                }
                 log.warn("Provider '{}' failed: {}", provider.name(), e.getMessage());
                 if (!failoverEnabled) {
                     throw e;
@@ -114,9 +118,15 @@ public class AiProviderRouter implements AiProvider {
             }
         }
 
+        // When every provider failed, the useful thing to report is whether trying
+        // again is worth it. One busy provider among exhausted ones means it may be,
+        // so that failure is the one shown rather than whichever happened to be last.
         log.error("Every configured AI provider failed");
+        if (transientFailure != null) {
+            throw transientFailure;
+        }
         throw lastFailure != null ? lastFailure
-                : ApiException.badRequest("AI service unavailable. Please try again later.");
+                : new AiUnavailableException(AiUnavailableException.Reason.UNREACHABLE);
     }
 
     /** The preferred provider first, then the rest — configured ones only. */

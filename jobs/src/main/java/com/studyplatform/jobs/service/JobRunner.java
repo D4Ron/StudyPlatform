@@ -45,7 +45,8 @@ public class JobRunner {
             // message that leaks no provider or stack information.
             log.error("Job {} failed", jobId, e);
             jobStore.markFailed(jobId,
-                    "Something went wrong while generating this. Please try again.");
+                    "La génération n'a pas abouti à cause d'une erreur interne. "
+                            + "Réessayez dans un instant.");
         }
     }
 }

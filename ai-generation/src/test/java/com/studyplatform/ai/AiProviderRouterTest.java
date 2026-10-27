@@ -129,8 +129,37 @@ class AiProviderRouterTest {
 
         assertThat(router.isConfigured()).isFalse();
         assertThatThrownBy(() -> router.complete("system", "user", 100))
-                .isInstanceOf(ApiException.class)
-                .hasMessageContaining("no provider is configured");
+                .isInstanceOfSatisfying(AiUnavailableException.class, e ->
+                        assertThat(e.getReason())
+                                .as("permanent until an administrator acts, so not worth retrying")
+                                .isEqualTo(AiUnavailableException.Reason.NOT_CONFIGURED));
+    }
+
+    @Test
+    @DisplayName("when every provider fails, a transient failure is the one reported")
+    void transientFailureWinsOverPermanentOne() {
+        AiProvider busyFirst = new AiProvider() {
+            public String name() { return "claude"; }
+            public boolean isConfigured() { return true; }
+            public String complete(String s, String u, int t) {
+                throw new AiUnavailableException(AiUnavailableException.Reason.BUSY);
+            }
+        };
+        AiProvider exhaustedLast = new AiProvider() {
+            public String name() { return "gemini"; }
+            public boolean isConfigured() { return true; }
+            public String complete(String s, String u, int t) {
+                throw new AiUnavailableException(AiUnavailableException.Reason.QUOTA_EXHAUSTED);
+            }
+        };
+
+        AiProviderRouter router = router("claude", true, busyFirst, exhaustedLast);
+
+        // The busy provider failed first and the exhausted one last. Reporting the last
+        // would tell students not to retry, when one of the two may well answer shortly.
+        assertThatThrownBy(() -> router.complete("system", "user", 100))
+                .isInstanceOfSatisfying(AiUnavailableException.class, e ->
+                        assertThat(e.getReason()).isEqualTo(AiUnavailableException.Reason.BUSY));
     }
 
     @Test
