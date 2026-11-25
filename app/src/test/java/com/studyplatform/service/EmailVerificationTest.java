@@ -4,6 +4,7 @@ import com.studyplatform.core.dto.auth.*;
 import com.studyplatform.core.entity.EmailOtp;
 import com.studyplatform.core.entity.User;
 import com.studyplatform.core.enums.AccountType;
+import com.studyplatform.core.enums.OtpPurpose;
 import com.studyplatform.core.enums.EducationLevel;
 import com.studyplatform.core.enums.RegistrationMode;
 import com.studyplatform.core.exception.ApiException;
@@ -126,7 +127,7 @@ class EmailVerificationTest extends AbstractIntegrationTest {
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("invalid or has expired");
 
-        assertThat(otpRepository.findActiveByEmail(address, Instant.now()).orElseThrow()
+        assertThat(otpRepository.findActiveByEmail(address, OtpPurpose.VERIFY_EMAIL, Instant.now()).orElseThrow()
                 .getAttempts()).isEqualTo(1);
     }
 
@@ -182,7 +183,7 @@ class EmailVerificationTest extends AbstractIntegrationTest {
         authService.register(registration());
         String code = email.latestCodeFor(address);
 
-        EmailOtp otp = otpRepository.findActiveByEmail(address, Instant.now()).orElseThrow();
+        EmailOtp otp = otpRepository.findActiveByEmail(address, OtpPurpose.VERIFY_EMAIL, Instant.now()).orElseThrow();
         otp.setExpiresAt(Instant.now().minusSeconds(1));
         otpRepository.save(otp);
 
@@ -195,7 +196,7 @@ class EmailVerificationTest extends AbstractIntegrationTest {
         authService.register(registration());
         String code = email.latestCodeFor(address);
 
-        EmailOtp stored = otpRepository.findActiveByEmail(address, Instant.now()).orElseThrow();
+        EmailOtp stored = otpRepository.findActiveByEmail(address, OtpPurpose.VERIFY_EMAIL, Instant.now()).orElseThrow();
 
         assertThat(stored.getCodeHash())
                 .as("a database leak must not hand out live verification codes")

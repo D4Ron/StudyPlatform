@@ -2,10 +2,12 @@ package com.studyplatform.core.service;
 
 import com.studyplatform.core.dto.auth.*;
 import com.studyplatform.core.entity.User;
+import com.studyplatform.core.enums.OtpPurpose;
 import com.studyplatform.core.event.UserEmailVerifiedEvent;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.core.repository.UserRepository;
 import com.studyplatform.core.security.JwtTokenProvider;
+import com.studyplatform.core.security.SessionValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +29,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final OtpService otpService;
     private final ApplicationEventPublisher eventPublisher;
+    private final SessionValidator sessions;
 
     /**
      * Creates an <em>unverified</em> account and emails a confirmation code.
@@ -162,32 +165,95 @@ public class AuthService {
     }
 
     public AuthResponse refreshToken(RefreshTokenRequest request) {
-        String refreshToken = request.getRefreshToken();
-
-        if (!tokenProvider.validateToken(refreshToken)) {
-            throw ApiException.unauthorized("Invalid or expired refresh token");
-        }
-
-        if (!"refresh".equals(tokenProvider.getTokenType(refreshToken))) {
-            throw ApiException.unauthorized("Token is not a refresh token");
-        }
-
-        String email = tokenProvider.getEmailFromToken(refreshToken);
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> ApiException.unauthorized("User not found"));
+        // Same rule as every other way in: a refresh token issued before the password
+        // last changed, or for an account since deleted, no longer mints sessions.
+        User user = sessions.resolve(request.getRefreshToken(), SessionValidator.REFRESH)
+                .orElseThrow(() -> ApiException.unauthorized("Invalid or expired refresh token"));
 
         return buildAuthResponse(user);
     }
 
+    /**
+     * Sends a reset code, if there is an account to send one to — and says nothing either way.
+     *
+     * <p>This used to throw "No account found with this email" while the endpoint above
+     * it replied "If an account with this email exists…": the wording was the
+     * enumeration-safe one, the behaviour was not, and anyone could test which addresses
+     * were registered. Every outcome now returns normally, including the hourly limit,
+     * which only ever triggers for a real account and would otherwise give it away.
+     *
+     * <p>Only verified accounts get a code. An unverified one has never proven the
+     * address is theirs, and logging in to it already re-sends its verification code.
+     */
+    @Transactional
     public void requestPasswordReset(PasswordResetRequest request) {
-        // For now, just verify the email exists.
-        // In production: generate a reset token, store it with expiry,
-        // and send an email with a reset link.
-        userRepository.findByEmail(request.getEmail().toLowerCase().trim())
-                .orElseThrow(() -> ApiException.notFound("No account found with this email"));
+        String email = request.getEmail().toLowerCase().trim();
+        userRepository.findByEmail(email)
+                .filter(User::isEmailVerified)
+                .filter(u -> !u.isDeleted())
+                .ifPresentOrElse(user -> {
+                    try {
+                        otpService.issue(user, OtpPurpose.RESET_PASSWORD);
+                    } catch (ApiException e) {
+                        log.warn("Password reset for {} not sent: {}", email, e.getMessage());
+                    }
+                }, () -> log.info("Password reset requested for an address with no usable account"));
+    }
 
-        log.info("Password reset requested for: {}", request.getEmail());
-        // TODO: Implement email sending with reset token
+    /**
+     * Sets a new password with the code from the reset e-mail, and signs the user in.
+     *
+     * <p>Every session the account had is ended: a reset is often what someone does
+     * after their password was taken, and leaving the thief's session open would make
+     * it pointless. The session returned here is issued after the revocation, so it is
+     * the one that survives.
+     */
+    @Transactional
+    public AuthResponse confirmPasswordReset(PasswordResetConfirmRequest request) {
+        String email = request.getEmail().toLowerCase().trim();
+
+        // An unknown address fails exactly like a wrong code, so this endpoint reveals
+        // no more than the request one does.
+        User user = userRepository.findByEmail(email)
+                .filter(u -> !u.isDeleted())
+                .orElseThrow(() -> ApiException.badRequest("That code is invalid or has expired."));
+
+        otpService.verify(email, request.getCode().trim(), OtpPurpose.RESET_PASSWORD);
+
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.revokeSessions();
+        userRepository.save(user);
+
+        log.info("Password reset completed for {}", email);
+        return buildAuthResponse(user);
+    }
+
+    /**
+     * Changes the password of a signed-in user who can prove the current one.
+     *
+     * <p>Other devices are signed out; this one gets a fresh session back so the person
+     * who just changed their password is not the one locked out by it.
+     */
+    @Transactional
+    public AuthResponse changePassword(User user, ChangePasswordRequest request) {
+        User current = userRepository.findById(user.getId())
+                .orElseThrow(() -> ApiException.unauthorized("Session expired"));
+
+        if (current.getPasswordHash() == null) {
+            throw ApiException.badRequest(
+                    "Ce compte a été créé avec Google et n'a pas encore de mot de passe. "
+                            + "Utilisez « Mot de passe oublié » pour en définir un.");
+        }
+        if (!passwordEncoder.matches(request.getCurrentPassword(), current.getPasswordHash())) {
+            throw ApiException.badRequest("Le mot de passe actuel est incorrect.");
+        }
+
+        current.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        current.revokeSessions();
+        userRepository.save(current);
+
+        log.info("Password changed for {}", current.getEmail());
+        return buildAuthResponse(current);
     }
 
     private AuthResponse buildAuthResponse(User user) {

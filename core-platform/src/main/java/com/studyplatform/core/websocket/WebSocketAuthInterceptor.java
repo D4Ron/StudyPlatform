@@ -1,7 +1,6 @@
 package com.studyplatform.core.websocket;
 
-import com.studyplatform.core.security.JwtTokenProvider;
-import com.studyplatform.core.security.UserDetailsServiceImpl;
+import com.studyplatform.core.security.SessionValidator;
 import com.studyplatform.core.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,8 +44,7 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
     private static final Pattern USER_SCOPED_TOPIC =
             Pattern.compile("^/topic/(?:notifications|jobs)/([0-9a-fA-F-]{36})$");
 
-    private final JwtTokenProvider tokenProvider;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final SessionValidator sessions;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -69,19 +67,19 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
     private void authenticate(StompHeaderAccessor accessor) {
         String token = bearerToken(accessor);
 
-        if (token == null || !tokenProvider.validateToken(token)) {
-            // Refused outright rather than downgraded to anonymous: a connection that
-            // silently loses its identity would fail later in confusing ways.
-            throw new IllegalArgumentException("A valid access token is required to connect.");
-        }
-
-        String email = tokenProvider.getEmailFromToken(token);
-        UserPrincipal principal = (UserPrincipal) userDetailsService.loadUserByUsername(email);
+        // Same rule as HTTP: an access token, still honoured. Before, any validly
+        // signed token was accepted here — a week-long refresh token included.
+        UserPrincipal principal = sessions.resolve(token, SessionValidator.ACCESS)
+                .map(UserPrincipal::new)
+                // Refused outright rather than downgraded to anonymous: a connection that
+                // silently loses its identity would fail later in confusing ways.
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "A valid access token is required to connect."));
 
         accessor.setUser(new UsernamePasswordAuthenticationToken(
                 principal, null, principal.getAuthorities()));
 
-        log.debug("WebSocket authenticated for {}", email);
+        log.debug("WebSocket authenticated for {}", principal.getId());
     }
 
     private void authoriseSubscription(StompHeaderAccessor accessor) {

@@ -5,12 +5,18 @@ import java.util.Arrays;
 import com.studyplatform.core.security.CurrentUser;
 import com.studyplatform.core.security.UserPrincipal;
 import com.studyplatform.core.service.UserProfileService;
+import com.studyplatform.core.service.AuthService;
+import com.studyplatform.core.service.AccountDeletionService;
+import com.studyplatform.core.dto.auth.AuthResponse;
+import com.studyplatform.core.dto.auth.ChangePasswordRequest;
 import jakarta.validation.Valid;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +33,8 @@ import java.util.UUID;
 public class UserController {
 
     private final UserProfileService userProfileService;
+    private final AuthService authService;
+    private final AccountDeletionService accountDeletionService;
 
     @GetMapping("/me")
     public ResponseEntity<UserProfile> getCurrentUser(@CurrentUser UserPrincipal principal) {
@@ -63,6 +71,24 @@ public class UserController {
      * <p>A patch, not a put: every field is optional and a null one is left alone, so a
      * client that only knows about some of them cannot blank the rest.
      */
+    /**
+     * Changes the password. Other devices are signed out; this one receives a fresh
+     * session in the response, so the client must store it in place of the old one.
+     */
+    @PostMapping("/me/password")
+    public ResponseEntity<AuthResponse> changePassword(
+            @CurrentUser UserPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(authService.changePassword(principal.getUser(), request));
+    }
+
+    /** Deletes the account. See {@link AccountDeletionService} for what goes and what stays. */
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@CurrentUser UserPrincipal principal) {
+        accountDeletionService.delete(principal.getUser());
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/me")
     public ResponseEntity<UserProfile> updateCurrentUser(
             @CurrentUser UserPrincipal principal,

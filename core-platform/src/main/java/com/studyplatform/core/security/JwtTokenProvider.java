@@ -144,6 +144,11 @@ public class JwtTokenProvider {
         return getClaims(token).get("type", String.class);
     }
 
+    public java.time.Instant getIssuedAt(String token) {
+        java.util.Date issued = getClaims(token).getIssuedAt();
+        return issued == null ? java.time.Instant.EPOCH : issued.toInstant();
+    }
+
     public boolean validateToken(String token) {
         try {
             getClaims(token);

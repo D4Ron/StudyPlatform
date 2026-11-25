@@ -2,6 +2,7 @@ package com.studyplatform.core.service;
 
 import com.studyplatform.core.entity.EmailOtp;
 import com.studyplatform.core.entity.User;
+import com.studyplatform.core.enums.OtpPurpose;
 import com.studyplatform.core.exception.ApiException;
 import com.studyplatform.core.notification.EmailSender;
 import com.studyplatform.core.repository.EmailOtpRepository;
@@ -64,6 +65,17 @@ public class OtpService {
      */
     @Transactional
     public void issue(User user) {
+        issue(user, OtpPurpose.VERIFY_EMAIL);
+    }
+
+    /**
+     * Issues a code for one purpose. Codes are scoped to their purpose, so a reset code
+     * cannot confirm an address, and asking for a reset does not cancel a verification
+     * code still on its way. The hourly send limit is shared across purposes, because
+     * what it protects against is mail sent to one inbox.
+     */
+    @Transactional
+    public void issue(User user, OtpPurpose purpose) {
         String email = user.getEmail();
         Instant now = Instant.now();
 
@@ -75,7 +87,7 @@ public class OtpService {
 
         // A newly issued code must invalidate its predecessors, or every code ever
         // sent stays valid until its own expiry.
-        otpRepository.consumeAllForEmail(email, now);
+        otpRepository.consumeAllForEmail(email, purpose, now);
 
         String code = generateCode();
 
@@ -84,10 +96,17 @@ public class OtpService {
                 .email(email)
                 .codeHash(hash(code))
                 .expiresAt(now.plus(Duration.ofMinutes(ttlMinutes)))
+                .purpose(purpose)
                 .build());
 
-        emailSender.send(email, "Votre code de vérification EduNova+", body(user, code));
-        log.info("Verification code issued for {}", email);
+        if (purpose == OtpPurpose.RESET_PASSWORD) {
+            emailSender.send(email, "Réinitialisation de votre mot de passe EduNova+",
+                    resetBody(user, code));
+            log.info("Password reset code issued for {}", email);
+        } else {
+            emailSender.send(email, "Votre code de vérification EduNova+", body(user, code));
+            log.info("Verification code issued for {}", email);
+        }
     }
 
     /**
@@ -99,9 +118,15 @@ public class OtpService {
      */
     @Transactional
     public void verify(String email, String submittedCode) {
+        verify(email, submittedCode, OtpPurpose.VERIFY_EMAIL);
+    }
+
+    /** Checks a code issued for {@code purpose}. A code issued for anything else never matches. */
+    @Transactional
+    public void verify(String email, String submittedCode, OtpPurpose purpose) {
         Instant now = Instant.now();
 
-        EmailOtp otp = otpRepository.findActiveByEmail(email, now)
+        EmailOtp otp = otpRepository.findActiveByEmail(email, purpose, now)
                 .orElseThrow(OtpService::invalidCode);
 
         // Both failure paths below throw, which rolls this transaction back. The
@@ -156,6 +181,24 @@ public class OtpService {
         return MessageDigest.isEqual(
                 a.getBytes(StandardCharsets.UTF_8),
                 b.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String resetBody(User user, String code) {
+        return """
+                Bonjour %s,
+
+                Vous avez demandé à réinitialiser votre mot de passe EduNova+.
+                Votre code est :
+
+                    %s
+
+                Ce code expire dans %d minutes.
+
+                Si vous n'êtes pas à l'origine de cette demande, ignorez ce message :
+                votre mot de passe actuel reste valable.
+
+                — L'équipe EduNova+
+                """.formatted(user.getFirstName(), code, ttlMinutes);
     }
 
     private String body(User user, String code) {

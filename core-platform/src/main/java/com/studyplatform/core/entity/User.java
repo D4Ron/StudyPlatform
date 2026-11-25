@@ -90,7 +90,35 @@ public class User {
     @UpdateTimestamp
     private Instant updatedAt;
 
+    /**
+     * Sessions issued before this instant are no longer honoured.
+     *
+     * <p>Access tokens are stateless and last a day, refresh tokens a week, so without
+     * this a changed password changed nothing about who was signed in: an old or stolen
+     * session kept working for up to seven days after the password that issued it.
+     */
+    private Instant credentialsChangedAt;
+
+    /** Set when the account was deleted; the row remains, stripped, so shared work keeps an author. */
+    private Instant deletedAt;
+
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
+    /**
+     * Ends every session issued until now.
+     *
+     * <p>Truncated to the second because that is the precision a JWT's issued-at claim
+     * carries. A token issued in the same second as the revocation therefore survives it
+     * — which is what lets the request that changed the password hand back a fresh
+     * session that works.
+     */
+    public void revokeSessions() {
+        this.credentialsChangedAt = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     }
 }

@@ -107,6 +107,14 @@ public class AuthController {
             @Valid @RequestBody PasswordResetRequest request) {
         authService.requestPasswordReset(request);
         return ResponseEntity.ok(Map.of(
-                "message", "If an account with this email exists, a reset link has been sent"));
+                "message", "Si un compte vérifié utilise cette adresse, un code de "
+                        + "réinitialisation vient de lui être envoyé."));
+    }
+
+    /** The code from the reset e-mail and a new password; answers with a fresh session. */
+    @PostMapping("/reset-password/confirm")
+    public ResponseEntity<AuthResponse> confirmPasswordReset(
+            @Valid @RequestBody PasswordResetConfirmRequest request) {
+        return ResponseEntity.ok(authService.confirmPasswordReset(request));
     }
 }

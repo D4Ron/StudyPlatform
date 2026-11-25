@@ -47,6 +47,12 @@ public class EmailOtp {
     @Builder.Default
     private int attempts = 0;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private com.studyplatform.core.enums.OtpPurpose purpose =
+            com.studyplatform.core.enums.OtpPurpose.VERIFY_EMAIL;
+
     @CreationTimestamp
     @Column(updatable = false)
     private Instant createdAt;

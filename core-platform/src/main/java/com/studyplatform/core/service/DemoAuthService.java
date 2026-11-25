@@ -48,7 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DemoAuthService {
 
     /** Fixed, and on a reserved TLD so it can never collide with a real address. */
-    private static final String DEMO_EMAIL = "demo@edunova.invalid";
+    public static final String DEMO_EMAIL = "demo@edunova.invalid";
 
     private final UserRepository userRepository;
     private final JwtTokenProvider tokenProvider;
