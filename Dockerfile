@@ -42,4 +42,7 @@ WORKDIR /app
 COPY --from=build /build/app/target/study-platform.jar app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-Xms256m", "-Xmx512m", "-jar", "app.jar"]
+# Heap as a share of the container's memory, overridable per host with JAVA_OPTS.
+# A fixed -Xmx512m left no room for anything else on a 512 MB instance.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

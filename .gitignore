@@ -35,6 +35,7 @@ Thumbs.db
 
 ### Env ###
 .env
+.env.*
 *.log
 # Random JWT signing key generated when JWT_SECRET is unset, i.e. on a development
 # machine. Per-machine by design — committing it would defeat the point.
