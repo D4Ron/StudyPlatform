@@ -5,10 +5,32 @@ WORKDIR /build
 # changes: editing a Java file then costs a recompile, not a full re-download.
 COPY pom.xml .
 COPY core-platform/pom.xml core-platform/
+COPY ai-generation/pom.xml ai-generation/
+COPY jobs/pom.xml jobs/
+COPY notifications/pom.xml notifications/
+COPY gamification/pom.xml gamification/
+COPY content/pom.xml content/
+COPY assessment/pom.xml assessment/
+COPY groups/pom.xml groups/
+COPY study/pom.xml study/
+COPY tournaments/pom.xml tournaments/
 COPY app/pom.xml app/
-RUN mvn -B -q dependency:go-offline
+# Best effort: the modules depend on each other, and go-offline cannot resolve a
+# sibling that has not been built yet. The real build below fetches whatever is left.
+RUN mvn -B -q dependency:go-offline -DexcludeGroupIds=com.studyplatform || true
 
+# Every module the parent POM lists must be here, or the reactor build fails. This
+# listed two of eleven for a while, so no deploy of the modular code could build.
 COPY core-platform/src core-platform/src
+COPY ai-generation/src ai-generation/src
+COPY jobs/src jobs/src
+COPY notifications/src notifications/src
+COPY gamification/src gamification/src
+COPY content/src content/src
+COPY assessment/src assessment/src
+COPY groups/src groups/src
+COPY study/src study/src
+COPY tournaments/src tournaments/src
 COPY app/src app/src
 RUN mvn -B clean package -DskipTests
 

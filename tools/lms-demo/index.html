@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSC 360 — EduNova+ dans le cours (démonstration)</title>
+  <!--
+    A local stand-in for a course page on the school's Moodle (Edwiser RemUI theme),
+    showing EduNova+ as part of the course rather than a separate site:
+
+      - a block in the right-hand drawer (Moodle 4's block drawer) that knows the course
+        and recommends what to revise, starting with this week;
+      - "Guide" and "Quiz" buttons next to the course's own documents and weeks;
+      - results opening over the course page, so the student never leaves it.
+
+    In a real deployment the page side of this is a small Moodle block plugin: it
+    renders the drawer frame and sends the course outline, which Moodle already knows.
+    Here the outline is read from this page's own markup (data-concept attributes).
+
+    It is a mock-up: nothing here talks to the real platform, and the banner says so.
+
+        python -m http.server 5500 --directory tools/lms-demo
+        http://localhost:5500/            (add ?app=https://… for a deployed web app)
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0051f9;
+      --ink: #1f2530;
+      --muted: #6b7280;
+      --line: #e5e9f0;
+      --page: #e9edf3;
+      --strip: #0f1b33;
+      --nav: #eaf0f9;
+      --index-head: #dfe7fb;
+      --index-active: #8ea8f7;
+      --edunova: #6d3df5;
+      --edunova-2: #2563eb;
+      --drawer: 380px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: Inter, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--page); font-size: 14px; padding-bottom: 34px; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    /* ── top strip + navbar ── */
+    .strip { display: flex; gap: 28px; align-items: center; background: var(--strip); color: #fff; font-size: 13px; padding: 0 22px; height: 40px; white-space: nowrap; overflow: hidden; }
+    .strip b { font-weight: 700; }
+    .navbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 34px; height: 70px; padding: 0 20px; background: var(--nav); box-shadow: 0 2px 6px rgba(15,27,51,.08); }
+    .brand { display: flex; align-items: center; gap: 10px; color: #1a2d7a; font-family: Georgia, "Times New Roman", serif; }
+    .brand .word { display: flex; flex-direction: column; line-height: 1; }
+    .brand .word b { font-size: 19px; }
+    .brand .word span { font-size: 12px; }
+    .brand .tag { border-left: 1px solid #9aa6c7; padding-left: 9px; font-style: italic; font-size: 12px; color: #5a6690; line-height: 1.25; }
+    .menu { display: flex; gap: 26px; font-size: 13px; font-weight: 600; letter-spacing: .03em; }
+    .menu a.on { color: var(--primary); }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; color: #8a93a6; }
+    .icon-btn { width: 44px; height: 44px; border-radius: 9px; display: grid; place-items: center; background: #f4f7fc; }
+    .bell { position: relative; }
+    .bell i { position: absolute; top: -4px; right: -5px; background: #e53935; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; border-radius: 99px; padding: 0 5px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: #e3e8f2; display: grid; place-items: center; font-weight: 600; color: #3a4255; }
+
+    /* ── layout ── */
+    .shell { display: flex; align-items: flex-start; transition: margin-right .25s ease; }
+    body.drawer-open .shell { margin-right: var(--drawer); }
+
+    .course-index { position: sticky; top: 70px; width: 300px; flex-shrink: 0; height: calc(100vh - 70px - 34px); overflow-y: auto; padding: 14px 14px 30px; background: #f4f6fa; border-right: 1px solid var(--line); }
+    .ix { background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
+    .ix-head { display: flex; justify-content: space-between; align-items: center; background: var(--index-head); padding: 11px 14px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; color: #3a4466; }
+    .ix-head.on { background: var(--index-active); color: #1d2a55; }
+    .ix-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ix a { display: block; padding: 8px 14px 8px 26px; font-size: 13px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ix a:first-of-type { padding-top: 12px; } .ix a:last-child { padding-bottom: 12px; }
+
+    main { flex: 1; min-width: 0; padding: 22px 26px 40px; }
+    .course-head { background: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; }
+    .crumbs { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .course-head h1 { margin: 0; font-size: 24px; }
+    .course-head p { margin: 6px 0 0; color: var(--muted); }
+
+    .sec { background: #fff; border-radius: 16px; padding: 22px 20px 20px; margin-bottom: 18px; }
+    .sec-head { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+    .sec-head h2 { margin: 0; font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
+    .sec-head .chev { margin-left: auto; color: #6b7280; }
+    .sec-note { color: var(--muted); margin: -6px 0 14px; font-size: 13.5px; }
+    .res { display: flex; align-items: center; gap: 22px; border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 22px 44px; margin-bottom: 14px; }
+    .res .ico { color: #19a39a; flex-shrink: 0; }
+    .res .title { font-size: 18px; font-weight: 700; color: var(--primary); text-transform: uppercase; flex: 1; min-width: 0; }
+    .res .title.cased { text-transform: none; }
+
+    /* ── what EduNova+ adds to the page ── */
+    .en-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .en-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d9cffd; background: #f5f1ff; color: var(--edunova); font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+    .en-btn:hover { background: #ece4ff; }
+    .en-btn.done { border-color: #a7e3c4; background: #ecfbf3; color: #0f8a4f; }
+    .week-pill { font-size: 11px; font-weight: 700; color: #fff; background: var(--primary); border-radius: 99px; padding: 3px 9px; text-transform: none; }
+    .en-week { margin-left: auto; }
+
+    /* ── block drawer (right) ── */
+    .drawer { position: fixed; top: 110px; right: 0; bottom: 34px; width: var(--drawer); background: #fff; border-left: 1px solid var(--line); box-shadow: -6px 0 18px rgba(15,27,51,.06); transform: translateX(100%); transition: transform .25s ease; z-index: 15; display: flex; flex-direction: column; }
+    body.drawer-open .drawer { transform: none; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .drawer-head button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; }
+    .drawer iframe { flex: 1; width: 100%; border: 0; }
+    .drawer-toggle { position: fixed; right: 0; top: 180px; z-index: 14; border: 0; cursor: pointer; background: linear-gradient(160deg, var(--edunova-2), var(--edunova)); color: #fff; border-radius: 10px 0 0 10px; padding: 12px 9px; writing-mode: vertical-rl; font-weight: 700; font-size: 12.5px; letter-spacing: .04em; box-shadow: -2px 2px 10px rgba(0,0,0,.15); }
+    body.drawer-open .drawer-toggle { display: none; }
+
+    /* ── result viewer over the course ── */
+    .viewer { position: fixed; inset: 0; z-index: 40; display: none; background: rgba(15,27,51,.55); padding: 3vh 3vw 5vh; }
+    .viewer.show { display: block; }
+    .viewer-box { height: 100%; background: #fff; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .viewer-bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .viewer-bar strong { color: var(--ink); }
+    .viewer-bar .sp { flex: 1; }
+    .viewer-bar a, .viewer-bar button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .viewer iframe { flex: 1; border: 0; width: 100%; }
+
+    .demo-banner { position: fixed; bottom: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff7e0; border-top: 1px solid #f1d98a; color: #6b5200; font-size: 12.5px; z-index: 50; }
+
+    @media (max-width: 1200px) { .course-index { display: none; } .menu { display: none; } }
+    @media (max-width: 800px) { :root { --drawer: 100vw; } .res { padding-left: 18px; flex-wrap: wrap; } .strip span.tagline { display: none; } }
+  </style>
+</head>
+<body class="drawer-open">
+  <div class="strip">
+    <span class="tagline">La Plateforme E-Learning de IPNet Institute of Technology (IPNet iXP Hybride E-learning Hub)</span>
+    <b>Tableau de bord</b><b>Mes cours</b><b>Support &amp; Assistance</b>
+  </div>
+
+  <nav class="navbar">
+    <div class="brand">
+      <div class="word"><b>iP Net Institute</b><span>of Technology</span></div>
+      <div class="tag">Next Generation<br>IT Professionals</div>
+    </div>
+    <div class="menu">
+      <a href="#">ACCUEIL</a><a href="#">TABLEAU DE BORD</a><a href="#" class="on">MES COURS</a>
+      <a href="#">CATÉGORIES</a><a href="#">COURS</a><a href="#">PAGES ▾</a><a href="#">CONTACT</a>
+    </div>
+    <div class="nav-right">
+      <div class="icon-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <div class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><i>1</i></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <div class="avatar">ET</div>
+    </div>
+  </nav>
+
+  <div class="shell">
+    <aside class="course-index" id="index"></aside>
+
+    <main id="course">
+      <div class="course-head">
+        <div class="crumbs">Mes cours / Licence 3 / CSC 360</div>
+        <h1>CSC 360 — Développement d'applications</h1>
+        <p>Licence 3 · 2025-2026</p>
+      </div>
+
+      <section class="sec" data-section="Critères d'évaluation">
+        <div class="sec-head"><h2>Critères d'évaluation (Licence 3)</h2><span class="chev">⌄</span></div>
+        <p class="sec-note">Compétences visées · Critères d'évaluation des travaux et du projet.</p>
+      </section>
+
+      <section class="sec" data-section="Évaluation de l'apprentissage">
+        <div class="sec-head"><h2>Évaluation de l'apprentissage</h2><span class="chev">⌄</span></div>
+        <p class="sec-note">Weekly quizzes : 10 % · Lab assignments : 30 % · Projet du semestre : 30 % · Examen final : 30 %</p>
+      </section>
+
+      <section class="sec" data-section="Syllabus, livres & autres supports">
+        <div class="sec-head"><h2>Syllabus, livres &amp; autres supports de cours</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="doc"><span class="title">IPNET Syllabus CSC 360</span></div>
+        <div class="res" data-kind="link"><span class="title">Lien du canal du cours en ligne</span></div>
+        <div class="res" data-kind="pdf" data-concept="Panorama du développement d'applications : du besoin au déploiement"><span class="title">IPNET - CSC 360 - 2025 2026 — Support de cours</span></div>
+        <div class="res" data-kind="pdf" data-concept="Architectures d'applications : couches, client-serveur, MVC et MVVM"><span class="title cased">Développement dapplications - Architectures</span></div>
+      </section>
+
+      <section class="sec" data-section="Projet du semestre">
+        <div class="sec-head"><h2>Projet du semestre</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf"><span class="title">IPNET - CSC 360 - Projet du semestre - Licence 3 - 2025 - 2026</span></div>
+      </section>
+
+      <section class="sec" data-section="Exercices pratiques">
+        <div class="sec-head"><h2>Exercices pratiques</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Construire une première interface : composants, mise en page et événements"><span class="title">TP 1 - IPNET - CSC 360 - Licence 3</span></div>
+        <div class="res" data-kind="pdf" data-concept="Séparer l'interface et la logique avec le patron MVVM"><span class="title">TP 2 - IPNET - CSC 360 - Licence 3</span></div>
+        <div class="res" data-kind="pdf" data-concept="Consommer une API REST et gérer les erreurs réseau"><span class="title">TP 3 - IPNET - CSC 360 - Licence 3</span></div>
+      </section>
+
+      <section class="sec" data-section="Semaine 1" data-week>
+        <div class="sec-head"><h2>Semaine 1</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Introduction au développement d'interfaces utilisateur"><span class="title cased">Introduction au développement UI</span></div>
+      </section>
+
+      <section class="sec" data-section="Semaine 2" data-week>
+        <div class="sec-head"><h2>Semaine 2</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Les architectures MVC et MVVM"><span class="title cased">Architectures MVC et MVVM</span></div>
+      </section>
+
+      <section class="sec" data-section="Semaine 3" data-week data-current>
+        <div class="sec-head"><h2>Semaine 3</h2><span class="week-pill">Cette semaine</span><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Navigation entre écrans et gestion de l'état"><span class="title cased">Navigation et gestion d'état</span></div>
+        <div class="res" data-kind="pdf" data-concept="Le cycle de vie d'une application et de ses écrans"><span class="title cased">Cycle de vie des applications</span></div>
+      </section>
+
+      <section class="sec" data-section="Semaine 4" data-week>
+        <div class="sec-head"><h2>Semaine 4</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Consommer une API REST : requêtes HTTP, JSON et authentification"><span class="title cased">Consommation d'API REST</span></div>
+      </section>
+
+      <section class="sec" data-section="Semaine 5" data-week>
+        <div class="sec-head"><h2>Semaine 5</h2><span class="chev">⌄</span></div>
+        <div class="res" data-kind="pdf" data-concept="Persistance locale et fonctionnement hors connexion"><span class="title cased">Persistance locale et mode hors ligne</span></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Moodle 4's block drawer, holding the EduNova+ block -->
+  <button class="drawer-toggle" id="drawer-open">✨ EduNova+</button>
+  <aside class="drawer" aria-label="Blocs">
+    <div class="drawer-head"><span>Blocs</span><button id="drawer-close" title="Fermer">×</button></div>
+    <iframe id="panel" title="EduNova+"></iframe>
+  </aside>
+
+  <div class="viewer" id="viewer">
+    <div class="viewer-box">
+      <div class="viewer-bar">
+        <strong>EduNova+</strong><span>dans CSC 360</span><span class="sp"></span>
+        <a id="viewer-full" target="_blank" rel="noopener">Plein écran ↗</a>
+        <button id="viewer-close">Revenir au cours</button>
+      </div>
+      <iframe id="viewer-frame" title="EduNova+"></iframe>
+    </div>
+  </div>
+
+  <div class="demo-banner">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Maquette locale — démonstration de l'intégration d'EduNova+ dans un cours Moodle. Ce n'est pas la plateforme officielle.
+  </div>
+
+  <script>
+    var params = new URLSearchParams(location.search);
+    var APP = (params.get('app') || 'http://localhost:4200').replace(/\/+$/, '');
+    var APP_ORIGIN = new URL(APP).origin;
+    var COURSE = { id: 'ipnet-csc360-2025', code: 'CSC 360', title: "Développement d'applications" };
+
+    var panel = document.getElementById('panel');
+    var buttons = {};   // concept id -> { guide, quiz }
+
+    // ── 1. Read the course outline from the page, and add EduNova+ buttons ──
+    // (A Moodle block plugin would get the same outline from Moodle's course API.)
+    var concepts = [];
+    var index = document.getElementById('index');
+    document.querySelectorAll('.sec').forEach(function (sec, i) {
+      var name = sec.getAttribute('data-section');
+      var current = sec.hasAttribute('data-current');
+
+      var ix = document.createElement('div');
+      ix.className = 'ix';
+      ix.innerHTML = '<div class="ix-head' + (current ? ' on' : '') + '"><span></span>⌃</div>';
+      ix.querySelector('span').textContent = name;
+      index.appendChild(ix);
+
+      sec.querySelectorAll('.res').forEach(function (res, j) {
+        var link = document.createElement('a');
+        link.href = '#';
+        link.textContent = res.querySelector('.title').textContent;
+        ix.appendChild(link);
+
+        var ico = document.createElement('span');
+        ico.className = 'ico';
+        ico.innerHTML = icon(res.getAttribute('data-kind'));
+        res.insertBefore(ico, res.firstChild);
+
+        var concept = res.getAttribute('data-concept');
+        if (!concept) return;
+        var id = 's' + i + 'r' + j;
+        concepts.push({ id: id, title: concept, section: name, current: current });
+
+        var actions = document.createElement('div');
+        actions.className = 'en-actions';
+        var guide = enButton('✨ Guide', function () { ask(id, 'guide'); });
+        var quiz = enButton('Quiz', function () { ask(id, 'quiz'); });
+        actions.appendChild(guide); actions.appendChild(quiz);
+        res.appendChild(actions);
+        buttons[id] = { guide: guide, quiz: quiz };
+      });
+    });
+
+    function enButton(label, onClick) {
+      var b = document.createElement('button');
+      b.className = 'en-btn'; b.textContent = label; b.onclick = onClick;
+      b.title = 'Réviser avec EduNova+';
+      return b;
+    }
+
+    function icon(kind) {
+      if (kind === 'link') return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>';
+      var label = kind === 'doc' ? 'DOC' : 'PDF';
+      return '<svg width="30" height="34" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 1H5a2 2 0 00-2 2v22a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M14 1v7h7"/><text x="12" y="21" text-anchor="middle" font-size="6.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">' + label + '</text></svg>';
+    }
+
+    // ── 2. The drawer and the EduNova+ block in it ──
+    panel.src = APP + '/lms/panel';
+    document.getElementById('drawer-open').onclick = function () { document.body.classList.add('drawer-open'); };
+    document.getElementById('drawer-close').onclick = function () { document.body.classList.remove('drawer-open'); };
+
+    function send(msg) {
+      msg.source = 'lms';
+      panel.contentWindow.postMessage(msg, APP_ORIGIN);
+    }
+
+    function ask(id, kind) {
+      document.body.classList.add('drawer-open');
+      send({ type: 'generate', conceptId: id, kind: kind });
+    }
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== APP_ORIGIN || !e.data || e.data.source !== 'edunova') return;
+      var msg = e.data;
+      if (msg.type === 'ready') send({ type: 'context', course: COURSE, concepts: concepts });
+      if (msg.type === 'open') openViewer(msg.path);
+      if (msg.type === 'status' && buttons[msg.conceptId]) {
+        var b = buttons[msg.conceptId];
+        if (msg.guide) { b.guide.textContent = '✓ Ouvrir le guide'; b.guide.classList.add('done'); }
+        if (msg.quiz)  { b.quiz.textContent = '✓ Faire le quiz';   b.quiz.classList.add('done'); }
+      }
+    });
+
+    // ── 3. Results open over the course ──
+    var viewer = document.getElementById('viewer');
+    var viewerFrame = document.getElementById('viewer-frame');
+    function openViewer(path) {
+      viewerFrame.src = APP + path + (path.indexOf('?') < 0 ? '?' : '&') + 'embed=1';
+      document.getElementById('viewer-full').href = APP + path;
+      viewer.classList.add('show');
+    }
+    document.getElementById('viewer-close').onclick = function () {
+      viewer.classList.remove('show'); viewerFrame.src = 'about:blank';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+**/target/
+uploads/
+Documentation/
+docs/
+tools/
+.git/
+.claude/
+*.log
