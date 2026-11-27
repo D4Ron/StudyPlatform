@@ -179,6 +179,8 @@ if ($startBackend) {
     Start-Window 'Serveur' @"
 `$env:DEMO_MODE = 'true'
 `$env:SPRING_DATASOURCE_URL = '$dbUrl'
+# Read the AI keys from Windows each time: a window opened before a setx still holds the old values.
+foreach (`$k in 'CLAUDE_API_KEY', 'GEMINI_API_KEY') { `$v = [Environment]::GetEnvironmentVariable(`$k, 'User'); if (`$v) { Set-Item "env:`$k" `$v } }
 Set-Location '$Backend\app'
 & ..\mvnw.cmd spring-boot:run '-Dspring-boot.run.arguments=--server.port=$apiPort'
 "@

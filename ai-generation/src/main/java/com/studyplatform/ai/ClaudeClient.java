@@ -81,7 +81,13 @@ public class ClaudeClient {
                 throw new AiUnavailableException(AiUnavailableException.Reason.BUSY);
             }
 
-            String text = response.getBody().getContent().get(0).getText();
+            String text = textOf(response.getBody());
+            if (text.isBlank()) {
+                // Newer models can answer with only non-text blocks (thinking), or stop
+                // before writing anything; neither is a usable answer.
+                log.warn("Claude returned no text (stop_reason: {})", response.getBody().getStopReason());
+                throw new AiUnavailableException(AiUnavailableException.Reason.BUSY);
+            }
             log.info("Claude response received — {} chars", text.length());
             return text;
 
@@ -99,6 +105,22 @@ public class ClaudeClient {
             log.error("Claude API unreachable: {}", e.getMessage());
             throw new AiUnavailableException(AiUnavailableException.Reason.UNREACHABLE);
         }
+    }
+
+    /**
+     * The answer's text: every {@code text} block, in order.
+     *
+     * <p>Reading only the first block broke on current models, which may open the reply
+     * with a thinking block that carries no text, so the answer came back null.
+     */
+    static String textOf(ClaudeResponse response) {
+        StringBuilder text = new StringBuilder();
+        for (ContentBlock block : response.getContent()) {
+            if ("text".equals(block.getType()) && block.getText() != null) {
+                text.append(block.getText());
+            }
+        }
+        return text.toString();
     }
 
     // ── Request/Response DTOs ─────────────────────────────────
