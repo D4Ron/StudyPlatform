@@ -78,6 +78,21 @@ class DemoSignInTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("teacher side: a separate teacher account, with no password, behind the same switch")
+    void teacherSide() {
+        assertThatThrownBy(() -> service(false).signIn(true)).isInstanceOf(ApiException.class);
+
+        AuthResponse teacher = service(true).signIn(true);
+        AuthResponse student = service(true).signIn(false);
+
+        assertThat(teacher.getAccountType()).isEqualTo(AccountType.TEACHER);
+        assertThat(teacher.getUserId()).isNotEqualTo(student.getUserId());
+        assertThat(userRepository.findById(teacher.getUserId()))
+                .get()
+                .satisfies(user -> assertThat(user.getPasswordHash()).isNull());
+    }
+
+    @Test
     @DisplayName("the demo account has no password, so the login form cannot reach it")
     void demoAccountHasNoPassword() {
         AuthResponse response = service(true).signIn();

@@ -50,6 +50,9 @@ public class DemoAuthService {
     /** Fixed, and on a reserved TLD so it can never collide with a real address. */
     public static final String DEMO_EMAIL = "demo@edunova.invalid";
 
+    /** The teacher side of the demo, behind the same switch as the student one. */
+    public static final String DEMO_TEACHER_EMAIL = "demo-enseignant@edunova.invalid";
+
     private final UserRepository userRepository;
     private final JwtTokenProvider tokenProvider;
     private final boolean enabled;
@@ -78,13 +81,21 @@ public class DemoAuthService {
 
     @Transactional
     public AuthResponse signIn() {
+        return signIn(false);
+    }
+
+    /** As {@link #signIn()}, as the demo teacher when {@code teacher} is true. */
+    @Transactional
+    public AuthResponse signIn(boolean teacher) {
         if (!enabled) {
             // Not "forbidden": a 403 would confirm the endpoint exists and is merely
             // switched off, which is more than a stranger needs to know.
             throw ApiException.notFound("Not found");
         }
 
-        User user = userRepository.findByEmail(DEMO_EMAIL).orElseGet(this::create);
+        User user = teacher
+                ? userRepository.findByEmail(DEMO_TEACHER_EMAIL).orElseGet(this::createTeacher)
+                : userRepository.findByEmail(DEMO_EMAIL).orElseGet(this::create);
 
         log.info("Demo session issued");
         return AuthResponse.builder()
@@ -113,6 +124,21 @@ public class DemoAuthService {
                 .build());
 
         log.info("Created the demo account");
+        return user;
+    }
+
+    private User createTeacher() {
+        User user = userRepository.save(User.builder()
+                .email(DEMO_TEACHER_EMAIL)
+                .firstName("Enseignant")
+                .lastName("Démo")
+                .passwordHash(null)
+                .accountType(AccountType.TEACHER)
+                .educationLevel(EducationLevel.UNIVERSITY)
+                .emailVerified(true)
+                .build());
+
+        log.info("Created the demo teacher account");
         return user;
     }
 }

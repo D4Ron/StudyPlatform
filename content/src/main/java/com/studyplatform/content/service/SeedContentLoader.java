@@ -121,6 +121,11 @@ public class SeedContentLoader {
             course.setSourceName(node.path("sourceName").asText());
             course.setSourceUrl(node.path("sourceUrl").asText());
             course.setLicence(node.path("licence").asText());
+            // A cover photo shipped with the library, when there is one. Photo credits:
+            // seed/covers/CREDITS.md.
+            if (new ClassPathResource("seed/covers/" + slug + ".jpg").exists()) {
+                course.setCoverImageUrl("/api/public/course-covers/" + slug + ".jpg");
+            }
             course.setStatus(CourseStatus.PUBLISHED);
             if (course.getPublishedAt() == null) {
                 course.setPublishedAt(Instant.now());

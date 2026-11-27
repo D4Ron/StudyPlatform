@@ -51,6 +51,27 @@ public class PublicController {
     }
 
     /**
+     * The cover photo of a seed-library course, shipped inside the application.
+     *
+     * <p>The slug is matched against a strict pattern before it becomes part of a
+     * classpath path, so nothing outside {@code seed/covers/} can be named.
+     */
+    @GetMapping("/course-covers/{slug}.jpg")
+    public ResponseEntity<Resource> seedCover(@PathVariable String slug) {
+        if (!slug.matches("[a-z0-9-]{1,80}")) {
+            throw ApiException.notFound("Cover not found");
+        }
+        Resource cover = new org.springframework.core.io.ClassPathResource("seed/covers/" + slug + ".jpg");
+        if (!cover.exists()) {
+            throw ApiException.notFound("Cover not found");
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .body(cover);
+    }
+
+    /**
      * Serves an image or video embedded in course content.
      *
      * <p>The key is taken from the URL, so it is validated rather than trusted: it must

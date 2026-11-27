@@ -7,6 +7,13 @@
         .\start-edunova.ps1              démarre tout
         .\start-edunova.ps1 -SkipBuild   plus rapide quand le code serveur n'a pas changé
         .\start-edunova.ps1 -Stop        arrête serveur, web et page Moodle (la base reste)
+        .\start-edunova.ps1 -Mobile      lance aussi l'émulateur Android avec l'application
+
+  Accès rapide sans connexion (version locale uniquement)
+    http://localhost:4200/acces/etudiant     espace étudiant (compte démo)
+    http://localhost:4200/acces/enseignant   espace enseignant (compte démo, avec une classe)
+    Sur l'écran de connexion : Ctrl+Alt+E (étudiant) ou Ctrl+Alt+P (enseignant).
+    Mobile : bouton « Entrer en mode démo » sur l'écran d'accueil.
 
   Ce que le script fait, dans l'ordre
     1. Docker Desktop, puis la base PostgreSQL (conteneur « edunova-db »).
@@ -35,7 +42,8 @@
 #>
 param(
     [switch]$SkipBuild,
-    [switch]$Stop
+    [switch]$Stop,
+    [switch]$Mobile
 )
 
 # Not 'Stop': Windows PowerShell 5.1 turns any stderr line from docker or maven into a
@@ -234,6 +242,55 @@ if (Test-Port 5500) {
     if (Wait-Http 'http://localhost:5500' 30 'La page Moodle') { Write-Ok 'prêt : http://localhost:5500' }
 }
 
+# ── Demo class: the demo teacher's dashboard needs a class with a student in it ──
+try {
+    $api = "http://localhost:$apiPort/api"
+    $teacher = Invoke-RestMethod -Method Post -Uri "$api/auth/demo?role=teacher"
+    $student = Invoke-RestMethod -Method Post -Uri "$api/auth/demo?role=student"
+    $th = @{ Authorization = "Bearer $($teacher.accessToken)" }
+    # An empty JSON list comes back as $null in Windows PowerShell, and @($null) has one item.
+    $groups = Invoke-RestMethod -Uri "$api/groups" -Headers $th
+    if (-not $groups -or @($groups).Count -eq 0) {
+        $body = @{ name = 'Licence 3 — CSC 360'; description = 'Classe de démonstration' } | ConvertTo-Json
+        $g = Invoke-RestMethod -Method Post -Uri "$api/groups" -Headers $th -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+        $join = @{ inviteCode = $g.inviteCode } | ConvertTo-Json
+        Invoke-RestMethod -Method Post -Uri "$api/groups/join" -Headers @{ Authorization = "Bearer $($student.accessToken)" } -ContentType 'application/json' -Body $join | Out-Null
+        Write-Ok 'classe de démonstration créée (enseignant + étudiant démo)'
+    }
+} catch {
+    Write-Warn2 "comptes de démo non préparés : $($_.Exception.Message)"
+}
+
+# ── Optional: the mobile app in the Android emulator ──
+if ($Mobile) {
+    Write-Step 'Mobile  Émulateur Android'
+    $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+    $adb = Join-Path $sdk 'platform-tools\adb.exe'
+    $emulator = Join-Path $sdk 'emulator\emulator.exe'
+    $apk = 'C:\Users\Ron4e\AndroidStudioProjects\StudyPlatform\androidApp\build\outputs\apk\debug\androidApp-debug.apk'
+    if (-not (Test-Path $emulator) -or -not (Test-Path $apk)) {
+        Write-Warn2 "émulateur ou APK introuvable ($apk)"
+    } else {
+        $running = (& $adb devices) -match 'emulator-\d+\s+device'
+        if (-not $running) {
+            Start-Process $emulator -ArgumentList '-avd', 'edunova_demo', '-no-snapshot-save' | Out-Null
+            Write-Host '   Démarrage de l''émulateur (1 à 2 minutes)…'
+            & $adb wait-for-device | Out-Null
+            $deadline = (Get-Date).AddMinutes(4)
+            do { Start-Sleep -Seconds 3; $boot = (& $adb shell getprop sys.boot_completed 2>$null) } until ($boot -match '1' -or (Get-Date) -gt $deadline)
+        }
+        & $adb install -r $apk | Out-Null
+        # Start from the welcome screen every time: an old session or server choice left
+        # on the emulator would otherwise open the app offline.
+        & $adb shell pm clear tg.edunova.app | Out-Null
+        # The emulator build calls its own localhost:8080; forward that to the backend,
+        # whichever port it got on this laptop.
+        & $adb reverse tcp:8080 "tcp:$apiPort" | Out-Null
+        & $adb shell monkey -p tg.edunova.app -c android.intent.category.LAUNCHER 1 *> $null
+        Write-Ok 'application lancée dans l''émulateur (serveur : ce PC, automatique)'
+    }
+}
+
 # ── 5. Addresses ─────────────────────────────────────────────────────────
 Write-Step '5/5  Adresses'
 
@@ -259,7 +316,11 @@ if ($lan) {
     Write-Warn2 'aucun réseau Wi-Fi ou câble détecté : connectez l''ordinateur au même réseau que le téléphone.'
 }
 Write-Host ''
-Write-Host '   Connexion rapide : « Entrer en mode démo » sur l''écran de connexion.' -ForegroundColor White
+Write-Host '   Accès rapide (sans connexion)' -ForegroundColor White
+Write-Host '     Étudiant ..................... http://localhost:4200/acces/etudiant   (ou Ctrl+Alt+E sur l''écran de connexion)'
+Write-Host '     Enseignant ................... http://localhost:4200/acces/enseignant (ou Ctrl+Alt+P)'
+Write-Host '     Mobile ....................... « Entrer en mode démo » sur l''écran d''accueil de l''app'
+if (-not $Mobile) { Write-Host '     Mobile sur cet écran ......... relancez avec -Mobile pour ouvrir l''émulateur Android' }
 Write-Host '   Codes de vérification par e-mail : affichés dans la fenêtre « EduNova - Serveur ».'
 Write-Host '   Tout arrêter : fermez les fenêtres EduNova, ou .\start-edunova.ps1 -Stop'
 Write-Host ''

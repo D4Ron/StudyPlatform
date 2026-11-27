@@ -52,7 +52,8 @@ public class AccountDeletionService {
                 .filter(u -> !u.isDeleted())
                 .orElseThrow(() -> ApiException.notFound("Account not found"));
 
-        if (DemoAuthService.DEMO_EMAIL.equals(user.getEmail())) {
+        if (DemoAuthService.DEMO_EMAIL.equals(user.getEmail())
+                || DemoAuthService.DEMO_TEACHER_EMAIL.equals(user.getEmail())) {
             throw ApiException.badRequest("Le compte de démonstration ne peut pas être supprimé.");
         }
 

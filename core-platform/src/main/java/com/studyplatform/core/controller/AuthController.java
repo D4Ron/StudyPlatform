@@ -78,8 +78,8 @@ public class AuthController {
      * courtesy: the gate is here, not in the UI.
      */
     @PostMapping("/demo")
-    public ResponseEntity<AuthResponse> demo() {
-        return ResponseEntity.ok(demoAuthService.signIn());
+    public ResponseEntity<AuthResponse> demo(@RequestParam(defaultValue = "student") String role) {
+        return ResponseEntity.ok(demoAuthService.signIn("teacher".equalsIgnoreCase(role)));
     }
 
     /**
