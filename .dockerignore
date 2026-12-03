@@ -6,3 +6,4 @@ tools/
 .git/
 .claude/
 *.log
+mobile/
