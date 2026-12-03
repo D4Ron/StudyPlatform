@@ -1,0 +1,119 @@
+package com.example.studyplatform.api
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private const val NUL = '\u0000'
+
+/**
+ * The STOMP framing the chat socket speaks.
+ *
+ * This is hand-rolled protocol code, and its failure mode is silence: a frame the broker
+ * cannot parse is dropped without a reply, so chat simply never arrives and nothing in
+ * the app says why. The live handshake was checked once against a real server; these
+ * cover the shapes that handshake did not.
+ */
+class StompClientTest {
+
+    @Test
+    fun `a frame ends with a NUL rather than a space`() {
+        val f = StompClient.frame("CONNECT", mapOf("accept-version" to "1.2"))
+
+        assertTrue(f.endsWith(NUL), "frame must be NUL-terminated")
+        assertTrue(!f.endsWith(" $NUL"), "no stray padding before the terminator")
+    }
+
+    @Test
+    fun `command then headers then the blank line laid out in order`() {
+        val f = StompClient.frame(
+            "SUBSCRIBE",
+            linkedMapOf("id" to "sub-0", "destination" to "/topic/chat/1")
+        )
+
+        assertEquals(
+            "SUBSCRIBE\nid:sub-0\ndestination:/topic/chat/1\n\n$NUL",
+            f
+        )
+    }
+
+    @Test
+    fun `a body is separated from the headers by exactly one blank line`() {
+        val f = StompClient.frame("SEND", mapOf("destination" to "/app/chat/1"), "hello")
+
+        val separator = f.indexOf("\n\n")
+        assertTrue(separator > 0, "headers and body must be separated")
+        assertEquals("hello$NUL", f.substring(separator + 2))
+    }
+
+    @Test
+    fun `content-length counts bytes rather than characters`() {
+        // "é" is two bytes in UTF-8. Counting characters would make the server read a
+        // truncated body and reject the frame.
+        val f = StompClient.frame("SEND", mapOf("destination" to "/app/chat/1"), "café")
+
+        assertTrue(f.contains("content-length:5"), "expected 5 bytes for \"café\", got: $f")
+    }
+
+    @Test
+    fun `no content-length header when there is no body`() {
+        val f = StompClient.frame("DISCONNECT", emptyMap())
+        assertTrue(!f.contains("content-length"))
+    }
+
+    @Test
+    fun `a MESSAGE frame yields its body`() {
+        val raw = "MESSAGE\nsubscription:sub-0\ndestination:/topic/chat/1\n\n{\"id\":\"1\"}$NUL"
+        assertEquals("{\"id\":\"1\"}", StompClient.bodyOf(raw))
+    }
+
+    @Test
+    fun `CONNECTED and RECEIPT are not messages`() {
+        assertNull(StompClient.bodyOf("CONNECTED\nversion:1.2\n\n$NUL"))
+        assertNull(StompClient.bodyOf("RECEIPT\nreceipt-id:1\n\n$NUL"))
+    }
+
+    @Test
+    fun `an ERROR frame is raised rather than swallowed`() {
+        // A subscription that quietly stops delivering looks exactly like a quiet group,
+        // which is the worst way for an auth failure to present.
+        val raw = "ERROR\nmessage:not authenticated\n\nA valid access token is required.$NUL"
+
+        val failure = assertFailsWith<IllegalStateException> { StompClient.bodyOf(raw) }
+        assertTrue(
+            failure.message!!.contains("A valid access token is required"),
+            "the broker's reason should survive: ${failure.message}"
+        )
+    }
+
+    @Test
+    fun `a frame with no blank line is ignored`() {
+        // Heartbeats and partial reads arrive on the same socket.
+        assertNull(StompClient.bodyOf("\n"))
+        assertNull(StompClient.bodyOf("MESSAGE\nsubscription:sub-0"))
+    }
+
+    @Test
+    fun `an empty MESSAGE body yields null rather than an empty string`() {
+        assertNull(StompClient.bodyOf("MESSAGE\nsubscription:sub-0\n\n$NUL"))
+    }
+
+    @Test
+    fun `a body containing blank lines is not truncated at the first one`() {
+        val body = "{\n\n  \"content\": \"two paragraphs\"\n}"
+        val raw = "MESSAGE\nsubscription:sub-0\n\n$body$NUL"
+
+        assertEquals(body, StompClient.bodyOf(raw))
+    }
+
+    @Test
+    fun `the frame this client sends is the one it can read back`() {
+        // Round-trip: what `frame` writes for a MESSAGE is what `bodyOf` parses.
+        val body = "{\"content\":\"café\"}"
+        val written = StompClient.frame("MESSAGE", mapOf("subscription" to "sub-0"), body)
+
+        assertEquals(body, StompClient.bodyOf(written))
+    }
+}
